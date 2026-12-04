@@ -1,7 +1,7 @@
 // Image → 3D figure jobs: stored on disk, run through the shared GPU queue (one GPU task at a time, every tool).
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { config } from './config';
 import { gpuQueue, runTool, type QueueFull } from './tasks';
 
@@ -224,10 +224,29 @@ async function runWorker(job: Image3dJob, folder: string, progress: (f: number, 
   return out as unknown as WorkerResult;
 }
 
-/** True when ComfyUI answers (checked at most every 30 s). */
+/**
+ * Background removal: the Trellis2 preprocessing node calls rembg.remove() without a session, so rembg's default model
+ * runs. rembg 2.0.76 defaults to u2net (Apache 2.0); newer releases default to bria-rmbg (RMBG-2.0, CC BY-NC). If the
+ * engine's rembg ever defaults to a model outside this list, image → 3D stays off (same rule as scripts/licence-guard.mjs).
+ */
+const REMBG_OK = new Set(['u2net', 'u2netp', 'silueta', 'isnet-general-use', 'birefnet-general', 'birefnet-general-lite', 'birefnet-dynamic']);
+let rembgOk = true, rembgCheckedAt = 0;
+function rembgDefaultAllowed(): boolean {
+  if (Date.now() - rembgCheckedAt < 300_000) return rembgOk;
+  rembgCheckedAt = Date.now();
+  const file = join(dirname(config.image3dPython), '..', 'Lib', 'site-packages', 'rembg', 'session_factory.py');
+  if (!existsSync(file)) return (rembgOk = true); // no rembg: nothing runs a default model
+  const model = /def new_session\(\s*model_name: str = "([^"]+)"/.exec(readFileSync(file, 'utf8'))?.[1];
+  const ok = !!model && REMBG_OK.has(model);
+  if (!ok && rembgOk) console.log(new Date().toISOString(), `[image3d] OFF: rembg default model "${model ?? 'unreadable'}" is not on the licence allowlist`);
+  return (rembgOk = ok);
+}
+
+/** True when ComfyUI answers (checked at most every 30 s) and the background removal is licence-clean. */
 let engineUp = false, checkedAt = 0;
 export async function engineAvailable(): Promise<boolean> {
   if (!existsSync(config.image3dPython) || !existsSync(config.image3dEngineDir)) return false;
+  if (!rembgDefaultAllowed()) return false;
   if (Date.now() - checkedAt < 30_000) return engineUp;
   checkedAt = Date.now();
   try {

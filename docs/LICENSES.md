@@ -14,7 +14,7 @@ non-commercial must not run, and preferably not even load, in the process that s
 | ComfyUI-Trellis2 custom node (visualbruno, commit 438fe4e) | `ComfyUI\custom_nodes\ComfyUI-Trellis2` | MIT | OK, but see imports below |
 | cumesh, flex_gemm, o_voxel (TRELLIS.2 repo) | venv311 site-packages | MIT | OK |
 | DINOv3 ViT-L/16 image encoder (Meta) | `models\facebook\dinov3-vitl16-pretrain-lvd1689m` | DINOv3 License, Meta's own (not open source): commercial use granted with conditions (indemnify Meta, export controls, no ITAR, military or sanctions use) | OK with conditions; shown apart from the open licences on the About page |
-| Background removal: rembg 2.0.76 with U²-Net (`~\.u2net\u2net.onnx`) | CPU, inside the node | rembg MIT, U²-Net Apache 2.0 | OK |
+| Background removal: rembg 2.0.76 with U²-Net (`~\.u2net\u2net.onnx`) | CPU, inside the node | rembg MIT, U²-Net Apache 2.0 | OK, **only while rembg's default stays U²-Net** (see below) |
 | Stable Diffusion XL base 1.0 (text → 3D) | `E:\SplitSTL\models\sdxl-base-1.0` (our own folder) | CreativeML OpenRAIL++-M: commercial use allowed, **use restrictions must be passed on to users** (done in the terms of sale) | OK |
 | SDXL VAE fp16 fix (madebyollin) | `E:\SplitSTL\models\sdxl-vae-fp16-fix` | MIT | OK |
 | Depth Anything V2 **Small** (photo relief) | runs in the visitor's browser (onnx-community/depth-anything-v2-small, transformers.js). **Self-hosted since 3 Dec 2026**: `public/models/depth-anything-v2-small-4472b73/` (q8 + fp16 ONNX and configs, revision 4472b73, sha256-pinned by `scripts/fetch-browser-models.mjs`); the ONNX runtime wasm is the copy Vite emits into `/assets/`. The browser contacts neither huggingface.co nor jsDelivr | Apache 2.0 (https://huggingface.co/depth-anything/Depth-Anything-V2-Small, https://huggingface.co/onnx-community/depth-anything-v2-small; redistribution allowed, licence notice kept in the About page) | OK. Base, Large and Giant are CC-BY-NC: never use them |
@@ -61,7 +61,7 @@ ComfyUI's memory even though SplitSTL never calls them. To be strict, make those
 
 ```bash
 node scripts/licence-guard.mjs          # rewrites the 9 module-level imports as lazy ones, originals in data/licence-backup/
-node scripts/licence-guard.mjs --check  # exit 1 if an unguarded import is left (run after any node update)
+node scripts/licence-guard.mjs --check  # exit 1 if an unguarded import is left (run after any node update), or if rembg's default model is not allowed
 ```
 
 Then restart ComfyUI (the launcher restarts it within 30 s). Check with PowerShell that `_nvdiffrast_c*.pyd` and
@@ -76,6 +76,12 @@ on first real use. A `git pull` of the custom node undoes the patch, so run the 
 - Depth Anything V2 Base / Large / Giant: CC-BY-NC.
 - Depth Anything 3 Large / Giant / Nested (and their -1.1 versions): CC BY-NC 4.0 (official repository table).
 - briaai RMBG-2.0 (named in TRELLIS.2's pipeline.json, never loaded because `rembg_model = None`): CC BY-NC. Never download it.
+  **Trap (5 Dec 2026 review):** the Trellis2 preprocessing node calls `rembg.remove(image)` with no session, so it runs
+  rembg's default model. 2.0.76 defaults to `u2net`; newer rembg releases default to `bria-rmbg` = RMBG-2.0. Never
+  upgrade rembg in venv311 without checking. Guarded twice: `npm run licence:check` fails, and `engineAvailable()` in
+  server/image3d.ts turns image → 3D off (logged) when the default is not u2net / u2netp / silueta / isnet-general-use /
+  birefnet-* (test: `node scripts/run-ts.mjs scripts/test-rembg-guard.ts`). Better still, later: do the cut-out in
+  gpu/image3d.py with an explicit BiRefNet session (MIT) and set `remove_background` false in our workflows.
 - Candidates for later, commercial-friendly: Hi3DGen (MIT, no NVIDIA libraries), Step1X-3D (Apache 2.0), UniRig (MIT),
   SAM 3 (Meta licence allows commercial use, with export restrictions), Qwen-Image (Apache 2.0), FLUX.1-schnell (Apache 2.0).
 - Replacing SDXL by **Qwen-Image** (Apache 2.0) would remove the OpenRAIL++ obligation to pass use restrictions on to
