@@ -46,7 +46,8 @@ Minimal `.env` for a local, free instance: `PAYMENT_MODE=free`, `AUTH_ENABLED=fa
 `server/config.ts` and `.env.example`.
 
 Things that point at the reference instance and that you should change:
-- `src/client/firebase.ts`: the Firebase web config (accounts). Use your own Firebase project, or `AUTH_ENABLED=false`.
+- Accounts: `AUTH_ENABLED=false` runs without them. To turn them on, create your own Firebase project and fill the
+  `VITE_FIREBASE_*` variables of `.env.example` (read by `src/client/firebase.ts` at build time).
 - `firebase.json` (hosting headers and redirects) and `SITE_URL` in `vite.config.ts` (canonical URLs, sitemap).
 - `legal.html`, the about pages (`scripts/content/about.mjs`) and the structured data in `scripts/content-pages.ts`
   describe the operator of splitstl.com: replace them with your own legal notice and contact.
@@ -76,7 +77,7 @@ node dist-server/scripts/test-natural.mjs     # natural-joint split (after node 
 
 ## Licence
 SplitSTL is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public
-License, version 3 or (at your option) any later version (`LICENSE`). If you run a modified version as a network
+License, version 3 or (at your option) any later version (full text in `LICENSE`, copyright notice in `NOTICE`). If you run a modified version as a network
 service, the AGPL asks you to offer its source to its users.
 
 Third-party models and libraries keep their own licences (`docs/LICENSES.md`); some model licences (for example the

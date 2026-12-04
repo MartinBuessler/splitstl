@@ -5,13 +5,13 @@ import {
   signInWithEmailLink, signInWithPopup, signOut, type User,
 } from 'firebase/auth';
 
-// Public web config: these values identify the project, they are not secrets.
+// Firebase web config of your own project, from Vite env variables (VITE_FIREBASE_*, see .env.example).
 export const firebaseConfig = {
-  apiKey: 'AIzaSyBXj2gO6JkMlXXws7YwG46Wbna_YnMsCTE',
-  authDomain: (import.meta.env.VITE_AUTH_DOMAIN as string | undefined) || 'splitstl-app.firebaseapp.com',
-  projectId: 'splitstl-app',
-  appId: '1:1018918799426:web:470a54d8c7dc9625a845db',
-  messagingSenderId: '1018918799426',
+  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY as string | undefined) || '',
+  authDomain: (import.meta.env.VITE_AUTH_DOMAIN as string | undefined) || '',
+  projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined) || '',
+  appId: (import.meta.env.VITE_FIREBASE_APP_ID as string | undefined) || '',
+  messagingSenderId: (import.meta.env.VITE_FIREBASE_SENDER_ID as string | undefined) || '',
 };
 
 export const auth = getAuth(initializeApp(firebaseConfig));

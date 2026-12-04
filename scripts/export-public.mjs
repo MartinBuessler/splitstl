@@ -60,6 +60,21 @@ edit('server/config.ts', [
 ]);
 edit('gpu/image3d.py', [[/,\s*Path\(r"C:\\{1}Users\\[^"]*"\)/g, '', 'home-folder engine paths']]);
 edit('.env.example', [[/^ADMIN_EMAILS=.*$/m, 'ADMIN_EMAILS=', 'ADMIN_EMAILS value']]);
+// Firebase web config: public by design (every visitor's browser gets it), but a fork must use its own project.
+const fb = (name) => `(import.meta.env.${name} as string | undefined) || ''`;
+edit('src/client/firebase.ts', [
+  [/^\/\/ Public web config:.*$/m, '// Firebase web config of your own project, from Vite env variables (VITE_FIREBASE_*, see .env.example).', 'config comment'],
+  [/apiKey: '[^']*'/, `apiKey: ${fb('VITE_FIREBASE_API_KEY')}`, 'apiKey'],
+  [/(authDomain: \(import\.meta\.env\.VITE_AUTH_DOMAIN as string \| undefined\) \|\| )'[^']*'/, "$1''", 'authDomain default'],
+  [/projectId: '[^']*'/, `projectId: ${fb('VITE_FIREBASE_PROJECT_ID')}`, 'projectId'],
+  [/appId: '[^']*'/, `appId: ${fb('VITE_FIREBASE_APP_ID')}`, 'appId'],
+  [/messagingSenderId: '[^']*'/, `messagingSenderId: ${fb('VITE_FIREBASE_SENDER_ID')}`, 'messagingSenderId'],
+]);
+fs.appendFileSync(
+  path.join(target, '.env.example'),
+  '\n# Firebase web config of your own project (only with AUTH_ENABLED=true; read by the browser build)\n' +
+    'VITE_FIREBASE_API_KEY=\nVITE_FIREBASE_PROJECT_ID=\nVITE_FIREBASE_APP_ID=\nVITE_FIREBASE_SENDER_ID=\nVITE_AUTH_DOMAIN=\n',
+);
 
 // 4. Leak checks over every file.
 const SECRETS = [
@@ -69,6 +84,7 @@ const SECRETS = [
   /\bgh[pousr]_[A-Za-z0-9]{30,}/, // GitHub token
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /\beyJhIjoi[A-Za-z0-9+/=]{40,}/, // Cloudflare tunnel token
+  /\bAIza[0-9A-Za-z_-]{35}/, // Google API key (the Firebase web key is blanked above)
 ];
 const HOME = /\b[A-Za-z]:[\\/]{1,2}Users[\\/]{1,2}/i;
 // The operator's other projects (built from pieces, so the public copy never names them).
