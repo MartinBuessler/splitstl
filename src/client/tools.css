@@ -833,6 +833,17 @@ a.tool-card:hover {
 .hd-box .price-line {
   margin: 0;
 }
+/* The paid options of the photo relief sit right under the free download, tinted so they are seen. */
+.hd-box.upsell {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+}
+.hd-box.upsell + .hd-box.upsell {
+  margin-top: 8px;
+}
+.hd-box .field {
+  margin: 0;
+}
 
 /* Checkbox options in two columns (Gridfinity…). */
 .check-grid {

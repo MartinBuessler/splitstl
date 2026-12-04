@@ -3,7 +3,9 @@
 // contacted: the model (27 MB, 50 MB for WebGPU) and the ONNX runtime are served by our own site
 // (scripts/fetch-browser-models.mjs) and cached by the browser.
 // Paid option: "HD depth" runs Depth Anything 3 Base on our GPU (server/depth.ts, gpu/depth3.py) and sends back a
-// 16-bit depth PNG, from which the same code builds the relief. The depth map can be downloaded as a 16-bit PNG.
+// 16-bit depth PNG, from which the same code builds the relief (first try free per account, then a Standard / HD
+// switch to compare). The depth map can be downloaded as a 16-bit PNG. Once the relief is built, a card offers the
+// same photo as a 3D figurine (image to 3D page; the photo goes along in session storage, see handoff.ts).
 // The runtime file Vite emits for onnxruntime-web anyway (hashed, under /assets/): used instead of jsDelivr's copy.
 import ortWasmUrl from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url';
 import { api, ApiError, type Health, type Me, type ToolJobView } from '../api';
@@ -12,6 +14,7 @@ import { locale } from '../i18n';
 import { $, baseName, currentPricing, download, fmt, initToolPage, notice, num, onFile, onHealth, t, trackUse } from './common';
 import { jobLine, runJob } from './jobs';
 import { initUpscale } from './upscale-option';
+import { stashPhoto } from './handoff';
 import { manifold, toManifold, toSoup } from './manifold';
 import { MiniViewer, type Body } from './mini-viewer';
 import { lithophaneMesh } from '../../shared/lithophane';
@@ -23,9 +26,13 @@ const viewer = new MiniViewer($('stage'));
 let name = 'relief';
 let shape: 'rect' | 'oval' | 'round' = 'rect';
 /** Normalised depth (0 far … 1 near), row 0 = top of the image. */
-let depth: { w: number; h: number; d: Float32Array } | null = null;
+type Depth = { w: number; h: number; d: Float32Array };
+let depth: Depth | null = null;
 /** Where the depth came from: the browser's model, or the HD model on our GPU. */
 let source: 'browser' | 'hd' = 'browser';
+/** Both depths of the current photo, so the visitor can switch between them and see what HD changes. */
+let browserDepth: Depth | null = null;
+let hdDepth: Depth | null = null;
 let bodies: Body[] = [];
 let photo: File | null = null;
 const MAX_SAMPLES = 450_000;
@@ -86,7 +93,8 @@ async function estimate(file: File) {
     const out = await p(url);
     const pd = out.predicted_depth;
     const [h, w] = pd.dims.slice(-2);
-    depth = normalise(pd.data, w, h);
+    depth = browserDepth = normalise(pd.data, w, h);
+    hdDepth = null;
     source = 'browser';
   } finally {
     URL.revokeObjectURL(url);
@@ -252,6 +260,7 @@ async function openPhoto(file: File) {
   }
   name = baseName(file.name);
   photo = file;
+  hdDepth = null;
   $('file-name').textContent = file.name;
   const thumb = $('thumb') as HTMLImageElement;
   thumb.src = URL.createObjectURL(file);
@@ -300,7 +309,9 @@ let hdBusy = false;
 const selling = () => health?.paymentMode === 'stripe';
 const cost = () => currentPricing().reliefHdCredits ?? 1;
 const signedOut = () => !!health?.authEnabled && !isSignedIn();
-const canPay = () => !selling() || (me?.credits?.total ?? 0) >= cost();
+/** The account's first HD depth is free (the server says so in /api/me; signed out, the prices say whether it's on). */
+const firstFree = () => selling() && (me ? !!me.freeHdAvailable : signedOut() && !!currentPricing().reliefHdFirstFree);
+const canPay = () => !selling() || !!me?.freeHdAvailable || (me?.credits?.total ?? 0) >= cost();
 const money = (c: number) => formatPrice(c, locale(), currentPricing().currency);
 /** Message for an error code: the relief's own text, else the shared one, else a generic failure. */
 function errText(code: string) {
@@ -312,6 +323,8 @@ function errText(code: string) {
 }
 
 function renderHd() {
+  // Same photo as a 3D figurine on our GPU (image to 3D page), once the relief is there.
+  $('fig-box').hidden = !photo || !depth || health?.image3d?.available !== true;
   const box = $('hd-box');
   box.hidden = !photo || !depth || !health || health.reliefHd?.available !== true;
   if (box.hidden) return;
@@ -319,10 +332,15 @@ function renderHd() {
   $('price-line').textContent = !selling()
     ? t('tr.hd.priceFree')
     : signedOut()
-      ? t('tr.hd.priceSignIn', { n: cost() })
-      : canPay()
-        ? t('tr.hd.priceCredits', { n: cost(), left })
-        : t('tr.hd.priceNeed', { n: cost(), left });
+      ? t(firstFree() ? 'tr.hd.priceFirstSignIn' : 'tr.hd.priceSignIn', { n: cost() })
+      : firstFree()
+        ? t('tr.hd.priceFirst', { n: cost() })
+        : canPay()
+          ? t('tr.hd.priceCredits', { n: cost(), left })
+          : t('tr.hd.priceNeed', { n: cost(), left });
+  // Standard / HD switch once the HD depth of this photo is there.
+  $('compare').hidden = !hdDepth;
+  document.querySelectorAll('#depth-src button').forEach((b) => b.setAttribute('aria-checked', String((b as HTMLElement).dataset.value === source)));
   const needCredits = selling() && !signedOut() && !!me && !canPay();
   $('credits-box').hidden = !needCredits;
   $('waiver-row').hidden = !needCredits;
@@ -333,14 +351,15 @@ function renderHd() {
   });
   $('go-pro').hidden = !!me?.pro;
   const btn = $('hd-go') as HTMLButtonElement;
-  btn.disabled = hdBusy || source === 'hd';
-  btn.textContent =
-    source === 'hd'
-      ? t('tr.hd.done')
-      : signedOut()
-        ? t('tr.hd.signIn')
-        : !selling()
-          ? t('tr.hd.run')
+  btn.disabled = hdBusy || !!hdDepth;
+  btn.textContent = hdDepth
+    ? t('tr.hd.done')
+    : signedOut()
+      ? t(firstFree() ? 'tr.hd.signInFirst' : 'tr.hd.signIn')
+      : !selling()
+        ? t('tr.hd.run')
+        : firstFree()
+          ? t('tr.hd.runFirst')
           : canPay()
             ? t('tr.hd.runCredits', { n: cost() })
             : t('tr.hd.needCredits');
@@ -391,7 +410,7 @@ async function runHd() {
     if (photo !== forPhoto) return; // another photo was opened meanwhile
     const d = new Float32Array(png.w * png.h);
     for (let i = 0; i < d.length; i++) d[i] = png.data[i] / 65535;
-    depth = { w: png.w, h: png.h, d };
+    depth = hdDepth = { w: png.w, h: png.h, d };
     source = 'hd';
     hdProgress(1, t('tr.hd.ready', { w: png.w, h: png.h }));
     await build();
@@ -407,6 +426,26 @@ async function runHd() {
 }
 
 $('hd-go').addEventListener('click', () => void runHd());
+// Standard ↔ HD: the same settings on either depth, to see what the GPU adds.
+document.querySelectorAll<HTMLButtonElement>('#depth-src button').forEach((b) =>
+  b.addEventListener('click', () => {
+    const want = b.dataset.value === 'hd' ? 'hd' : 'browser';
+    const d = want === 'hd' ? hdDepth : browserDepth;
+    if (!d || want === source) return;
+    depth = d;
+    source = want;
+    renderHd();
+    later();
+  }),
+);
+// "Make a figurine from this photo": the photo goes along inside the browser (handoff.ts), nothing is uploaded here.
+$('to-figure').addEventListener('click', async (e) => {
+  if (!photo) return;
+  e.preventDefault();
+  const href = ($('to-figure') as HTMLAnchorElement).href;
+  await stashPhoto(photo, name);
+  location.assign(href);
+});
 document.querySelectorAll<HTMLButtonElement>('[data-credits]').forEach((b) =>
   b.addEventListener('click', async () => {
     const err = await buyCredits(Number(b.dataset.credits), ($('waiver') as HTMLInputElement).checked);

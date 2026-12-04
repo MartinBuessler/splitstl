@@ -47,6 +47,8 @@ export interface Pricing {
   scanCredits: number;
   /** Credits one HD depth of the photo relief costs (Depth Anything 3 on our GPU). Optional: the server adds it (RELIEF_HD_CREDITS). */
   reliefHdCredits?: number;
+  /** Each account's first HD depth is free. Optional: the server adds it (RELIEF_HD_FIRST_FREE). */
+  reliefHdFirstFree?: boolean;
   /** Credit packs (credits never expire). */
   packs: { credits: number; cents: number }[];
 }

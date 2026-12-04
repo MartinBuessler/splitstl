@@ -271,6 +271,7 @@
         <li><code>splitstl.emailForSignIn</code> : votre e-mail pendant une connexion par lien e-mail, effacé à la connexion ;</li>
         <li>la session de connexion Firebase (IndexedDB <code>firebaseLocalStorageDb</code>) ;</li>
         <li><code>splitstl.visit</code> (stockage de session, effacé à la fermeture de l’onglet) : pour qu’une visite ne soit comptée qu’une fois ;</li>
+        <li><code>splitstl.photo</code> (stockage de session) : quand vous cliquez sur « Faire une figurine avec cette photo » dans le relief photo, une copie réduite de la photo pour la page suivante, effacée dès que cette page l’a ouverte ; rien n’est envoyé tant que vous ne lancez pas de génération ;</li>
         <li>relief photo : le modèle d’IA téléchargé reste dans le cache du navigateur pour ne pas être téléchargé à nouveau.</li>
       </ul>
       <p>
@@ -475,6 +476,7 @@
           <li><code>splitstl.emailForSignIn</code>: your email while an email sign-in link is pending, erased when you sign in;</li>
           <li>the Firebase sign-in session (IndexedDB <code>firebaseLocalStorageDb</code>);</li>
           <li><code>splitstl.visit</code> (session storage, erased when the tab closes): so that a visit is counted only once;</li>
+          <li><code>splitstl.photo</code> (session storage): when you click “Make a figurine from this photo” in the photo relief, a reduced copy of the photo for the next page, erased as soon as that page has opened it; nothing is sent until you start a generation;</li>
           <li>photo relief: the downloaded AI model stays in the browser cache so it is not downloaded again.</li>
         </ul>
         <p>You can erase them at any time in your browser settings. The Google sign-in window and the Stripe payment page are pages of Google and Stripe, which use their own cookies there under their own policies.</p>
@@ -696,6 +698,7 @@
           <li><code>splitstl.emailForSignIn</code>: Ihre E-Mail-Adresse während einer Anmeldung per E-Mail-Link, bei der Anmeldung gelöscht;</li>
           <li>die Firebase-Anmeldesitzung (IndexedDB <code>firebaseLocalStorageDb</code>);</li>
           <li><code>splitstl.visit</code> (Sitzungsspeicher, beim Schließen des Tabs gelöscht): damit ein Besuch nur einmal gezählt wird;</li>
+          <li><code>splitstl.photo</code> (Sitzungsspeicher): wenn Sie im Foto-Relief auf „Eine Figur aus diesem Foto machen“ klicken, eine verkleinerte Kopie des Fotos für die nächste Seite, gelöscht, sobald diese Seite sie geöffnet hat; nichts wird gesendet, bevor Sie eine Generierung starten;</li>
           <li>Foto-Relief: Das heruntergeladene KI-Modell bleibt im Browser-Cache, damit es nicht erneut heruntergeladen wird.</li>
         </ul>
         <p>

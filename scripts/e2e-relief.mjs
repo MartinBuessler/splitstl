@@ -139,6 +139,13 @@ async function run(label, launchArgs) {
       check((await page.textContent('#hd-go')) !== btn && (await page.isDisabled('#hd-go')), `[${label}] HD button now says "${await page.textContent('#hd-go')}"`);
       const hd = await save(() => page.click('#dl-depth'), 'depth map PNG after HD', 10_000);
       check(readPng(hd.f).w === 600, `[${label}] depth map after HD keeps the mesh grid`);
+      // Standard ↔ HD switch, to see what the GPU adds.
+      check(await page.isVisible('#compare'), `[${label}] Standard / HD switch shown after the HD depth`);
+      await page.click('#depth-src button[data-value="browser"]');
+      await page.waitForFunction(() => !/HD/.test(document.querySelector('#out-size')?.textContent || ''), null, { timeout: 60000 });
+      await page.click('#depth-src button[data-value="hd"]');
+      await page.waitForFunction(() => /HD/.test(document.querySelector('#out-size')?.textContent || ''), null, { timeout: 60000 });
+      check(true, `[${label}] relief switched to the standard depth and back to HD`);
       if (dataDir) {
         const id = /\/api\/tools\/jobs\/([\w-]+)\/files\//.exec(got.url)[1];
         const dir = join(dataDir, 'tools', id);
@@ -148,6 +155,21 @@ async function run(label, launchArgs) {
         check(job.status === 'done' && job.tool === 'depth', `[${label}] job ${job.status}, ran ${job.result?.device}, ${job.result?.out_size?.join(' × ')}`);
       }
       await page.screenshot({ path: `${out}/${label}-relief-hd.png` });
+    }
+    // "Make a figurine from this photo": the figure page opens with the photo, carried in session storage, nothing uploaded.
+    const hasFig = await page.evaluate(() => !document.querySelector('#fig-box')?.hidden);
+    if (!hasFig) info(`[${label}] no image → 3D at ${base}: figurine step skipped`);
+    else {
+      await Promise.all([page.waitForURL(/\/tools\/image-to-3d\.html\?from=relief$/, { timeout: 30000 }), page.click('#to-figure')]);
+      await page.waitForFunction(() => !document.querySelector('#thumb')?.hidden && /\.(jpg|png)$/.test(document.querySelector('#file-name')?.textContent || ''), null, { timeout: 30000 });
+      const left = await page.evaluate(() => sessionStorage.getItem('splitstl.photo'));
+      check(left === null, `[${label}] figure page opened with the photo (${await page.textContent('#file-name')}), handoff erased from session storage`);
+      await page.waitForTimeout(1500); // prices from the server re-translate the page
+      const cap = await page.textContent('.i3d-example figcaption');
+      check(!/SMK/.test(cap || ''), `[${label}] corner caption names the visitor's image ("${cap}")`);
+      const uploads = requests.filter((r) => r.method === 'POST' && /\/api\/image3d/.test(r.url));
+      check(uploads.length === 0, `[${label}] nothing uploaded by the handoff`);
+      await page.screenshot({ path: `${out}/${label}-figure-handoff.png` });
     }
     check(errors.length === 0, `[${label}] no page errors${errors.length ? ': ' + errors.join(' | ').slice(0, 300) : ''}`);
     return device;

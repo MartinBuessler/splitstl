@@ -96,14 +96,17 @@
       <div class="grid2"><label class="field"><span data-i18n="tl.detail"></span><select id="detail"><option value="0.4"></option><option value="0.2"></option></select></label>
       <label class="field"><span data-i18n="tools.format">Format</span><select id="format"><option value="stl">STL</option><option value="3mf">3MF</option></select></label></div>
       <p class="hint" id="out-size"></p><button class="btn btn-primary btn-block" id="download" type="button" disabled data-i18n="tools.download"></button>
-      <button class="btn btn-block" id="dl-depth" type="button" disabled data-i18n="tr.dlDepth"></button><p class="hint" data-i18n="tr.dlDepthHint"></p>
-      <div class="hd-box" id="hd-box" hidden><h2 data-i18n="tr.hd.title"></h2><p class="hint" data-i18n="tr.hd.text"></p>
+      <div class="hd-box upsell" id="hd-box" hidden><h2 data-i18n="tr.hd.title"></h2><p class="hint" data-i18n="tr.hd.text"></p>
+        <div class="field" id="compare" hidden><span data-i18n="tr.hd.compare"></span><div class="seg" role="radiogroup" id="depth-src"><button type="button" role="radio" data-value="hd" aria-checked="true" data-i18n="tr.src.hd"></button><button type="button" role="radio" data-value="browser" aria-checked="false" data-i18n="tr.src.browser"></button></div></div>
         <p class="price-line" id="price-line"></p>
       <div class="credits-box" id="credits-box" hidden><div class="row"><button type="button" class="btn btn-sm" data-credits="10"></button><button type="button" class="btn btn-sm" data-credits="30"></button></div><button type="button" class="link-btn" id="go-pro" data-i18n="ti.goPro"></button></div>
       <label class="check small" id="waiver-row" hidden><input type="checkbox" id="waiver" /><span data-i18n="export.waiver"></span></label>
         <button class="btn btn-block" id="hd-go" type="button" data-i18n="tr.hd.run"></button>
         <div id="progress" hidden><div class="i3d-bar"><span id="bar"></span></div><p class="hint" id="progress-text"></p></div>
         <p class="hint" data-i18n="tr.hd.privacy"></p></div>
+      <div class="hd-box upsell" id="fig-box" hidden><h2 data-i18n="tr.fig.title"></h2><p class="hint" data-i18n="tr.fig.text"></p>
+        <a class="btn btn-block" id="to-figure" href="/tools/image-to-3d.html?from=relief" data-i18n="tr.fig.go"></a></div>
+      <button class="btn btn-block" id="dl-depth" type="button" disabled data-i18n="tr.dlDepth"></button><p class="hint" data-i18n="tr.dlDepthHint"></p>
       <p class="hint" data-i18n="tr.tip"></p></div>
       <div class="tool-stage" id="stage"><div class="empty" id="empty" data-i18n="tr.empty"></div><div class="stage-badge" id="badge" hidden></div></div></section>
       <section class="pro-band">

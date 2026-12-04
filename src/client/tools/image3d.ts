@@ -13,6 +13,7 @@ import { formatPrice } from '../../shared/pricing';
 import { parseSTL } from '../../shared/stl';
 import { writeModel } from '../../shared/writers';
 import { gunzip } from '../loaders';
+import { takePhoto } from './handoff';
 
 type Mode = 'figure' | 'gift' | 'text';
 const MODE = ((document.querySelector<HTMLElement>('[data-i3d]')?.dataset.i3d ?? 'figure') as Mode);
@@ -161,7 +162,7 @@ async function showResult(job: Image3dJob) {
   ($('split-it') as HTMLAnchorElement).href = `/app.html?image3d=${encodeURIComponent(job.id)}`;
   try {
     const img = await api.image3dFile(job.id, 'image');
-    showSource(URL.createObjectURL(new Blob([img])), t(MODE === 'text' ? 'tx.drawn' : 'ti.yourImage'));
+    showSource(URL.createObjectURL(new Blob([img])), MODE === 'text' ? 'tx.drawn' : 'ti.yourImage');
   } catch {
     /* source image optional */
   }
@@ -307,11 +308,13 @@ async function resume() {
 }
 
 /** The small picture in the corner of the 3D view: the example's image, or the user's. */
-function showSource(src: string, caption: string) {
+function showSource(src: string, captionKey: string) {
   const fig = document.querySelector<HTMLElement>('.i3d-example');
   if (!fig) return;
   fig.querySelector('img')!.src = src;
-  fig.querySelector('figcaption')!.textContent = caption;
+  const cap = fig.querySelector('figcaption')!;
+  cap.dataset.i18n = captionKey; // kept when the page is translated again
+  cap.textContent = t(captionKey);
 }
 
 function openImage(f: File) {
@@ -323,7 +326,7 @@ function openImage(f: File) {
   const thumb = $('thumb') as HTMLImageElement;
   thumb.src = URL.createObjectURL(f);
   thumb.hidden = false;
-  showSource(thumb.src, t('ti.yourImage'));
+  showSource(thumb.src, 'ti.yourImage');
   render();
 }
 
@@ -478,3 +481,8 @@ onHealth((h) => {
 });
 showExample();
 render();
+// A photo sent from the photo relief page ("make a figurine of this photo"): read once, then erased from the browser.
+if (MODE !== 'text') {
+  const handed = takePhoto();
+  if (handed) openImage(handed);
+}

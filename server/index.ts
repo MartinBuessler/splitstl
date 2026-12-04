@@ -43,7 +43,12 @@ const image3d = new Image3dStore(
 );
 image3d.priority = (job) => users.isBusiness(users.get(job.uid));
 const startedAt = Date.now();
-const pricingNow = () => ({ ...config.pricing, reliefHdCredits: depthConfig.credits, launchRemaining: launch.remaining() });
+const pricingNow = () => ({
+  ...config.pricing,
+  reliefHdCredits: depthConfig.credits,
+  reliefHdFirstFree: depthConfig.firstFree,
+  launchRemaining: launch.remaining(),
+});
 const app = express();
 app.set('trust proxy', 'loopback');
 app.disable('x-powered-by');
@@ -57,6 +62,14 @@ const toolJobs = new ToolJobStore(
       users.refundCredits(users.get(job.uid), job.credits);
       job.credits = undefined;
       log(`[tool ${job.tool} ${job.id}] credits refunded`);
+    }
+    // A failed first HD depth doesn't use up the free try.
+    if (job.tool === 'depth' && job.paidVia === 'first_free' && job.uid) {
+      const u = users.get(job.uid);
+      u.freeHdUsedAt = undefined;
+      users.save(u);
+      job.paidVia = undefined;
+      log(`[depth ${job.id}] free HD depth given back`);
     }
     if (job.tool === 'scan') {
       // A failed first scan doesn't use up the free one; the photos are not kept.
@@ -836,6 +849,7 @@ app.get('/api/me', async (req, res) => {
     passExports30: users.passExportsLast30(u),
     freeExportAvailable: p.freeFirstExport && !u.freeExportUsedAt,
     freeScanAvailable: !u.freeScanUsedAt,
+    freeHdAvailable: depthConfig.firstFree && !u.freeHdUsedAt,
   });
 });
 

@@ -1,6 +1,7 @@
 // HD depth for the photo relief: Depth Anything 3 Base on our GPU (gpu/depth3.py, Apache 2.0) through the shared GPU
 // queue. The page uploads its photo (resized, without EXIF), gets a 16-bit depth PNG back and builds the relief from
-// it with its own code. Paid usage: sign-in, RELIEF_HD_CREDITS credits (given back when the job fails), a daily cap.
+// it with its own code. Paid usage: sign-in, the first HD depth of each account free (RELIEF_HD_FIRST_FREE), then
+// RELIEF_HD_CREDITS credits; a failed job gives back its credits or the free try. A daily cap.
 // The photo is deleted as soon as the job ends; the depth PNG follows the tool jobs' 7-day retention.
 import express, { type Express, type Request, type Response } from 'express';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
@@ -20,6 +21,8 @@ export const depthConfig = {
   python: env.RELIEF_HD_PYTHON || config.gpuPython,
   /** Credits one HD depth costs (paid mode). */
   credits: Math.max(0, Math.round(n('RELIEF_HD_CREDITS', 1))),
+  /** The first HD depth of each account is free (paid mode), so visitors see the difference before buying credits. */
+  firstFree: env.RELIEF_HD_FIRST_FREE !== 'false',
   /** HD depths per account and per day (paid mode), SplitSTL Business apart. */
   perDay: n('RELIEF_HD_PER_DAY', 20),
   perDayBusiness: n('RELIEF_HD_PER_DAY_BUSINESS', 60),
@@ -80,7 +83,7 @@ export function mountDepth(app: Express, d: DepthDeps) {
     const biz = d.users.isBusiness(u);
     const full = gpuQueue.canAccept(who.uid, biz);
     if (full) return d.fail(res, 503, full.code === 'user_queue_full' ? 'user_queue_full' : 'server_busy');
-    // Payment: free in the free and demo modes, else credits.
+    // Payment: free in the free and demo modes, else the first HD depth of the account, else credits.
     let paidVia = 'free';
     let credits: ToolJob['credits'];
     if (config.paymentMode === 'stripe') {
@@ -88,10 +91,16 @@ export function mountDepth(app: Express, d: DepthDeps) {
       if (today >= (biz ? depthConfig.perDayBusiness : depthConfig.perDay)) return d.fail(res, 429, 'daily_limit');
       await d.refreshSub(u);
       d.users.refreshIncluded(u, d.includedCredits(u));
-      const spent = d.users.spendCredits(u, depthConfig.credits);
-      if (!spent) return d.fail(res, 402, 'credits_required');
-      credits = spent;
-      paidVia = 'credits';
+      if (depthConfig.firstFree && !u.freeHdUsedAt) {
+        u.freeHdUsedAt = Date.now();
+        d.users.save(u);
+        paidVia = 'first_free';
+      } else {
+        const spent = d.users.spendCredits(u, depthConfig.credits);
+        if (!spent) return d.fail(res, 402, 'credits_required');
+        credits = spent;
+        paidVia = 'credits';
+      }
     }
     const job = d.toolJobs.create('depth', who, 'gpu', { res: depthConfig.res }, { [`photo.${ext}`]: body });
     d.toolJobs.update(job, { paidVia, credits });
@@ -107,8 +116,12 @@ export function mountDepth(app: Express, d: DepthDeps) {
         () => dropDepthPhoto(dir),
       );
     } catch {
-      // The queue filled up while the credits were being checked: give them back.
+      // The queue filled up while the credits were being checked: give them back (or the free first try).
       if (credits) d.users.refundCredits(u, credits);
+      if (paidVia === 'first_free') {
+        u.freeHdUsedAt = undefined;
+        d.users.save(u);
+      }
       d.toolJobs.update(job, { status: 'error', stage: 'error', error: 'server_busy', credits: undefined });
       dropDepthPhoto(dir);
       return d.fail(res, 503, 'server_busy');

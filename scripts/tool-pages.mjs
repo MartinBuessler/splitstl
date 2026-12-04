@@ -145,12 +145,15 @@ const PAGES = [
       <div class="grid2"><label class="field"><span data-i18n="tl.detail"></span><select id="detail"><option value="0.4"></option><option value="0.2"></option></select></label>
       ${FORMAT([['stl', 'STL'], ['3mf', '3MF']])}</div>
       <p class="hint" id="out-size"></p><button class="btn btn-primary btn-block" id="download" type="button" disabled data-i18n="tools.download"></button>
-      <button class="btn btn-block" id="dl-depth" type="button" disabled data-i18n="tr.dlDepth"></button><p class="hint" data-i18n="tr.dlDepthHint"></p>
-      <div class="hd-box" id="hd-box" hidden><h2 data-i18n="tr.hd.title"></h2><p class="hint" data-i18n="tr.hd.text"></p>
+      <div class="hd-box upsell" id="hd-box" hidden><h2 data-i18n="tr.hd.title"></h2><p class="hint" data-i18n="tr.hd.text"></p>
+        <div class="field" id="compare" hidden><span data-i18n="tr.hd.compare"></span>${seg('depth-src', [['hd', 'tr.src.hd'], ['browser', 'tr.src.browser']])}</div>
         ${PAY}
         <button class="btn btn-block" id="hd-go" type="button" data-i18n="tr.hd.run"></button>
         <div id="progress" hidden><div class="i3d-bar"><span id="bar"></span></div><p class="hint" id="progress-text"></p></div>
         <p class="hint" data-i18n="tr.hd.privacy"></p></div>
+      <div class="hd-box upsell" id="fig-box" hidden><h2 data-i18n="tr.fig.title"></h2><p class="hint" data-i18n="tr.fig.text"></p>
+        <a class="btn btn-block" id="to-figure" href="/tools/image-to-3d.html?from=relief" data-i18n="tr.fig.go"></a></div>
+      <button class="btn btn-block" id="dl-depth" type="button" disabled data-i18n="tr.dlDepth"></button><p class="hint" data-i18n="tr.dlDepthHint"></p>
       <p class="hint" data-i18n="tr.tip"></p></div>
       <div class="tool-stage" id="stage"><div class="empty" id="empty" data-i18n="tr.empty"></div><div class="stage-badge" id="badge" hidden></div></div></section>`,
   },

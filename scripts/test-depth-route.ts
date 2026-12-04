@@ -44,6 +44,12 @@ const toolJobs = new ToolJobStore({ gpu: gpuQueue, cpu: cpuQueue }, (job) => {
     users.refundCredits(users.get(job.uid), job.credits);
     job.credits = undefined;
   }
+  if (job.tool === 'depth' && job.paidVia === 'first_free' && job.uid) {
+    const u = users.get(job.uid);
+    u.freeHdUsedAt = undefined;
+    users.save(u);
+    job.paidVia = undefined;
+  }
   if (job.tool === 'depth') dropDepthPhoto(join(config.dataDir, 'tools', job.id));
 });
 const imageExt = (b: Buffer) =>
@@ -71,6 +77,8 @@ app.get('/api/health', (_req, res) =>
   res.json({
     ok: true, version: 'test', paymentMode: config.paymentMode, authEnabled: false, currency: 'eur', pricing: { ...DEFAULT_PRICING, reliefHdCredits: depthConfig.credits },
     gpuRepair: false, gpu: null, queue: 0, maxUploadMB: 95, maxTriangles: 4e6, reliefHd: { available: depthAvailable() },
+    // So the relief page offers "make a figurine" (the e2e only checks the handoff, it never generates).
+    image3d: { available: serve, queue: 0 },
   }),
 );
 if (serve) app.use(express.static('dist', { extensions: ['html'] }));
@@ -95,15 +103,31 @@ if (serve) {
   console.log(`serving dist/ and the HD route on ${base} (free mode, data in ${DATA}); Ctrl+C to stop`);
 } else {
   check(config.paymentMode === 'stripe' && depthConfig.credits === 1 && depthConfig.minFreeMb === 2500, `paid mode, ${depthConfig.credits} credit per HD depth, ${depthConfig.minFreeMb} MB VRAM, ${depthConfig.res} px`);
+  check(depthConfig.firstFree, 'first HD depth of each account free (RELIEF_HD_FIRST_FREE not false)');
   let r = await post(photo);
   check(r.status === 401 && (await r.json()).error === 'login_required', 'no account: 401 login_required');
   r = await post(new TextEncoder().encode('not an image at all, just text'), 'u0');
   check(r.status === 400 && (await r.json()).error === 'bad_image', 'not an image: 400 bad_image');
+
+  // First try free, given back when it fails; then credits.
+  const broken0 = new Uint8Array(4000);
+  broken0.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  r = await post(broken0, 'u0');
+  const f0 = await r.json();
+  check(r.status === 201 && !!users.get('u0').freeHdUsedAt, `no credits, first try: accepted as the free one (${r.status})`);
+  await follow(f0.id);
+  check(!users.get('u0').freeHdUsedAt, 'failed free try given back');
   r = await post(photo, 'u0');
-  check(r.status === 402 && (await r.json()).error === 'credits_required', 'no credits: 402 credits_required');
+  const f1 = await r.json();
+  check(r.status === 201 && !!users.get('u0').freeHdUsedAt, `free try used again on a good photo (${r.status})`);
+  const vf = await follow(f1.id);
+  check(vf.status === 'done' && !!users.get('u0').freeHdUsedAt && users.creditBalance(users.get('u0')).total === 0, `free HD depth done, kept as used, no credit (${vf.status})`);
+  r = await post(photo, 'u0');
+  check(r.status === 402 && (await r.json()).error === 'credits_required', 'free try used, no credits: 402 credits_required');
 
   const u1 = users.get('u1', 'u1@example.test');
   u1.credits = 2;
+  u1.freeHdUsedAt = Date.now(); // the credit path from here on
   users.save(u1);
   r = await post(photo, 'u1');
   const a = await r.json();

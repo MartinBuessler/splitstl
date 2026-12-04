@@ -65,6 +65,8 @@ export interface Me {
   freeExportAvailable: boolean;
   /** The account's free first photo scan is still available. */
   freeScanAvailable?: boolean;
+  /** The account's free first HD depth (photo relief) is still available. */
+  freeHdAvailable?: boolean;
 }
 
 /** A server-side tool job (upscale, stylize, scan, rig, CAD, hollowing), run through the shared GPU/CPU queue. */
