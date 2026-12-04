@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { de, en, fr } from './src/client/strings';
 import { DEFAULT_PRICING, formatPrice, priceVars } from './src/shared/pricing';
-import { FOOTER, ICON, MOBILE_LINKS, WORDMARK } from './scripts/partials.mjs';
+import { FOOTER, GH_LINK, ICON, MOBILE_LINKS, SOURCE_URL, WORDMARK } from './scripts/partials.mjs';
 import { mobileMenu, museumTools, toolIcon, toolsMenu, TOOLS } from './scripts/tool-catalog.mjs';
 import { PRINTERS } from './src/shared/plan';
 
@@ -193,6 +193,15 @@ function homeLd(lang: Lang): string {
         publisher: { '@type': 'Organization', name: 'SplitSTL', url: `${SITE_URL}/` },
       },
       { '@type': 'FAQPage', mainEntity: items },
+      {
+        '@type': 'SoftwareSourceCode',
+        name: 'SplitSTL',
+        codeRepository: SOURCE_URL,
+        license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+        programmingLanguage: ['TypeScript', 'Python'],
+        author: { '@type': 'Person', name: 'Martin Buessler' },
+        targetProduct: { '@type': 'WebApplication', name: 'SplitSTL', url: `${SITE_URL}/` },
+      },
     ],
   });
 }
@@ -235,6 +244,7 @@ function siteUrl(): Plugin {
         .replace('<!--TOOLS-MENU-->', toolsMenu)
         .replace('<!--MOBILE-MENU-->', () => mobileMenu(MOBILE_LINKS))
         .replace('<!--BRAND-->', () => ICON + WORDMARK)
+        .replace('<!--GH-LINK-->', () => GH_LINK)
         .replace('<!--MUSEUM-TOOLS-->', museumTools)
         .replace('<!--PRINTER-COUNT-->', String(PRINTERS.filter((p) => p.id !== 'custom').length))
         .replace('<!--TOOL-COUNT-->', String(Object.keys(TOOLS).length))

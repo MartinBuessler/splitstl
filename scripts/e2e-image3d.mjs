@@ -50,7 +50,7 @@ try {
   await page.goto(`${base}/tools/image-to-3d.html?authEmulator=1`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !document.querySelector('#badge')?.hidden, null, { timeout: 30000 });
   check((await page.textContent('#badge'))?.includes('dragon'), `example shown: ${await page.textContent('#badge')}`);
-  check(/4,99/.test(await page.textContent('#price-line')), `price: ${await page.textContent('#price-line')}`);
+  check(/2,99/.test(await page.textContent('#price-line')), `price: ${await page.textContent('#price-line')}`);
   await page.setInputFiles('#file', IMG);
   check((await page.textContent('#generate')) === 'Se connecter et générer', 'signed out: "Se connecter et générer"');
 

@@ -9,7 +9,15 @@ import { autoGrid } from '../src/shared/plan';
 import type { Vec3 } from '../src/shared/types';
 import { ABOUT } from './content/about.mjs';
 import { EXAMPLES, PRINTER_PAGES } from './content/printers.mjs';
-import { FOOTER, HEAD_COMMON, header } from './partials.mjs';
+import { FOOTER, HEAD_COMMON, header, SOURCE_URL } from './partials.mjs';
+
+const BIBTEX = `@software{splitstl,
+  author  = {Buessler, Martin},
+  title   = {SplitSTL},
+  year    = {2026},
+  url     = {${SOURCE_URL}},
+  license = {AGPL-3.0-or-later}
+}`;
 import { REFS, RESEARCH, SEC_IDS, SOFTWARE } from './content/research.mjs';
 
 type Lang = 'fr' | 'en' | 'de';
@@ -377,7 +385,7 @@ for (const l of LANGS) {
     path: 'research.html', lang: l, title: r.title, desc: r.desc, priority: '0.6', og: 'research',
     body: [
       crumbs(l, [[t.home, pre(l)], [r.h1, null]]),
-      `      <header class="paper-head"><h1>${esc(r.h1)}</h1><p class="lead">${esc(r.lead)}</p></header>`,
+      `      <header class="paper-head"><h1>${esc(r.h1)}</h1><p class="lead">${esc(r.lead)}</p><p class="paper-avail" id="code"><strong>${esc(r.availH)}.</strong> ${r.avail}</p></header>`,
       ...SEC_IDS.map((s: string, i: number) => {
         const sec = r.secs[s];
         return `      <section class="paper-sec" id="${s}"><h2><span class="sec-n">${i + 1}</span>${esc(sec.h)}</h2><p>${esc(sec.p)}</p>\n        <ol class="refs">\n${REFS.filter((x) => x.sec === s).map(refRow).join('\n')}\n        </ol>\n      </section>`;
@@ -386,11 +394,12 @@ for (const l of LANGS) {
         <div class="m-table-wrap"><table class="m-table"><tbody>${SOFTWARE.map((x) => `<tr><td><a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a></td><td>${esc(x.what)}</td><td>${esc(x.licence)}</td></tr>`).join('')}</tbody></table></div></section>`,
       `      <section class="paper-sec" id="data"><h2><span class="sec-n">${SEC_IDS.length + 2}</span>${esc(r.dataH)}</h2><p>${r.dataP}</p></section>`,
       `      <section class="paper-sec" id="licences"><h2><span class="sec-n">${SEC_IDS.length + 3}</span>${esc(r.licH)}</h2><p>${r.licP}</p></section>`,
-      `      <section class="paper-sec" id="cite"><h2>${esc(r.citeH)}</h2><pre class="cite-box">${esc(r.cite)}</pre></section>`,
+      `      <section class="paper-sec" id="cite"><h2>${esc(r.citeH)}</h2><pre class="cite-box">${esc(r.cite)}\n\n${esc(BIBTEX)}</pre></section>`,
       ctaBox(l, 'tools'),
     ].join('\n'),
     ld: ld([
       crumbsLd([[t.home, pre(l)], [r.h1, `${pre(l)}research.html`]]),
+      { '@type': 'SoftwareSourceCode', name: 'SplitSTL', codeRepository: SOURCE_URL, license: 'https://www.gnu.org/licenses/agpl-3.0.html', programmingLanguage: ['TypeScript', 'Python'], author: { '@type': 'Person', name: 'Martin Buessler' } },
       { '@type': 'WebPage', name: r.h1, description: r.desc, inLanguage: l, citation: REFS.map((x) => ({ '@type': 'ScholarlyArticle', name: x.title, author: x.authors, datePublished: String(x.year), url: x.url })) },
     ]),
   });

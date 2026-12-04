@@ -38,6 +38,8 @@ export interface Pricing {
   businessRepairsPerDay: number;
   /** Credits one figure costs, by quality. */
   figureCredits: { standard: number; quick: number };
+  /** Cents of one standard or fast figure (image → 3D) bought on its own, without credits. */
+  figurePrice: number;
   /** Premium generations (gift figurine on a base, text → 3D, multicolour AMS): credits, or cents on their own. */
   premiumCredits: number;
   premiumPrice: number;
@@ -71,8 +73,9 @@ export const DEFAULT_PRICING: Pricing = {
   businessAiPerDay: 20,
   businessRepairsPerDay: 40,
   figureCredits: { standard: 2, quick: 1 },
+  figurePrice: 299,
   premiumCredits: 3,
-  premiumPrice: 699,
+  premiumPrice: 499,
   scanCredits: 3,
   reliefHdCredits: 1,
   packs: [
@@ -111,6 +114,7 @@ export function priceVars(p: Pricing, locale = 'fr-FR'): Record<string, string> 
     quickCredits: String(p.figureCredits.quick),
     premiumCredits: String(p.premiumCredits),
     premiumPrice: f(p.premiumPrice),
+    figurePrice: f(p.figurePrice ?? p.exportSmall),
     scanCredits: String(p.scanCredits),
     reliefHdCredits: String(p.reliefHdCredits ?? 1),
     figuresPerMonth: String(Math.floor(p.proCredits / Math.max(1, p.figureCredits.standard))),

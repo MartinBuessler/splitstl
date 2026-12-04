@@ -3,5 +3,5 @@ export const REFS: Ref[];
 export const SOFTWARE: { name: string; what: string; url: string; licence: string }[];
 export const PEER_COUNT: number;
 export const SEC_IDS: string[];
-type Texts = { title: string; desc: string; h1: string; lead: string; secs: Record<string, { h: string; p: string }>; refsH: string; swH: string; swP: string; dataH: string; dataP: string; licH: string; licP: string; col: Record<string, string>; preprint: string; citeH: string; cite: string };
+type Texts = { title: string; desc: string; h1: string; lead: string; secs: Record<string, { h: string; p: string }>; refsH: string; swH: string; swP: string; dataH: string; dataP: string; licH: string; licP: string; col: Record<string, string>; preprint: string; citeH: string; cite: string; availH: string; avail: string };
 export const RESEARCH: Record<'fr' | 'en' | 'de', Texts>;

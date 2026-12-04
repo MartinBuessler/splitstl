@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use SplitSTL in your work, please cite it as below."
+title: "SplitSTL"
+abstract: "Open-source tools to split oversized 3D models into printable parts, scan objects from photos and prepare models for 3D printing."
+type: software
+authors:
+  - family-names: "Buessler"
+    given-names: "Martin"
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/MartinBuessler/splitstl"
+url: "https://splitstl.com"
+date-released: "2026-12-04"
+keywords:
+  - 3D printing
+  - STL
+  - mesh segmentation
+  - photogrammetry
+  - manifold

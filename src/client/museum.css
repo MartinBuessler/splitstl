@@ -162,6 +162,40 @@
 .m-hero .m-actions {
   margin-top: 0;
 }
+/* "Code" line under the hero buttons, set like the code-availability line of a paper */
+.m-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 18px 0 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.m-code-k {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.m-code a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+.m-code a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+.paper-avail {
+  font-family: var(--mono);
+  font-size: 13px;
+  border-left: 3px solid var(--accent);
+  padding: 4px 0 4px 14px;
+  margin: 18px 0 0;
+}
 .m-actions.center {
   justify-content: center;
 }

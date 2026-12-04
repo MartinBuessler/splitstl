@@ -13,6 +13,10 @@ export const homeEn: Dict = {
   'brand.sub': 'Split · Scan · Print',
   'footer.tagline': 'Split STL files for any printer and scan real objects from photos. Made in Vienna.',
   'footer.source': 'Source code (AGPL)',
+  'nav.code': 'Source code',
+  'hm.code.k': 'Source code',
+  'hm.code.meta': 'free software',
+  'hm.code.methods': 'published methods',
   'nav.scan': 'Scan',
   'nav.splitter': 'Split',
 
@@ -148,6 +152,10 @@ export const homeFr: Dict = {
   'brand.sub': 'Découper · Scanner · Imprimer',
   'footer.tagline': 'Découpez un STL pour n’importe quelle imprimante et scannez des objets réels à partir de photos. Fait à Vienne.',
   'footer.source': 'Code source (AGPL)',
+  'nav.code': 'Code source',
+  'hm.code.k': 'Code source',
+  'hm.code.meta': 'logiciel libre',
+  'hm.code.methods': 'méthodes publiées',
   'nav.scan': 'Scanner',
   'nav.splitter': 'Découper',
 
@@ -282,6 +290,10 @@ export const homeDe: Dict = {
   'brand.sub': 'Teilen · Scannen · Drucken',
   'footer.tagline': 'STL-Dateien für jeden Drucker teilen und echte Objekte aus Fotos scannen. Gemacht in Wien.',
   'footer.source': 'Quellcode (AGPL)',
+  'nav.code': 'Quellcode',
+  'hm.code.k': 'Quellcode',
+  'hm.code.meta': 'freie Software',
+  'hm.code.methods': 'veröffentlichte Methoden',
   'nav.scan': 'Scannen',
   'nav.splitter': 'Teilen',
 

@@ -413,6 +413,49 @@ canvas {
 .topbar .spacer {
   flex: 1;
 }
+/* Source code link (header of every page) */
+.gh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 10px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gh-link {
+  flex-shrink: 0;
+}
+.gh-link svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.gh-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* Icon only when the header is crowded (home and editor carry the account button too); the label stays for screen readers. */
+@media (max-width: 1400px) {
+  .gh-link {
+    padding: 6px;
+    margin-right: 8px;
+  }
+  .gh-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .lang-toggle {
   display: inline-flex;
   border: 1px solid var(--border);
@@ -495,6 +538,7 @@ canvas {
 }
 .nav-tools-btn {
   position: relative;
+  white-space: nowrap;
 }
 .nav-tools-btn::after {
   content: '';

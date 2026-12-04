@@ -41,6 +41,7 @@ function pricing(): Omit<Pricing, 'launchRemaining'> {
     figureCredits: { standard: n('FIGURE_CREDITS_STANDARD', d.figureCredits.standard), quick: n('FIGURE_CREDITS_QUICK', d.figureCredits.quick) },
     premiumCredits: n('PREMIUM_CREDITS', d.premiumCredits),
     premiumPrice: n('PRICE_PREMIUM', d.premiumPrice),
+    figurePrice: n('PRICE_FIGURE', d.figurePrice),
     scanCredits: n('SCAN_CREDITS', d.scanCredits),
     // "10:999,30:2499" = 10 credits for €9.99, 30 credits for €24.99
     packs: env.CREDIT_PACKS

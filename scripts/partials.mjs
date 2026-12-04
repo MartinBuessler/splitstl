@@ -60,6 +60,12 @@ export const ICON =
   '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg>';
 export const WORDMARK = '<span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span>';
 
+/** Public source of SplitSTL (AGPL-3.0-or-later). */
+export const SOURCE_URL = 'https://github.com/MartinBuessler/splitstl';
+
+/** Header link to the source (icon only under 860 px; the label stays for screen readers). */
+export const GH_LINK = `<a class="gh-link" href="${SOURCE_URL}" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span data-i18n="nav.code">Code source</span></a>`;
+
 export const LANG_TOGGLE =
   '<div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>';
 
@@ -86,14 +92,12 @@ export const header = ({ account = true } = {}) => `<header class="topbar">
         <a href="/#pricing" data-i18n="nav.pricing">Tarifs</a>
       </nav>
       <div class="spacer"></div>
+      ${GH_LINK}
       ${LANG_TOGGLE}
       ${account ? ACCOUNT : ''}
       <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
       ${mobileMenu(MOBILE_LINKS)}
     </header>`;
-
-/** Public source of SplitSTL (AGPL-3.0-or-later). */
-export const SOURCE_URL = 'https://github.com/MartinBuessler/splitstl';
 
 export const FOOTER = `<footer class="footer footer-big">
       <div class="footer-brand"><a class="brand" href="/">${ICON}${WORDMARK}</a><p data-i18n="footer.tagline"></p><p class="copy">© 2026 SplitSTL</p></div>

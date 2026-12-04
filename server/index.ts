@@ -711,7 +711,7 @@ app.post('/api/image3d/jobs', express.raw({ type: '*/*', limit: '20mb' }), async
   const job = image3d.create(
     {
       uid: who.uid, email: who.email, name, ext, sizeMm, quality, mode, colors, prompt, status: 'awaiting_payment', stage: 'awaiting_payment', fraction: 0, paid: false,
-      priceCents: config.paymentMode === 'stripe' ? (premium ? pricingNow().premiumPrice : pricingNow().exportSmall) : 0,
+      priceCents: config.paymentMode === 'stripe' ? (premium ? pricingNow().premiumPrice : pricingNow().figurePrice) : 0,
     },
     mode === 'text' ? null : body,
   );

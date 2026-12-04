@@ -65,7 +65,9 @@ export const RESEARCH = {
     col: { ref: 'Reference', code: 'Code and licence', used: 'Used in' },
     preprint: 'preprint',
     citeH: 'How to cite SplitSTL',
-    cite: 'SplitSTL: an open 3D lab for cultural heritage. M. Buessler, Vienna, 2026. https://splitstl.com',
+    cite: 'M. Buessler. SplitSTL: open-source tools to split, scan and prepare 3D models for printing. Software, AGPL-3.0-or-later. Vienna, 2026. https://github.com/MartinBuessler/splitstl',
+    availH: 'Code availability',
+    avail: 'The complete source code of the site and its tools is public under the GNU AGPL-3.0-or-later licence: <a href="https://github.com/MartinBuessler/splitstl" rel="noopener">github.com/MartinBuessler/splitstl</a>. Only the image-to-3D engine package is not published.',
   },
   fr: {
     title: 'Méthodes et références · SplitSTL',
@@ -88,7 +90,9 @@ export const RESEARCH = {
     col: { ref: 'Référence', code: 'Code et licence', used: 'Utilisé dans' },
     preprint: 'prépublication',
     citeH: 'Citer SplitSTL',
-    cite: 'SplitSTL: an open 3D lab for cultural heritage. M. Buessler, Vienne, 2026. https://splitstl.com',
+    cite: 'M. Buessler. SplitSTL : outils libres pour découper, scanner et préparer des modèles 3D à l’impression. Logiciel, AGPL-3.0 ou ultérieure. Vienne, 2026. https://github.com/MartinBuessler/splitstl',
+    availH: 'Disponibilité du code',
+    avail: 'Le code source complet du site et de ses outils est public sous licence GNU AGPL-3.0 ou ultérieure : <a href="https://github.com/MartinBuessler/splitstl" rel="noopener">github.com/MartinBuessler/splitstl</a>. Seul le paquet du moteur d’image en 3D n’est pas publié.',
   },
   de: {
     title: 'Methoden und Literatur · SplitSTL',
@@ -111,6 +115,8 @@ export const RESEARCH = {
     col: { ref: 'Referenz', code: 'Code und Lizenz', used: 'Verwendet in' },
     preprint: 'Preprint',
     citeH: 'SplitSTL zitieren',
-    cite: 'SplitSTL: an open 3D lab for cultural heritage. M. Buessler, Wien, 2026. https://splitstl.com',
+    cite: 'M. Buessler. SplitSTL: freie Werkzeuge zum Teilen, Scannen und Vorbereiten von 3D-Modellen für den Druck. Software, AGPL-3.0 oder später. Wien, 2026. https://github.com/MartinBuessler/splitstl',
+    availH: 'Verfügbarkeit des Codes',
+    avail: 'Der vollständige Quellcode der Website und ihrer Werkzeuge ist unter der Lizenz GNU AGPL-3.0 oder später öffentlich: <a href="https://github.com/MartinBuessler/splitstl" rel="noopener">github.com/MartinBuessler/splitstl</a>. Nur das Paket der Bild-zu-3D-Engine ist nicht veröffentlicht.',
   },
 };

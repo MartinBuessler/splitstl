@@ -45,7 +45,7 @@ const money = (c: number) => formatPrice(c, locale(), currentPricing().currency)
 const colors = () => (($opt<HTMLInputElement>('colors-on')?.checked ?? false) ? Number(($opt<HTMLSelectElement>('colors-n')?.value ?? '4')) : 0);
 const premium = () => MODE !== 'figure' || colors() > 0;
 const cost = () => (premium() ? currentPricing().premiumCredits : currentPricing().figureCredits[quality]);
-const unitPrice = () => (premium() ? currentPricing().premiumPrice : currentPricing().exportSmall);
+const unitPrice = () => (premium() ? currentPricing().premiumPrice : (currentPricing().figurePrice ?? currentPricing().exportSmall));
 const selling = () => health?.paymentMode === 'stripe';
 /** Enough credits for one generation. */
 const coveredByCredits = () => (me?.credits?.total ?? 0) >= cost();

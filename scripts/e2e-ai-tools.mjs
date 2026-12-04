@@ -117,13 +117,13 @@ try {
   await page.click('#base-shape button[data-value="oval"]');
   await page.waitForTimeout(2500);
   // 4 - 3 = 1 credit left: not enough for another premium generation, so the unit price shows.
-  check(/6,99/.test(await page.textContent('#price-line')), `gift figurine paid with 3 credits, 1 left: ${await page.textContent('#price-line')}`);
+  check(/4,99/.test(await page.textContent('#price-line')), `gift figurine paid with 3 credits, 1 left: ${await page.textContent('#price-line')}`);
   const g = await save(() => page.click('#gift-3mf'), 'gift figurine 3MF', 50_000);
   check((strFromU8(unzipSync(new Uint8Array(readFileSync(g)))['3D/3dmodel.model']).match(/<object /g) || []).length === 3, 'gift 3MF: base, figurine and name');
   await page.screenshot({ path: `${out}/gift.png` });
 
   // Not enough credits left (1 < 3): the price falls back to money.
-  check(/6,99/.test(await page.textContent('#generate')), `premium unit price when credits run out: ${await page.textContent('#generate')}`);
+  check(/4,99/.test(await page.textContent('#generate')), `premium unit price when credits run out: ${await page.textContent('#generate')}`);
 
   // Natural split with Pro: exported like any other.
   await page.goto(`${base}/app.html?authEmulator=1&mode=natural&printer=bambu-a1mini`, { waitUntil: 'networkidle' });
