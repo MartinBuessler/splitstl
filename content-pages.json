@@ -1,0 +1,650 @@
+[
+ {
+  "file": "printers/bambu-lab-a1-mini.html",
+  "url": "printers/bambu-lab-a1-mini.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/bambu-lab-a1.html",
+  "url": "printers/bambu-lab-a1.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/bambu-lab-p1s.html",
+  "url": "printers/bambu-lab-p1s.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/bambu-lab-x1-carbon.html",
+  "url": "printers/bambu-lab-x1-carbon.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/bambu-lab-h2d.html",
+  "url": "printers/bambu-lab-h2d.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/prusa-mk4s.html",
+  "url": "printers/prusa-mk4s.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/prusa-mini.html",
+  "url": "printers/prusa-mini.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/prusa-core-one.html",
+  "url": "printers/prusa-core-one.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/prusa-xl.html",
+  "url": "printers/prusa-xl.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/creality-ender-3-v3-se.html",
+  "url": "printers/creality-ender-3-v3-se.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/creality-k1c.html",
+  "url": "printers/creality-k1c.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/creality-k1-max.html",
+  "url": "printers/creality-k1-max.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/creality-k2-plus.html",
+  "url": "printers/creality-k2-plus.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/elegoo-neptune-4-pro.html",
+  "url": "printers/elegoo-neptune-4-pro.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/elegoo-centauri-carbon.html",
+  "url": "printers/elegoo-centauri-carbon.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/elegoo-saturn-4-ultra.html",
+  "url": "printers/elegoo-saturn-4-ultra.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/elegoo-mars-5-ultra.html",
+  "url": "printers/elegoo-mars-5-ultra.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/anycubic-kobra-3.html",
+  "url": "printers/anycubic-kobra-3.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/anycubic-photon-mono-m7-pro.html",
+  "url": "printers/anycubic-photon-mono-m7-pro.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/sovol-sv06.html",
+  "url": "printers/sovol-sv06.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/voron-2-4-350.html",
+  "url": "printers/voron-2-4-350.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/flashforge-adventurer-5m.html",
+  "url": "printers/flashforge-adventurer-5m.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "printers/index.html",
+  "url": "printers/",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/printers/bambu-lab-a1-mini.html",
+  "url": "en/printers/bambu-lab-a1-mini.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/bambu-lab-a1.html",
+  "url": "en/printers/bambu-lab-a1.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/bambu-lab-p1s.html",
+  "url": "en/printers/bambu-lab-p1s.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/bambu-lab-x1-carbon.html",
+  "url": "en/printers/bambu-lab-x1-carbon.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/bambu-lab-h2d.html",
+  "url": "en/printers/bambu-lab-h2d.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/prusa-mk4s.html",
+  "url": "en/printers/prusa-mk4s.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/prusa-mini.html",
+  "url": "en/printers/prusa-mini.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/prusa-core-one.html",
+  "url": "en/printers/prusa-core-one.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/prusa-xl.html",
+  "url": "en/printers/prusa-xl.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/creality-ender-3-v3-se.html",
+  "url": "en/printers/creality-ender-3-v3-se.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/creality-k1c.html",
+  "url": "en/printers/creality-k1c.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/creality-k1-max.html",
+  "url": "en/printers/creality-k1-max.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/creality-k2-plus.html",
+  "url": "en/printers/creality-k2-plus.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/elegoo-neptune-4-pro.html",
+  "url": "en/printers/elegoo-neptune-4-pro.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/elegoo-centauri-carbon.html",
+  "url": "en/printers/elegoo-centauri-carbon.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/elegoo-saturn-4-ultra.html",
+  "url": "en/printers/elegoo-saturn-4-ultra.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/elegoo-mars-5-ultra.html",
+  "url": "en/printers/elegoo-mars-5-ultra.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/anycubic-kobra-3.html",
+  "url": "en/printers/anycubic-kobra-3.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/anycubic-photon-mono-m7-pro.html",
+  "url": "en/printers/anycubic-photon-mono-m7-pro.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/sovol-sv06.html",
+  "url": "en/printers/sovol-sv06.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/voron-2-4-350.html",
+  "url": "en/printers/voron-2-4-350.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/flashforge-adventurer-5m.html",
+  "url": "en/printers/flashforge-adventurer-5m.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/printers/index.html",
+  "url": "en/printers/",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/printers/bambu-lab-a1-mini.html",
+  "url": "de/printers/bambu-lab-a1-mini.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/bambu-lab-a1.html",
+  "url": "de/printers/bambu-lab-a1.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/bambu-lab-p1s.html",
+  "url": "de/printers/bambu-lab-p1s.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/bambu-lab-x1-carbon.html",
+  "url": "de/printers/bambu-lab-x1-carbon.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/bambu-lab-h2d.html",
+  "url": "de/printers/bambu-lab-h2d.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/prusa-mk4s.html",
+  "url": "de/printers/prusa-mk4s.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/prusa-mini.html",
+  "url": "de/printers/prusa-mini.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/prusa-core-one.html",
+  "url": "de/printers/prusa-core-one.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/prusa-xl.html",
+  "url": "de/printers/prusa-xl.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/creality-ender-3-v3-se.html",
+  "url": "de/printers/creality-ender-3-v3-se.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/creality-k1c.html",
+  "url": "de/printers/creality-k1c.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/creality-k1-max.html",
+  "url": "de/printers/creality-k1-max.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/creality-k2-plus.html",
+  "url": "de/printers/creality-k2-plus.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/elegoo-neptune-4-pro.html",
+  "url": "de/printers/elegoo-neptune-4-pro.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/elegoo-centauri-carbon.html",
+  "url": "de/printers/elegoo-centauri-carbon.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/elegoo-saturn-4-ultra.html",
+  "url": "de/printers/elegoo-saturn-4-ultra.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/elegoo-mars-5-ultra.html",
+  "url": "de/printers/elegoo-mars-5-ultra.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/anycubic-kobra-3.html",
+  "url": "de/printers/anycubic-kobra-3.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/anycubic-photon-mono-m7-pro.html",
+  "url": "de/printers/anycubic-photon-mono-m7-pro.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/sovol-sv06.html",
+  "url": "de/printers/sovol-sv06.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/voron-2-4-350.html",
+  "url": "de/printers/voron-2-4-350.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/flashforge-adventurer-5m.html",
+  "url": "de/printers/flashforge-adventurer-5m.html",
+  "lang": "de",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/printers/index.html",
+  "url": "de/printers/",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/split-stl-bambu-studio.html",
+  "url": "guides/split-stl-bambu-studio.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/split-stl-prusaslicer.html",
+  "url": "guides/split-stl-prusaslicer.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/split-stl-orcaslicer.html",
+  "url": "guides/split-stl-orcaslicer.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/split-stl-cura.html",
+  "url": "guides/split-stl-cura.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/print-bigger-than-build-plate.html",
+  "url": "guides/print-bigger-than-build-plate.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/dowels-vs-magnets.html",
+  "url": "guides/dowels-vs-magnets.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/cosplay-helmet-split.html",
+  "url": "guides/cosplay-helmet-split.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/repair-non-manifold-stl.html",
+  "url": "guides/repair-non-manifold-stl.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/glue-and-finish-seams.html",
+  "url": "guides/glue-and-finish-seams.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/split-stl-tools-compared.html",
+  "url": "guides/split-stl-tools-compared.html",
+  "lang": "fr",
+  "priority": "0.7"
+ },
+ {
+  "file": "guides/index.html",
+  "url": "guides/",
+  "lang": "fr",
+  "priority": "0.8"
+ },
+ {
+  "file": "en/guides/split-stl-bambu-studio.html",
+  "url": "en/guides/split-stl-bambu-studio.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/split-stl-prusaslicer.html",
+  "url": "en/guides/split-stl-prusaslicer.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/split-stl-orcaslicer.html",
+  "url": "en/guides/split-stl-orcaslicer.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/split-stl-cura.html",
+  "url": "en/guides/split-stl-cura.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/print-bigger-than-build-plate.html",
+  "url": "en/guides/print-bigger-than-build-plate.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/dowels-vs-magnets.html",
+  "url": "en/guides/dowels-vs-magnets.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/cosplay-helmet-split.html",
+  "url": "en/guides/cosplay-helmet-split.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/repair-non-manifold-stl.html",
+  "url": "en/guides/repair-non-manifold-stl.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/glue-and-finish-seams.html",
+  "url": "en/guides/glue-and-finish-seams.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/split-stl-tools-compared.html",
+  "url": "en/guides/split-stl-tools-compared.html",
+  "lang": "en",
+  "priority": "0.7"
+ },
+ {
+  "file": "en/guides/index.html",
+  "url": "en/guides/",
+  "lang": "en",
+  "priority": "0.8"
+ },
+ {
+  "file": "de/guides/split-stl-bambu-studio.html",
+  "url": "de/guides/split-stl-bambu-studio.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/split-stl-prusaslicer.html",
+  "url": "de/guides/split-stl-prusaslicer.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/split-stl-orcaslicer.html",
+  "url": "de/guides/split-stl-orcaslicer.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/split-stl-cura.html",
+  "url": "de/guides/split-stl-cura.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/print-bigger-than-build-plate.html",
+  "url": "de/guides/print-bigger-than-build-plate.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/dowels-vs-magnets.html",
+  "url": "de/guides/dowels-vs-magnets.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/cosplay-helmet-split.html",
+  "url": "de/guides/cosplay-helmet-split.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/repair-non-manifold-stl.html",
+  "url": "de/guides/repair-non-manifold-stl.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/glue-and-finish-seams.html",
+  "url": "de/guides/glue-and-finish-seams.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/split-stl-tools-compared.html",
+  "url": "de/guides/split-stl-tools-compared.html",
+  "lang": "de",
+  "priority": "0.7"
+ },
+ {
+  "file": "de/guides/index.html",
+  "url": "de/guides/",
+  "lang": "de",
+  "priority": "0.8"
+ },
+ {
+  "file": "about.html",
+  "url": "about.html",
+  "lang": "fr",
+  "priority": "0.4"
+ },
+ {
+  "file": "en/about.html",
+  "url": "en/about.html",
+  "lang": "en",
+  "priority": "0.4"
+ },
+ {
+  "file": "de/about.html",
+  "url": "de/about.html",
+  "lang": "de",
+  "priority": "0.4"
+ },
+ {
+  "file": "research.html",
+  "url": "research.html",
+  "lang": "fr",
+  "priority": "0.6"
+ },
+ {
+  "file": "en/research.html",
+  "url": "en/research.html",
+  "lang": "en",
+  "priority": "0.6"
+ },
+ {
+  "file": "de/research.html",
+  "url": "de/research.html",
+  "lang": "de",
+  "priority": "0.6"
+ }
+]

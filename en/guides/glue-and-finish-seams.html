@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-page-lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Glue 3D Printed Parts and Hide the Seams · SplitSTL</title>
+    <meta name="description" content="Glue 3D printed parts and hide the seams: surface prep, CA vs epoxy vs plastic welding, clamping, filler putty, sanding grits, filler primer and painting tips." />
+    <link rel="alternate" hreflang="fr" href="__SITE_URL__/guides/glue-and-finish-seams.html" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/guides/glue-and-finish-seams.html" />
+    <link rel="alternate" hreflang="de" href="__SITE_URL__/de/guides/glue-and-finish-seams.html" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/guides/glue-and-finish-seams.html" />
+    <link rel="canonical" href="__SITE_URL__/en/guides/glue-and-finish-seams.html" />
+    <meta property="og:url" content="__SITE_URL__/en/guides/glue-and-finish-seams.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Glue 3D Printed Parts and Hide the Seams · SplitSTL" />
+    <meta property="og:description" content="Glue 3D printed parts and hide the seams: surface prep, CA vs epoxy vs plastic welding, clamping, filler putty, sanding grits, filler primer and painting tips." />
+    <meta property="og:image" content="__SITE_URL__/og/splitter.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/landing.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+    <link rel="stylesheet" href="/src/client/tools.css" />
+    <link rel="stylesheet" href="/src/client/museum.css" />
+    <link rel="stylesheet" href="/src/client/content.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__/en/"},{"@type":"ListItem","position":2,"name":"Guides","item":"__SITE_URL__/en/guides/"},{"@type":"ListItem","position":3,"name":"Gluing 3D printed parts and hiding the seams","item":"__SITE_URL__/en/guides/glue-and-finish-seams.html"}]},{"@type":"TechArticle","headline":"Gluing 3D printed parts and hiding the seams","description":"Glue 3D printed parts and hide the seams: surface prep, CA vs epoxy vs plastic welding, clamping, filler putty, sanding grits, filler primer and painting tips.","inLanguage":"en","dateModified":"2026-10-08","datePublished":"2026-10-08","author":{"@type":"Organization","name":"SplitSTL"},"publisher":{"@type":"Organization","name":"SplitSTL","logo":{"@type":"ImageObject","url":"__SITE_URL__/favicon.svg"}},"mainEntityOfPage":"__SITE_URL__/en/guides/glue-and-finish-seams.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best glue for PLA?","acceptedAnswer":{"@type":"Answer","text":"CA for small parts and tacking, two-part epoxy for large or load-bearing joints. Welding with PLA filament is the strongest option if you are happy to sand the bead."}},{"@type":"Question","name":"How do I glue PETG?","acceptedAnswer":{"@type":"Answer","text":"Scuff both faces, degrease them with isopropyl alcohol and use epoxy. Welding with PETG filament works too."}},{"@type":"Question","name":"How do I make a seam invisible?","acceptedAnswer":{"@type":"Answer","text":"Fill slightly proud, sand flat with a block, then alternate filler primer and wet sanding until no line shows under low, raking light."}},{"@type":"Question","name":"Can I glue resin prints?","acceptedAnswer":{"@type":"Answer","text":"Yes, with CA, or with a little liquid resin cured by a UV lamp, which bonds and fills at the same time."}}]}]}</script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/en/" aria-label="SplitSTL"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a>
+      <nav class="topnav">
+        <a href="/app.html" data-i18n="nav.splitter">Découper</a>
+        <a href="/en/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <div class="nav-tools">
+          <a href="/en/tools/" class="nav-tools-btn" data-i18n="nav.tools">Outils</a>
+          <div class="nav-panel">
+            <div class="nav-cols">
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 10l3.5 1.8v3.9L12 17.5l-3.5-1.8v-3.9zM8.5 11.8l3.5 1.8 3.5-1.8M12 13.6v3.9" /></svg><span data-i18n="tsc.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/image-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01" /></svg><span data-i18n="ti.short"></span></a><a href="/en/tools/photo-relief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-6 5-9 9-9s6 3 9 9M3 18h18M12 9V5" /></svg><span data-i18n="tr.short"></span></a><a href="/en/tools/lithophane-maker.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z" /></svg><span data-i18n="tl.short"></span></a><a href="/en/tools/text-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h16v2M12 4v16M9 20h6" /></svg><span data-i18n="tx.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg><span data-i18n="tv.short"></span></a><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg><span data-i18n="th.repair.short"></span></a><a href="/en/tools/stl-converter.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg><span data-i18n="tc.short"></span></a><a href="/en/tools/split-stl-by-color.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM7.5 11h9L12 19z" /></svg><span data-i18n="tcs.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/resin-hollowing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 7 3.5 7 8.5S16 21 12 21s-7-4.5-7-9.5S8 3 12 3zM12 7c2 0 3.5 2 3.5 4.8S14 17 12 17s-3.5-2.4-3.5-5.2S10 7 12 7zM12 17v4" /></svg><span data-i18n="trh.short"></span><em class="nav-new" data-i18n="tools.new"></em></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span data-i18n="th.split.short"></span></a><a href="/app.html?mode=natural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h5v6H6zM13 8h5v5h-5zM6 14h5v6H6zM11 7h2M8.5 10v4" /></svg><span data-i18n="th.natural.short"></span></a><a href="/en/tools/tolerance-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01" /></svg><span data-i18n="tf.short"></span></a><a href="/en/tools/print-quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3" /></svg><span data-i18n="tq.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-print-calculators.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" /></svg><span data-i18n="tk.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg><span data-i18n="tpp.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-text-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 10.5v3M9.5 10.5h-5M13 10.5v3M15.5 10.5h-5M18 10.5v3" /></svg><span data-i18n="tt.short"></span></a><a href="/en/tools/logo-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg><span data-i18n="tlg.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gridfinity-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 8v12M15 8v12" /></svg><span data-i18n="tgf.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gift-figurine.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 7.5 4 9 7 12 7zM12 7s2-4 4.5-3S15 7 12 7z" /></svg><span data-i18n="tg.short"></span></a><a class="nav-biz" href="/en/#business"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6M3 21h18" /></svg><span data-i18n="menu.business"></span></a></div>
+            </div>
+            <div class="nav-panel-foot"><a href="/en/tools/" data-i18n="menu.all"></a><a href="/en/research.html" data-i18n="footer.research"></a><a href="/en/#pricing" data-i18n="menu.pricing"></a></div>
+          </div>
+        </div>
+        <a href="/en/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/en/guides/" data-i18n="nav.guides">Guides</a>
+        <a href="/en/#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
+      
+      <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+        <div class="nav-sheet">
+          <div class="nav-sheet-main"><a href="/app.html" data-i18n="nav.splitter"></a><a href="/en/tools/photo-scan.html" data-i18n="nav.scan"></a><a href="/en/research.html" data-i18n="nav.research"></a><a href="/en/tools/" data-i18n="footer.tools"></a><a href="/en/printers/" data-i18n="nav.printers"></a><a href="/en/guides/" data-i18n="nav.guides"></a><a href="/en/#pricing" data-i18n="nav.pricing"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div>
+        </div>
+      </details>
+    </header>
+    <main class="content-page">
+      <div class="crumbs"><a href="/en/">Home</a> › <a href="/en/guides/">Guides</a> › <span>Gluing 3D printed parts and hiding the seams</span></div>
+      <article>
+      <h1>Gluing 3D printed parts and hiding the seams</h1>
+      <p class="lead">A split print is only as good as its seams. The right glue for your material, careful clamping and a patient filler and primer routine make the joints disappear under paint.</p>
+      <p class="meta">Updated <time datetime="2026-10-08">8 October 2026</time> · SplitSTL</p>
+      <nav class="toc"><strong>Contents</strong><ol><li><a href="#prep">1. Prepare the surfaces</a></li><li><a href="#glue">2. Choose a glue for your material</a></li><li><a href="#plastic-welding">3. Plastic welding, step by step</a></li><li><a href="#clamp">4. Clamp and align while it sets</a></li><li><a href="#fill">5. Fill the seam</a></li><li><a href="#sand-prime-paint">6. Sand, prime and paint</a></li></ol></nav>
+      <section id="prep"><h2>1. Prepare the surfaces</h2>
+<ol>
+<li>Dry-fit every joint first: pins should seat fully and the seam should close without force.</li>
+<li>Remove brim marks and elephant foot by rubbing the cut faces on sandpaper laid on a flat surface.</li>
+<li>Scuff the mating faces with 120–180 grit so the glue can grip.</li>
+<li>Degrease with isopropyl alcohol and let it dry.</li>
+<li>Resin parts: wash and fully post-cure them first; a tacky surface weakens any bond.</li>
+<li>Plan the order: glue sub-assemblies first (one row, one limb), then join them, so small errors do not add up.</li>
+</ol>
+<p>Part numbers engraved on the cut faces, like the ones the <a href="/app.html">SplitSTL editor</a> adds, save a lot of guessing at this stage.</p>
+      </section>
+      <section id="glue"><h2>2. Choose a glue for your material</h2>
+<table><thead><tr><th>Method</th><th>Sets in</th><th>Strengths</th><th>Weak points</th></tr></thead><tbody>
+<tr><td>CA (super glue), thin or gel</td><td>Seconds</td><td>Fast, strong on tight joints; an activator speeds it up</td><td>Brittle, fills gaps poorly, white haze around the joint</td></tr>
+<tr><td>Two-part epoxy</td><td>5 min to 24 h depending on type</td><td>Fills gaps, tough, leaves time to align</td><td>Must be mixed accurately, slower</td></tr>
+<tr><td>Plastic welding (3D pen or soldering iron with filament)</td><td>As soon as it cools</td><td>Fuses the same plastic into one piece</td><td>Leaves a bead to sand; heat can warp thin walls</td></tr>
+<tr><td>Solvent welding (ABS/ASA with acetone)</td><td>Minutes</td><td>Melts the parts together; ABS slurry fills gaps</td><td>ABS and ASA only; ventilate</td></tr>
+</tbody></table>
+<ul>
+<li><strong>PLA:</strong> CA for small parts, epoxy for large ones, and welding works well. Acetone does not dissolve PLA.</li>
+<li><strong>PETG:</strong> resists most solvents; scuff it well and use epoxy, or weld it.</li>
+<li><strong>ABS and ASA:</strong> acetone or ABS slurry (ABS dissolved in acetone) gives a true weld.</li>
+<li><strong>Resin:</strong> CA, or liquid resin cured with a UV lamp, which also fills small gaps.</li>
+</ul>
+      </section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+      <section id="plastic-welding"><h2>3. Plastic welding, step by step</h2>
+<ol>
+<li>Use filament of the same material as the parts, and a spare soldering iron tip: it will get coated in plastic.</li>
+<li>Tack the joint at a few points first by melting a short piece of filament into the seam.</li>
+<li>Then run the tip along the seam, pushing filament in and stirring it into both edges, so the plastic fuses instead of sitting on top.</li>
+<li>Set the iron near the material’s printing temperature: too hot and PLA bubbles and thin walls distort. Work in short sections and let them cool.</li>
+<li>Weld from the inside where you can, so the outside only needs light filling.</li>
+<li>Ventilate, because molten plastic gives off fumes.</li>
+</ol>
+      </section>
+      <section id="clamp"><h2>4. Clamp and align while it sets</h2>
+<ul>
+<li>Rubber bands, painter’s tape, spring clamps or printed clamps all work: the <a href="/en/guides/dowels-vs-magnets.html">pins or pegs</a> align, the clamp only has to hold.</li>
+<li>On a large part, put epoxy on most of the face and a few dots of CA gel near the edges, then close the joint: the CA grabs in seconds and holds the alignment while the epoxy cures.</li>
+<li>Do not over-tighten epoxy joints: squeezing all the glue out starves the joint.</li>
+<li>Wipe epoxy squeeze-out with isopropyl alcohol before it sets; cured glue is much harder to sand than plastic.</li>
+<li>Wait for the full cure time stated on the glue before sanding.</li>
+</ul>
+      </section>
+      <section id="fill"><h2>5. Fill the seam</h2>
+<table><thead><tr><th>Filler</th><th>Best for</th><th>Good to know</th></tr></thead><tbody>
+<tr><td>CA + baking soda</td><td>Small gaps, fast</td><td>Sets instantly but sands harder than the plastic around it</td></tr>
+<tr><td>Acrylic spot putty</td><td>Scratches and gaps under 1 mm</td><td>Shrinks slightly, may need two passes</td></tr>
+<tr><td>Two-part polyester body filler</td><td>Deep gaps, reshaping</td><td>Sands well; work with ventilation</td></tr>
+<tr><td>Epoxy putty</td><td>Rebuilding edges and details</td><td>Smooth it with water before it cures</td></tr>
+<tr><td>UV resin</td><td>Resin prints</td><td>Cures in seconds under a UV lamp</td></tr>
+</tbody></table>
+<p>Apply it slightly proud of the surface and sand it flush once cured.</p>
+      </section>
+      <section id="sand-prime-paint"><h2>6. Sand, prime and paint</h2>
+<ol>
+<li>Level the filler with 120–180 grit on a sanding block, so flat areas stay flat.</li>
+<li>Refine with 240–320 grit.</li>
+<li>Spray two or three light coats of filler primer.</li>
+<li>Wet-sand with 400, then 600 grit: water keeps PLA from heating up and clogging the paper. Avoid fast rotary tools, which melt it.</li>
+<li>Repeat primer and sanding until the seam disappears under raking light.</li>
+<li>Paint in thin coats, then seal with a matt, satin or gloss clear coat.</li>
+</ol>
+<p>Spray at mild temperatures and low humidity, and test any new paint on a scrap print first.</p>
+      </section>
+      <section class="content-faq"><h2>Frequently asked questions</h2>
+        <details><summary>What is the best glue for PLA?</summary><p>CA for small parts and tacking, two-part epoxy for large or load-bearing joints. Welding with PLA filament is the strongest option if you are happy to sand the bead.</p></details>
+        <details><summary>How do I glue PETG?</summary><p>Scuff both faces, degrease them with isopropyl alcohol and use epoxy. Welding with PETG filament works too.</p></details>
+        <details><summary>How do I make a seam invisible?</summary><p>Fill slightly proud, sand flat with a block, then alternate filler primer and wet sanding until no line shows under low, raking light.</p></details>
+        <details><summary>Can I glue resin prints?</summary><p>Yes, with CA, or with a little liquid resin cured by a UV lamp, which bonds and fills at the same time.</p></details>
+      </section>
+      </article>
+      <section><h2>Read next</h2><ul class="link-list"><li><a href="/en/guides/dowels-vs-magnets.html">Dowels, pegs or magnets: how to join 3D printed parts</a></li><li><a href="/en/guides/cosplay-helmet-split.html">Splitting a cosplay helmet for a small 3D printer</a></li><li><a href="/en/guides/print-bigger-than-build-plate.html">How to print an object bigger than your printer</a></li></ul></section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+    </main>
+    <footer class="footer footer-big">
+      <div class="footer-brand"><a class="brand" href="/en/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a><p data-i18n="footer.tagline"></p><p class="copy">© 2026 SplitSTL</p></div>
+      <div class="footer-cols"><div class="footer-col"><span class="footer-h" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="footer.site">SplitSTL</span>
+        <a href="/en/research.html" data-i18n="footer.research">Méthodes et références</a>
+        <a href="/en/tools/" data-i18n="footer.tools">Tous les outils</a>
+        <a href="/en/guides/" data-i18n="footer.guides">Guides</a>
+        <a href="/en/printers/" data-i18n="footer.printers">Par imprimante</a>
+        <a href="/en/about.html" data-i18n="footer.about">À propos</a>
+        <a href="/en/about.html#contact" data-i18n="footer.contact">Contact</a>
+        <a href="/legal.html#imprint-en" data-i18n="footer.legal">Mentions légales</a>
+        <a href="/legal.html#terms-en" data-i18n="footer.terms">CGV</a>
+        <a href="/legal.html#privacy-en" data-i18n="footer.privacy">Confidentialité</a>
+        <a href="https://github.com/MartinBuessler/splitstl" rel="noopener" data-i18n="footer.source">Code source (AGPL)</a></div>
+      </div>
+    </footer>
+    <script type="module" src="/src/client/content.ts"></script>
+  </body>
+</html>

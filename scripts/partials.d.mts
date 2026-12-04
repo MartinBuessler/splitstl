@@ -1,0 +1,10 @@
+export const ACCOUNT: string;
+export const PRO_DIALOG: string;
+export const DIALOGS: string;
+export const ICON: string;
+export const LANG_TOGGLE: string;
+export const FOOTER: string;
+export const HEAD_COMMON: string;
+export function header(opts?: { account?: boolean }): string;
+export const MOBILE_LINKS: [string, string][];
+export const WORDMARK: string;

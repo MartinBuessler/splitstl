@@ -1,0 +1,110 @@
+{
+  "object": {
+    "id": "KAS2232",
+    "title": "Head of David (Michelangelo), plaster cast",
+    "museum": "SMK – Statens Museum for Kunst",
+    "licence": "Public Domain Mark (SMK open data)",
+    "photo": "https://iip-thumb.smk.dk/iiif/jp2/4f16c799z_KAS2232.tif.jp2/full/!2048,/0/default.jpg",
+    "scan": "https://api.smk.dk/api/v1/download-3d/nz806401j_KAS2232_small.stl"
+  },
+  "reconstruction": {
+    "tool": "SplitSTL gpu/image3d.py (TRELLIS.2-4B, MIT) --quality standard --size 200",
+    "input_photos": 1,
+    "multi_view": false,
+    "gpu_runs": 1,
+    "gpu": "RTX 4070 Ti SUPER",
+    "timings_s": {
+      "generate": 311.3,
+      "solidify": 19.5,
+      "total": 332.7
+    },
+    "watertight": true,
+    "faces": 200000,
+    "size_mm": [
+      116.4,
+      108.5,
+      199.4
+    ],
+    "volume_cm3_at_200mm": 760.2
+  },
+  "alignment": "pedestal cut off (not in the scan), uniform scale + rotation + translation fitted by ICP (a single photo has no absolute scale), metrics on 120k surface samples per mesh, units of the scan file (bust 200 mm high)",
+  "metrics": {
+    "scan_height_mm": 200,
+    "scan_volume_cm3": 1071.6,
+    "recon_full_height_mm": 199.39,
+    "pedestal_removed": true,
+    "pedestal_fraction_of_height": 0.226,
+    "recon_scale_factor": 1.1553,
+    "scale_fitted_by_icp": true,
+    "recon_bust_volume_cm3": 1048,
+    "yaw_deg": -56.1,
+    "grid_yaw_deg": 309,
+    "chamfer_mm": 2.97,
+    "chamfer_pct_height": 1.49,
+    "chamfer_recon_to_scan_pct": 1.21,
+    "chamfer_scan_to_recon_pct": 1.76,
+    "p95_pct_height": 4.06,
+    "fscore_tau_pct": 2,
+    "precision": 0.839,
+    "recall": 0.79,
+    "fscore": 0.814,
+    "samples": 120000,
+    "transform": [
+      [
+        0.497503054804766,
+        0.7252073338542074,
+        -0.14497934053207862,
+        8.128948022061474
+      ],
+      [
+        -0.7392917655039137,
+        0.49235489754556083,
+        -0.07408317027594134,
+        81.59431183684555
+      ],
+      [
+        0.019808374874116717,
+        0.1616012177679847,
+        0.8763256532236642,
+        11.497703493109523
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "key": "mh.m.input",
+      "value": "1"
+    },
+    {
+      "key": "mh.m.chamfer",
+      "value": "1.49 %"
+    },
+    {
+      "key": "mh.m.fscore",
+      "value": "0.81"
+    },
+    {
+      "key": "mh.m.pr",
+      "value": "0.84 / 0.79"
+    },
+    {
+      "key": "mh.m.p95",
+      "value": "4.1 %"
+    },
+    {
+      "key": "mh.m.vol",
+      "value": "1048 / 1071.6 cm³"
+    },
+    {
+      "key": "mh.m.time",
+      "value": "333 s"
+    }
+  ],
+  "sourceHtml": "Michelangelo, <i>Head of David</i>, plaster cast, SMK KAS2232, public domain."
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de" data-page-lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cosplay-Helm drucken und teilen: Anleitung · SplitSTL</title>
+    <meta name="description" content="Cosplay-Helm drucken und teilen, auch auf kleinen Druckern: Kopf messen, Modell skalieren, an Designlinien schneiden, ausrichten, kleben, spachteln, lackieren." />
+    <link rel="alternate" hreflang="fr" href="__SITE_URL__/guides/cosplay-helmet-split.html" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/guides/cosplay-helmet-split.html" />
+    <link rel="alternate" hreflang="de" href="__SITE_URL__/de/guides/cosplay-helmet-split.html" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/guides/cosplay-helmet-split.html" />
+    <link rel="canonical" href="__SITE_URL__/de/guides/cosplay-helmet-split.html" />
+    <meta property="og:url" content="__SITE_URL__/de/guides/cosplay-helmet-split.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Cosplay-Helm drucken und teilen: Anleitung · SplitSTL" />
+    <meta property="og:description" content="Cosplay-Helm drucken und teilen, auch auf kleinen Druckern: Kopf messen, Modell skalieren, an Designlinien schneiden, ausrichten, kleben, spachteln, lackieren." />
+    <meta property="og:image" content="__SITE_URL__/og/splitter.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/landing.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+    <link rel="stylesheet" href="/src/client/tools.css" />
+    <link rel="stylesheet" href="/src/client/museum.css" />
+    <link rel="stylesheet" href="/src/client/content.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"__SITE_URL__/de/"},{"@type":"ListItem","position":2,"name":"Anleitungen","item":"__SITE_URL__/de/guides/"},{"@type":"ListItem","position":3,"name":"Cosplay-Helm für einen kleinen 3D-Drucker teilen","item":"__SITE_URL__/de/guides/cosplay-helmet-split.html"}]},{"@type":"TechArticle","headline":"Cosplay-Helm für einen kleinen 3D-Drucker teilen","description":"Cosplay-Helm drucken und teilen, auch auf kleinen Druckern: Kopf messen, Modell skalieren, an Designlinien schneiden, ausrichten, kleben, spachteln, lackieren.","inLanguage":"de","dateModified":"2026-10-08","datePublished":"2026-10-08","author":{"@type":"Organization","name":"SplitSTL"},"publisher":{"@type":"Organization","name":"SplitSTL","logo":{"@type":"ImageObject","url":"__SITE_URL__/favicon.svg"}},"mainEntityOfPage":"__SITE_URL__/de/guides/cosplay-helmet-split.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Resin oder FDM für einen Helm?","acceptedAnswer":{"@type":"Answer","text":"FDM für die Schale: größerer Bauraum, zähere Teile, günstigeres Material. Resin liefert feinere Details, hat aber kleine Druckplatten, und Standardharz ist spröde; viele drucken die Schale in FDM und kleine Details in Resin."}},{"@type":"Question","name":"In wie viele Teile wird mein Helm geteilt?","acceptedAnswer":{"@type":"Answer","text":"Das hängt von Helm und Drucker ab: etwa 6 bis 10 bei 180 mm Bauraum, 2 bis 5 bei rund 250 mm und 1 bis 2 bei 300 mm. Laden Sie die Datei mit Ihrem Drucker in SplitSTL, um das genaue Raster zu sehen."}},{"@type":"Question","name":"Wie viele Wände und wie viel Füllung?","acceptedAnswer":{"@type":"Answer","text":"3 bis 4 Wandlinien und 10 bis 15 % Füllung. Die Wände tragen die Festigkeit und lassen Material zum Schleifen; mehr Füllung bringt vor allem Gewicht."}},{"@type":"Question","name":"Übersteht ein PLA-Helm den Sommer?","acceptedAnswer":{"@type":"Answer","text":"In Innenräumen ja. PLA wird ab etwa 55–60 °C weich: Lassen Sie ihn nie im Auto in der Sonne liegen, oder drucken Sie in PETG oder ASA."}}]}]}</script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/de/" aria-label="SplitSTL"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a>
+      <nav class="topnav">
+        <a href="/app.html" data-i18n="nav.splitter">Découper</a>
+        <a href="/de/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <div class="nav-tools">
+          <a href="/de/tools/" class="nav-tools-btn" data-i18n="nav.tools">Outils</a>
+          <div class="nav-panel">
+            <div class="nav-cols">
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/de/tools/photo-scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 10l3.5 1.8v3.9L12 17.5l-3.5-1.8v-3.9zM8.5 11.8l3.5 1.8 3.5-1.8M12 13.6v3.9" /></svg><span data-i18n="tsc.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/de/tools/image-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01" /></svg><span data-i18n="ti.short"></span></a><a href="/de/tools/photo-relief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-6 5-9 9-9s6 3 9 9M3 18h18M12 9V5" /></svg><span data-i18n="tr.short"></span></a><a href="/de/tools/lithophane-maker.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z" /></svg><span data-i18n="tl.short"></span></a><a href="/de/tools/text-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h16v2M12 4v16M9 20h6" /></svg><span data-i18n="tx.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/de/tools/stl-viewer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg><span data-i18n="tv.short"></span></a><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg><span data-i18n="th.repair.short"></span></a><a href="/de/tools/stl-converter.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg><span data-i18n="tc.short"></span></a><a href="/de/tools/split-stl-by-color.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM7.5 11h9L12 19z" /></svg><span data-i18n="tcs.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/de/tools/resin-hollowing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 7 3.5 7 8.5S16 21 12 21s-7-4.5-7-9.5S8 3 12 3zM12 7c2 0 3.5 2 3.5 4.8S14 17 12 17s-3.5-2.4-3.5-5.2S10 7 12 7zM12 17v4" /></svg><span data-i18n="trh.short"></span><em class="nav-new" data-i18n="tools.new"></em></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span data-i18n="th.split.short"></span></a><a href="/app.html?mode=natural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h5v6H6zM13 8h5v5h-5zM6 14h5v6H6zM11 7h2M8.5 10v4" /></svg><span data-i18n="th.natural.short"></span></a><a href="/de/tools/tolerance-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01" /></svg><span data-i18n="tf.short"></span></a><a href="/de/tools/print-quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3" /></svg><span data-i18n="tq.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/de/tools/3d-print-calculators.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" /></svg><span data-i18n="tk.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/de/tools/parametric-parts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg><span data-i18n="tpp.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/de/tools/3d-text-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 10.5v3M9.5 10.5h-5M13 10.5v3M15.5 10.5h-5M18 10.5v3" /></svg><span data-i18n="tt.short"></span></a><a href="/de/tools/logo-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg><span data-i18n="tlg.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/de/tools/gridfinity-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 8v12M15 8v12" /></svg><span data-i18n="tgf.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/de/tools/gift-figurine.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 7.5 4 9 7 12 7zM12 7s2-4 4.5-3S15 7 12 7z" /></svg><span data-i18n="tg.short"></span></a><a class="nav-biz" href="/de/#business"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6M3 21h18" /></svg><span data-i18n="menu.business"></span></a></div>
+            </div>
+            <div class="nav-panel-foot"><a href="/de/tools/" data-i18n="menu.all"></a><a href="/de/research.html" data-i18n="footer.research"></a><a href="/de/#pricing" data-i18n="menu.pricing"></a></div>
+          </div>
+        </div>
+        <a href="/de/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/de/guides/" data-i18n="nav.guides">Guides</a>
+        <a href="/de/#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
+      
+      <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+        <div class="nav-sheet">
+          <div class="nav-sheet-main"><a href="/app.html" data-i18n="nav.splitter"></a><a href="/de/tools/photo-scan.html" data-i18n="nav.scan"></a><a href="/de/research.html" data-i18n="nav.research"></a><a href="/de/tools/" data-i18n="footer.tools"></a><a href="/de/printers/" data-i18n="nav.printers"></a><a href="/de/guides/" data-i18n="nav.guides"></a><a href="/de/#pricing" data-i18n="nav.pricing"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/de/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/de/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/de/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/de/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/de/tools/text-to-3d.html" data-i18n="tx.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/de/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/de/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/de/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/de/tools/resin-hollowing.html" data-i18n="trh.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/de/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/de/tools/print-quote.html" data-i18n="tq.short"></a><a href="/de/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/de/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/de/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/de/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/de/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/de/tools/gift-figurine.html" data-i18n="tg.short"></a></div>
+        </div>
+      </details>
+    </header>
+    <main class="content-page">
+      <div class="crumbs"><a href="/de/">Startseite</a> › <a href="/de/guides/">Anleitungen</a> › <span>Cosplay-Helm für einen kleinen 3D-Drucker teilen</span></div>
+      <article>
+      <h1>Cosplay-Helm für einen kleinen 3D-Drucker teilen</h1>
+      <p class="lead">Ein kompletter Helm ist fast immer größer als der Bauraum eines Hobbydruckers. Gutes Teilen ist vor allem eine Frage von Maßstab und Schnittlage: Stimmen beide, verschwinden die Nähte unter Spachtel und Lack.</p>
+      <p class="meta">Aktualisiert am <time datetime="2026-10-08">8. Oktober 2026</time> · SplitSTL</p>
+      <nav class="toc"><strong>Inhalt</strong><ol><li><a href="#messen">1. Kopf messen und Modell skalieren</a></li><li><a href="#schnitte">2. Wo schneiden: den Designlinien folgen</a></li><li><a href="#ausrichtung">3. Ausrichtung, Stützen und Druckeinstellungen</a></li><li><a href="#verbinden">4. Verbinder und Kleben</a></li><li><a href="#finish">5. Spachteln, schleifen, grundieren, lackieren</a></li></ol></nav>
+      <section id="messen"><h2>1. Kopf messen und Modell skalieren</h2>
+<ol>
+<li>Messen Sie den Kopfumfang knapp über Augenbrauen und Ohren, die Kopfbreite von Ohr zu Ohr und die Länge von der Stirn zum Hinterkopf.</li>
+<li>Planen Sie Platz für die Schaumstoffpolsterung ein, meist 5 bis 10 mm pro Seite: Die Innenbreite sollte 10 bis 20 mm über Ihrer Kopfbreite liegen.</li>
+<li>Öffnen Sie das Modell im kostenlosen <a href="/de/tools/stl-viewer.html">STL-Viewer</a>, um die Maße abzulesen, und lesen Sie die Hinweise des Designers: Viele Helmdateien nennen die vorgesehene Kopfgröße.</li>
+<li>Skalieren Sie gleichmäßig. Wer nur eine Achse streckt, verzerrt das Design.</li>
+<li>Schneiden Sie im Slicer zuerst einen 10 mm hohen Ring an der breitesten Stelle oder an der Halsöffnung ab und drucken Sie ihn: So prüfen Sie schnell, ob der Kopf durchpasst.</li>
+</ol>
+      </section>
+      <section id="schnitte"><h2>2. Wo schneiden: den Designlinien folgen</h2>
+<p>Jeder Schnitt wird zu einer Naht, die gespachtelt und geschliffen werden muss. Legen Sie Schnitte deshalb dorthin, wo das Design ohnehin eine Kante hat.</p>
+<ul>
+<li><strong>Gute Stellen:</strong> Panellinien, Grate, Rillen, Zierkanten und Farbgrenzen.</li>
+<li><strong>Vermeiden:</strong> das Gesicht, den Visierrahmen und die Mitte großer glatter Rundungen wie der Kuppel, wo eine Naht am schwersten verschwindet.</li>
+<li><strong>Feine Details</strong> (Finnen, Ohren, Antennen): abtrennen, flach drucken und wieder ankleben.</li>
+</ul>
+<p>Je größer der Drucker, desto weniger Nähte. Richtwerte für einen Vollhelm für Erwachsene:</p>
+<table><thead><tr><th>Drucker</th><th>Bauraum</th><th>Typische Teilezahl</th></tr></thead><tbody>
+<tr><td><a href="/de/printers/bambu-lab-a1-mini.html">Bambu Lab A1 mini</a></td><td>180 × 180 × 180 mm</td><td>6 bis 10</td></tr>
+<tr><td><a href="/de/printers/prusa-mk4s.html">Prusa MK4S</a></td><td>250 × 210 × 220 mm</td><td>3 bis 5</td></tr>
+<tr><td><a href="/de/printers/bambu-lab-p1s.html">Bambu Lab P1S</a></td><td>256 × 256 × 256 mm</td><td>2 bis 4</td></tr>
+<tr><td><a href="/de/printers/creality-k1-max.html">Creality K1 Max</a></td><td>300 × 300 × 300 mm</td><td>1 bis 2</td></tr>
+</tbody></table>
+<p>Im <a href="/app.html">SplitSTL-Editor</a> wählen Sie Ihren Drucker für das kleinste Schnittraster und ziehen dann jede Schnittebene auf eine Panellinie. Intelligente Schnitte wandern zu den dünnsten Querschnitten, wo die Nähte kürzer sind.</p>
+      </section>
+      <aside class="cta-box"><div><h2>Modell online teilen</h2><p>Wählen Sie Ihren Drucker: SplitSTL berechnet die Schnitte, setzt Passstift- oder Magnetlöcher, graviert Teilenummern und erstellt 3MF-Druckplatten. Vorschau kostenlos, erster Export gratis.</p></div><a class="btn btn-primary" href="/app.html">Editor öffnen</a></aside>
+      <section id="ausrichtung"><h2>3. Ausrichtung, Stützen und Druckeinstellungen</h2>
+<ul>
+<li><strong>Stützen nach innen:</strong> Richten Sie jedes Teil so aus, dass die Stützen die Innenseite der Schale berühren; Baumstützen hinterlassen weniger Spuren.</li>
+<li><strong>Treppenstufen:</strong> Schichtlinien fallen an flachen Steigungen wie der Helmkuppel am stärksten auf. Kippen Sie das Teil, damit diese Bereiche steiler werden.</li>
+<li><strong>Wände statt Füllung:</strong> 3 bis 4 Wandlinien geben Festigkeit und Material zum Schleifen; 10 bis 15 % Füllung genügen.</li>
+<li><strong>Material:</strong> PLA lässt sich am leichtesten drucken und schleifen, wird aber ab etwa 55–60 °C weich: Ein Helm im heißen Auto kann sich verformen. PETG und ASA vertragen Wärme besser, lassen sich aber schwerer schleifen.</li>
+</ul>
+<p>SplitSTL legt jedes Teil auf seine größte Schnittfläche, die sicherste Wahl für die Haftung; für Sichtflächen können Sie ein Teil im Slicer neu ausrichten.</p>
+      </section>
+      <section id="verbinden"><h2>4. Verbinder und Kleben</h2>
+<p>Eine Helmschale ist oft nur 2 bis 4 mm dick, zu dünn für Passstifte.</p>
+<ul>
+<li><strong>Dicke Bereiche (Rand, Hals, Kinn):</strong> Passstifte oder Zapfen zur Ausrichtung.</li>
+<li><strong>Nähte in dünner Schale:</strong> Kante an Kante kleben und innen mit Glasfasergewebe und Epoxid oder mit gedruckten Streifen verstärken.</li>
+<li><strong>Abnehmbares Visier oder Zugang zur Elektronik:</strong> Magnete in verdickten Aufnahmen (Taschenmaße unter <a href="/de/guides/dowels-vs-magnets.html">Magnete oder Passstifte</a>).</li>
+</ul>
+<p>Heften Sie die Teile mit Sekundenkleber, prüfen Sie die Ausrichtung und verstärken Sie dann mit Epoxid. Kleben Sie Vorder- und Rückseite zuerst getrennt, damit sich kleine Fehler rund um den Kopf nicht aufsummieren.</p>
+      </section>
+      <section id="finish"><h2>5. Spachteln, schleifen, grundieren, lackieren</h2>
+<ol>
+<li>Füllen Sie Nähte und Lücken mit 2K-Polyesterspachtel oder Feinspachtel, leicht überstehend.</li>
+<li>Schleifen Sie mit Körnung 120, dann 220 und 400, auf großen Rundungen mit Schleifklotz.</li>
+<li>Sprühen Sie Füller, schleifen Sie mit 400–600 nach und wiederholen Sie das, bis Schichtlinien und Nähte verschwunden sind.</li>
+<li>Lackieren Sie in dünnen Schichten; Metallic-Töne wirken am besten auf glänzend schwarzem Grund. Zum Schluss Klarlack.</li>
+<li>Bringen Sie Polster, Gurte und Visier an (getönte PETG-Platte oder Gaze hinter den Augenschlitzen) und prüfen Sie Sichtfeld und Belüftung.</li>
+</ol>
+<p>Kleber und Spachtel im Detail: <a href="/de/guides/glue-and-finish-seams.html">3D-Drucke kleben und Nahtstellen verspachteln</a>.</p>
+      </section>
+      <section class="content-faq"><h2>Häufige Fragen</h2>
+        <details><summary>Resin oder FDM für einen Helm?</summary><p>FDM für die Schale: größerer Bauraum, zähere Teile, günstigeres Material. Resin liefert feinere Details, hat aber kleine Druckplatten, und Standardharz ist spröde; viele drucken die Schale in FDM und kleine Details in Resin.</p></details>
+        <details><summary>In wie viele Teile wird mein Helm geteilt?</summary><p>Das hängt von Helm und Drucker ab: etwa 6 bis 10 bei 180 mm Bauraum, 2 bis 5 bei rund 250 mm und 1 bis 2 bei 300 mm. Laden Sie die Datei mit Ihrem Drucker in SplitSTL, um das genaue Raster zu sehen.</p></details>
+        <details><summary>Wie viele Wände und wie viel Füllung?</summary><p>3 bis 4 Wandlinien und 10 bis 15 % Füllung. Die Wände tragen die Festigkeit und lassen Material zum Schleifen; mehr Füllung bringt vor allem Gewicht.</p></details>
+        <details><summary>Übersteht ein PLA-Helm den Sommer?</summary><p>In Innenräumen ja. PLA wird ab etwa 55–60 °C weich: Lassen Sie ihn nie im Auto in der Sonne liegen, oder drucken Sie in PETG oder ASA.</p></details>
+      </section>
+      </article>
+      <section><h2>Weiterlesen</h2><ul class="link-list"><li><a href="/de/guides/dowels-vs-magnets.html">Passstifte, Zapfen oder Magnete: 3D-gedruckte Teile richtig verbinden</a></li><li><a href="/de/guides/glue-and-finish-seams.html">3D-gedruckte Teile kleben und Nahtstellen unsichtbar machen</a></li><li><a href="/de/guides/print-bigger-than-build-plate.html">Ein Objekt drucken, das größer ist als Ihr Drucker</a></li></ul></section>
+      <section><h2>Passende Druckerseiten</h2><ul class="link-list"><li><a href="/de/printers/bambu-lab-a1-mini.html">Bambu Lab A1 mini</a> · 180 × 180 × 180 mm</li><li><a href="/de/printers/bambu-lab-p1s.html">Bambu Lab P1S</a> · 256 × 256 × 256 mm</li><li><a href="/de/printers/creality-k1-max.html">Creality K1 Max</a> · 300 × 300 × 300 mm</li><li><a href="/de/printers/prusa-mk4s.html">Original Prusa MK4S</a> · 250 × 210 × 220 mm</li></ul></section>
+      <aside class="cta-box"><div><h2>Modell online teilen</h2><p>Wählen Sie Ihren Drucker: SplitSTL berechnet die Schnitte, setzt Passstift- oder Magnetlöcher, graviert Teilenummern und erstellt 3MF-Druckplatten. Vorschau kostenlos, erster Export gratis.</p></div><a class="btn btn-primary" href="/app.html">Editor öffnen</a></aside>
+    </main>
+    <footer class="footer footer-big">
+      <div class="footer-brand"><a class="brand" href="/de/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a><p data-i18n="footer.tagline"></p><p class="copy">© 2026 SplitSTL</p></div>
+      <div class="footer-cols"><div class="footer-col"><span class="footer-h" data-i18n="cat.digitize.t"></span><a href="/de/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/de/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/de/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/de/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/de/tools/text-to-3d.html" data-i18n="tx.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.conserve.t"></span><a href="/de/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/de/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/de/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/de/tools/resin-hollowing.html" data-i18n="trh.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/de/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/de/tools/print-quote.html" data-i18n="tq.short"></a><a href="/de/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.exhibit.t"></span><a href="/de/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/de/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/de/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/de/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/de/tools/gift-figurine.html" data-i18n="tg.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="footer.site">SplitSTL</span>
+        <a href="/de/research.html" data-i18n="footer.research">Méthodes et références</a>
+        <a href="/de/tools/" data-i18n="footer.tools">Tous les outils</a>
+        <a href="/de/guides/" data-i18n="footer.guides">Guides</a>
+        <a href="/de/printers/" data-i18n="footer.printers">Par imprimante</a>
+        <a href="/de/about.html" data-i18n="footer.about">À propos</a>
+        <a href="/de/about.html#contact" data-i18n="footer.contact">Contact</a>
+        <a href="/legal.html#impressum-de" data-i18n="footer.legal">Mentions légales</a>
+        <a href="/legal.html#agb-de" data-i18n="footer.terms">CGV</a>
+        <a href="/legal.html#datenschutz-de" data-i18n="footer.privacy">Confidentialité</a>
+        <a href="https://github.com/MartinBuessler/splitstl" rel="noopener" data-i18n="footer.source">Code source (AGPL)</a></div>
+      </div>
+    </footer>
+    <script type="module" src="/src/client/content.ts"></script>
+  </body>
+</html>

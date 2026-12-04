@@ -1,0 +1,26 @@
+node_modules/
+dist/
+dist-server/
+data/
+data-test*/
+data-test*.log
+gpu/.venv/
+gpu/__pycache__/
+.env
+*.log
+.firebase/
+# local binaries (portable cloudflared, stripe-mock)
+tools/stripe-mock/
+tools/cloudflared/
+# heavy local test models (sources and licences listed in examples-src/catalog.json)
+examples-src/**/*.stl
+examples-src/**/*.obj
+examples-src/**/*.3mf
+examples-src/**/*.glb
+examples-src/**/*.zip
+data-demo*/
+data-demo*.log
+data-render*/
+__pycache__/
+# self-hosted browser AI models (scripts/fetch-browser-models.mjs downloads them, sha256-pinned; npm run pages runs it)
+public/models/

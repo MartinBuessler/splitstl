@@ -1,0 +1,1005 @@
+{
+ "version": 1,
+ "units": "mm",
+ "formats": [
+  "stl",
+  "step",
+  "3mf"
+ ],
+ "generators": [
+  {
+   "kind": "enclosure",
+   "label": "Electronics enclosure",
+   "description": "Project box with a screw-down or snap-fit lid for electronics. Inside size in mm, rounded corners, M3 screw bosses, optional vent slots, PCB standoffs and cut-outs (USB-C, round, rectangular) on one face. Box and lid are laid out side by side, both in print orientation without supports.",
+   "bodies": "box, lid",
+   "params": [
+    {
+     "key": "inner_width",
+     "type": "number",
+     "min": 20,
+     "max": 300,
+     "step": 0.5,
+     "default": 80,
+     "unit": "mm",
+     "label": "Inside width (X)"
+    },
+    {
+     "key": "inner_depth",
+     "type": "number",
+     "min": 20,
+     "max": 300,
+     "step": 0.5,
+     "default": 60,
+     "unit": "mm",
+     "label": "Inside depth (Y)"
+    },
+    {
+     "key": "inner_height",
+     "type": "number",
+     "min": 10,
+     "max": 200,
+     "step": 0.5,
+     "default": 30,
+     "unit": "mm",
+     "label": "Inside height (Z)"
+    },
+    {
+     "key": "wall",
+     "type": "number",
+     "min": 1.2,
+     "max": 5,
+     "step": 0.1,
+     "default": 2,
+     "unit": "mm",
+     "label": "Wall thickness"
+    },
+    {
+     "key": "corner_radius",
+     "type": "number",
+     "min": 0,
+     "max": 20,
+     "step": 0.5,
+     "default": 3,
+     "unit": "mm",
+     "label": "Outer corner radius"
+    },
+    {
+     "key": "lid_type",
+     "type": "enum",
+     "options": [
+      {
+       "value": "screw",
+       "label": "Screwed (4 x M3 into corner bosses)"
+      },
+      {
+       "value": "snap",
+       "label": "Snap-fit"
+      }
+     ],
+     "default": "screw",
+     "label": "Lid"
+    },
+    {
+     "key": "lid_clearance",
+     "type": "number",
+     "min": 0.1,
+     "max": 0.5,
+     "step": 0.05,
+     "default": 0.2,
+     "unit": "mm",
+     "label": "Lid fit clearance"
+    },
+    {
+     "key": "vents",
+     "type": "enum",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "sides",
+       "label": "On two side walls"
+      },
+      {
+       "value": "lid",
+       "label": "In the lid"
+      }
+     ],
+     "default": "none",
+     "label": "Ventilation slots"
+    },
+    {
+     "key": "pcb_mounts",
+     "type": "boolean",
+     "default": false,
+     "label": "PCB standoffs (4 x M3)"
+    },
+    {
+     "key": "pcb_spacing_x",
+     "type": "number",
+     "min": 10,
+     "max": 290,
+     "step": 0.1,
+     "default": 58,
+     "unit": "mm",
+     "label": "PCB hole spacing X",
+     "help": "Raspberry Pi 4/5: 58 x 49 mm. Arduino Uno: 50.8 x 48.3 mm (approximation, 4 holes).",
+     "visible_if": {
+      "pcb_mounts": true
+     }
+    },
+    {
+     "key": "pcb_spacing_y",
+     "type": "number",
+     "min": 10,
+     "max": 290,
+     "step": 0.1,
+     "default": 49,
+     "unit": "mm",
+     "label": "PCB hole spacing Y",
+     "visible_if": {
+      "pcb_mounts": true
+     }
+    },
+    {
+     "key": "pcb_height",
+     "type": "number",
+     "min": 2,
+     "max": 30,
+     "step": 0.5,
+     "default": 5,
+     "unit": "mm",
+     "label": "PCB standoff height",
+     "visible_if": {
+      "pcb_mounts": true
+     }
+    },
+    {
+     "key": "cutout_face",
+     "type": "enum",
+     "options": [
+      {
+       "value": "front",
+       "label": "Front (-Y)"
+      },
+      {
+       "value": "back",
+       "label": "Back (+Y)"
+      },
+      {
+       "value": "left",
+       "label": "Left (-X)"
+      },
+      {
+       "value": "right",
+       "label": "Right (+X)"
+      }
+     ],
+     "default": "front",
+     "label": "Face with cut-outs"
+    },
+    {
+     "key": "cutouts",
+     "type": "list",
+     "item": [
+      {
+       "key": "shape",
+       "type": "enum",
+       "options": [
+        {
+         "value": "usbc",
+         "label": "USB-C"
+        },
+        {
+         "value": "round",
+         "label": "Round hole"
+        },
+        {
+         "value": "rect",
+         "label": "Rectangle"
+        }
+       ],
+       "default": "usbc",
+       "label": "Shape"
+      },
+      {
+       "key": "x",
+       "type": "number",
+       "min": -150,
+       "max": 150,
+       "step": 0.5,
+       "default": 0,
+       "unit": "mm",
+       "label": "Horizontal offset from face centre (seen from outside, + = right)"
+      },
+      {
+       "key": "z",
+       "type": "number",
+       "min": 0,
+       "max": 200,
+       "step": 0.5,
+       "default": 6,
+       "unit": "mm",
+       "label": "Centre height above the inside floor"
+      },
+      {
+       "key": "w",
+       "type": "number",
+       "min": 0,
+       "max": 100,
+       "step": 0.1,
+       "default": 0,
+       "unit": "mm",
+       "label": "Width or diameter (0 = standard size)",
+       "help": "USB-C 12 x 6.5 mm (fits cable plugs), round 8 mm, rectangle 10 x 6 mm."
+      },
+      {
+       "key": "h",
+       "type": "number",
+       "min": 0,
+       "max": 100,
+       "step": 0.1,
+       "default": 0,
+       "unit": "mm",
+       "label": "Height (0 = standard size, ignored for round holes)"
+      }
+     ],
+     "max_items": 8,
+     "default": [
+      {
+       "shape": "usbc",
+       "x": 0,
+       "z": 6,
+       "w": 0,
+       "h": 0
+      }
+     ],
+     "label": "Cut-outs",
+     "help": "Up to 8 holes on the chosen face. Positions are clamped inside the wall."
+    }
+   ]
+  },
+  {
+   "kind": "hinge",
+   "label": "Hinge",
+   "description": "Flat butt hinge with alternating knuckles and countersunk screw holes. Print-in-place comes off the bed already assembled and moving (one body, the pin belongs to one leaf). The pin version gives two leaves and a removable pin with a head.",
+   "bodies": "print-in-place: leaf_a_with_pin + leaf_b interlocked (one 3MF object); pin: leaf_a, leaf_b, pin",
+   "params": [
+    {
+     "key": "style",
+     "type": "enum",
+     "options": [
+      {
+       "value": "print_in_place",
+       "label": "Print-in-place (one piece)"
+      },
+      {
+       "value": "pin",
+       "label": "Two leaves + separate pin"
+      }
+     ],
+     "default": "print_in_place",
+     "label": "Type"
+    },
+    {
+     "key": "length",
+     "type": "number",
+     "min": 20,
+     "max": 200,
+     "step": 0.5,
+     "default": 60,
+     "unit": "mm",
+     "label": "Hinge length (along the pin)"
+    },
+    {
+     "key": "leaf_width",
+     "type": "number",
+     "min": 10,
+     "max": 80,
+     "step": 0.5,
+     "default": 20,
+     "unit": "mm",
+     "label": "Leaf width (from the pin axis)"
+    },
+    {
+     "key": "thickness",
+     "type": "number",
+     "min": 2,
+     "max": 6,
+     "step": 0.1,
+     "default": 3,
+     "unit": "mm",
+     "label": "Leaf thickness",
+     "help": "The knuckle diameter is 2 x thickness + 2 mm."
+    },
+    {
+     "key": "knuckles",
+     "type": "integer",
+     "min": 3,
+     "max": 15,
+     "step": 2,
+     "default": 5,
+     "unit": "",
+     "label": "Knuckles",
+     "help": "Odd number; the outer knuckles belong to leaf A."
+    },
+    {
+     "key": "clearance",
+     "type": "number",
+     "min": 0.3,
+     "max": 0.6,
+     "step": 0.05,
+     "default": 0.4,
+     "unit": "mm",
+     "label": "Pin and knuckle clearance",
+     "help": "0.3 for well tuned printers, 0.4-0.5 if parts fuse together."
+    },
+    {
+     "key": "holes",
+     "type": "integer",
+     "min": 0,
+     "max": 4,
+     "step": 1,
+     "default": 2,
+     "unit": "",
+     "label": "Screw holes per leaf"
+    },
+    {
+     "key": "hole_diameter",
+     "type": "number",
+     "min": 2.5,
+     "max": 6,
+     "step": 0.1,
+     "default": 3.5,
+     "unit": "mm",
+     "label": "Screw hole diameter"
+    },
+    {
+     "key": "countersink",
+     "type": "boolean",
+     "default": true,
+     "label": "Countersunk holes"
+    }
+   ]
+  },
+  {
+   "kind": "thread",
+   "label": "Metric bolt, nut and threaded rod",
+   "description": "ISO metric bolt (hex, socket or knurled thumb head), matching hex nut, or threaded rod, M3 to M30 with coarse or fine ISO pitch and a printing clearance. Bolts and rods print standing up, nuts flat.",
+   "bodies": "bolt and/or nut, or rod",
+   "params": [
+    {
+     "key": "part",
+     "type": "enum",
+     "options": [
+      {
+       "value": "bolt_and_nut",
+       "label": "Bolt + nut"
+      },
+      {
+       "value": "bolt",
+       "label": "Bolt"
+      },
+      {
+       "value": "nut",
+       "label": "Nut"
+      },
+      {
+       "value": "rod",
+       "label": "Threaded rod"
+      }
+     ],
+     "default": "bolt_and_nut",
+     "label": "Part"
+    },
+    {
+     "key": "size",
+     "type": "enum",
+     "options": [
+      {
+       "value": "M3",
+       "label": "M3"
+      },
+      {
+       "value": "M4",
+       "label": "M4"
+      },
+      {
+       "value": "M5",
+       "label": "M5"
+      },
+      {
+       "value": "M6",
+       "label": "M6"
+      },
+      {
+       "value": "M8",
+       "label": "M8"
+      },
+      {
+       "value": "M10",
+       "label": "M10"
+      },
+      {
+       "value": "M12",
+       "label": "M12"
+      },
+      {
+       "value": "M14",
+       "label": "M14"
+      },
+      {
+       "value": "M16",
+       "label": "M16"
+      },
+      {
+       "value": "M18",
+       "label": "M18"
+      },
+      {
+       "value": "M20",
+       "label": "M20"
+      },
+      {
+       "value": "M22",
+       "label": "M22"
+      },
+      {
+       "value": "M24",
+       "label": "M24"
+      },
+      {
+       "value": "M27",
+       "label": "M27"
+      },
+      {
+       "value": "M30",
+       "label": "M30"
+      }
+     ],
+     "default": "M8",
+     "label": "Thread size"
+    },
+    {
+     "key": "pitch",
+     "type": "enum",
+     "options": [
+      {
+       "value": "coarse",
+       "label": "ISO coarse (standard)"
+      },
+      {
+       "value": "fine",
+       "label": "ISO fine"
+      }
+     ],
+     "default": "coarse",
+     "label": "Pitch"
+    },
+    {
+     "key": "length",
+     "type": "number",
+     "min": 4,
+     "max": 150,
+     "step": 0.5,
+     "default": 20,
+     "unit": "mm",
+     "label": "Length",
+     "help": "Threaded length under the head (bolt) or total length (rod). Limited to 120 thread turns.",
+     "visible_if": {
+      "part": [
+       "bolt_and_nut",
+       "bolt",
+       "rod"
+      ]
+     }
+    },
+    {
+     "key": "head",
+     "type": "enum",
+     "options": [
+      {
+       "value": "hex",
+       "label": "Hex (ISO 4017)"
+      },
+      {
+       "value": "socket",
+       "label": "Round socket head (ISO 4762)"
+      },
+      {
+       "value": "thumb",
+       "label": "Knurled thumb head"
+      }
+     ],
+     "default": "hex",
+     "label": "Head",
+     "visible_if": {
+      "part": [
+       "bolt_and_nut",
+       "bolt"
+      ]
+     }
+    },
+    {
+     "key": "clearance",
+     "type": "number",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0.15,
+     "unit": "mm",
+     "label": "Print clearance per part (radial)",
+     "help": "Moves external threads inward and internal threads outward. 0.1-0.2 suits most FDM printers."
+    },
+    {
+     "key": "hand",
+     "type": "enum",
+     "options": [
+      {
+       "value": "right",
+       "label": "Right-hand"
+      },
+      {
+       "value": "left",
+       "label": "Left-hand"
+      }
+     ],
+     "default": "right",
+     "label": "Thread hand"
+    }
+   ]
+  },
+  {
+   "kind": "knob",
+   "label": "Control knob",
+   "description": "Knob for potentiometers, rotary encoders and small motor shafts: D-shaft or round shaft bore with a press-fit allowance, fluted grip, chamfered top, pointer line and an optional M3 set-screw hole. Prints bore-down without supports.",
+   "bodies": "knob",
+   "params": [
+    {
+     "key": "shaft",
+     "type": "enum",
+     "options": [
+      {
+       "value": "d",
+       "label": "D-shaft (one flat)"
+      },
+      {
+       "value": "round",
+       "label": "Round shaft"
+      }
+     ],
+     "default": "d",
+     "label": "Shaft type"
+    },
+    {
+     "key": "shaft_diameter",
+     "type": "number",
+     "min": 2,
+     "max": 12,
+     "step": 0.05,
+     "default": 6,
+     "unit": "mm",
+     "label": "Shaft diameter"
+    },
+    {
+     "key": "flat",
+     "type": "number",
+     "min": 1,
+     "max": 12,
+     "step": 0.05,
+     "default": 4.5,
+     "unit": "mm",
+     "label": "Across-flat size (D-shaft)",
+     "help": "Distance from the flat to the opposite side. 6 mm pot shafts: 4.5 mm.",
+     "visible_if": {
+      "shaft": [
+       "d"
+      ]
+     }
+    },
+    {
+     "key": "fit",
+     "type": "number",
+     "min": 0,
+     "max": 0.4,
+     "step": 0.01,
+     "default": 0.1,
+     "unit": "mm",
+     "label": "Bore allowance (radial)",
+     "help": "0.05-0.1 for a press fit, 0.15-0.2 for a sliding fit with a set screw."
+    },
+    {
+     "key": "shaft_depth",
+     "type": "number",
+     "min": 4,
+     "max": 30,
+     "step": 0.5,
+     "default": 12,
+     "unit": "mm",
+     "label": "Bore depth"
+    },
+    {
+     "key": "diameter",
+     "type": "number",
+     "min": 10,
+     "max": 80,
+     "step": 0.5,
+     "default": 25,
+     "unit": "mm",
+     "label": "Knob diameter"
+    },
+    {
+     "key": "height",
+     "type": "number",
+     "min": 8,
+     "max": 50,
+     "step": 0.5,
+     "default": 16,
+     "unit": "mm",
+     "label": "Knob height"
+    },
+    {
+     "key": "ridges",
+     "type": "integer",
+     "min": 0,
+     "max": 60,
+     "step": 1,
+     "default": 24,
+     "unit": "",
+     "label": "Grip ridges (0 = smooth)"
+    },
+    {
+     "key": "pointer",
+     "type": "boolean",
+     "default": true,
+     "label": "Pointer line on top"
+    },
+    {
+     "key": "set_screw",
+     "type": "boolean",
+     "default": false,
+     "label": "M3 set-screw hole"
+    }
+   ]
+  },
+  {
+   "kind": "standoff",
+   "label": "Standoff / spacer",
+   "description": "PCB standoff or spacer, hex or round, with a clearance hole, a pilot hole for self-tapping screws, heat-set insert pockets or a modelled ISO thread, and an optional threaded male stud (male-female standoff). Several copies can be laid out at once.",
+   "bodies": "standoff_1 ... standoff_n",
+   "params": [
+    {
+     "key": "shape",
+     "type": "enum",
+     "options": [
+      {
+       "value": "hex",
+       "label": "Hexagon"
+      },
+      {
+       "value": "round",
+       "label": "Round"
+      }
+     ],
+     "default": "hex",
+     "label": "Shape"
+    },
+    {
+     "key": "screw",
+     "type": "enum",
+     "options": [
+      {
+       "value": "M2",
+       "label": "M2"
+      },
+      {
+       "value": "M2.5",
+       "label": "M2.5"
+      },
+      {
+       "value": "M3",
+       "label": "M3"
+      },
+      {
+       "value": "M4",
+       "label": "M4"
+      },
+      {
+       "value": "M5",
+       "label": "M5"
+      },
+      {
+       "value": "M6",
+       "label": "M6"
+      },
+      {
+       "value": "M8",
+       "label": "M8"
+      }
+     ],
+     "default": "M3",
+     "label": "Screw size"
+    },
+    {
+     "key": "outer",
+     "type": "number",
+     "min": 4,
+     "max": 40,
+     "step": 0.1,
+     "default": 6,
+     "unit": "mm",
+     "label": "Across flats / diameter",
+     "help": "Raised automatically when the hole needs more wall."
+    },
+    {
+     "key": "length",
+     "type": "number",
+     "min": 2,
+     "max": 150,
+     "step": 0.5,
+     "default": 10,
+     "unit": "mm",
+     "label": "Length"
+    },
+    {
+     "key": "hole",
+     "type": "enum",
+     "options": [
+      {
+       "value": "clearance",
+       "label": "Clearance (spacer)"
+      },
+      {
+       "value": "pilot",
+       "label": "Pilot for self-tapping screw"
+      },
+      {
+       "value": "insert",
+       "label": "Heat-set insert pockets"
+      },
+      {
+       "value": "thread",
+       "label": "Modelled ISO thread"
+      },
+      {
+       "value": "none",
+       "label": "Solid"
+      }
+     ],
+     "default": "pilot",
+     "label": "Hole",
+     "help": "Threads M2/M2.5 are too fine for FDM printing: a pilot hole is used instead."
+    },
+    {
+     "key": "male",
+     "type": "boolean",
+     "default": false,
+     "label": "Male threaded stud on top",
+     "help": "M3 and larger."
+    },
+    {
+     "key": "stud_length",
+     "type": "number",
+     "min": 3,
+     "max": 30,
+     "step": 0.5,
+     "default": 6,
+     "unit": "mm",
+     "label": "Stud length",
+     "visible_if": {
+      "male": true
+     }
+    },
+    {
+     "key": "clearance",
+     "type": "number",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0.15,
+     "unit": "mm",
+     "label": "Thread print clearance (radial)",
+     "visible_if": {
+      "hole": [
+       "thread"
+      ]
+     }
+    },
+    {
+     "key": "count",
+     "type": "integer",
+     "min": 1,
+     "max": 16,
+     "step": 1,
+     "default": 1,
+     "unit": "",
+     "label": "Copies"
+    }
+   ]
+  },
+  {
+   "kind": "bracket",
+   "label": "L-bracket",
+   "description": "90 degree angle bracket with a rounded bend, side or centre gussets and plain or countersunk screw holes in both legs. Prints with the base leg on the bed.",
+   "bodies": "bracket",
+   "params": [
+    {
+     "key": "leg_a",
+     "type": "number",
+     "min": 15,
+     "max": 200,
+     "step": 0.5,
+     "default": 40,
+     "unit": "mm",
+     "label": "Base leg length (X)"
+    },
+    {
+     "key": "leg_b",
+     "type": "number",
+     "min": 15,
+     "max": 200,
+     "step": 0.5,
+     "default": 40,
+     "unit": "mm",
+     "label": "Upright leg height (Z)"
+    },
+    {
+     "key": "width",
+     "type": "number",
+     "min": 10,
+     "max": 150,
+     "step": 0.5,
+     "default": 20,
+     "unit": "mm",
+     "label": "Width (Y)"
+    },
+    {
+     "key": "thickness",
+     "type": "number",
+     "min": 2,
+     "max": 12,
+     "step": 0.1,
+     "default": 4,
+     "unit": "mm",
+     "label": "Thickness"
+    },
+    {
+     "key": "bend_radius",
+     "type": "number",
+     "min": 0,
+     "max": 10,
+     "step": 0.5,
+     "default": 2,
+     "unit": "mm",
+     "label": "Inside bend radius"
+    },
+    {
+     "key": "gusset",
+     "type": "enum",
+     "options": [
+      {
+       "value": "sides",
+       "label": "Both sides"
+      },
+      {
+       "value": "center",
+       "label": "Centre"
+      },
+      {
+       "value": "none",
+       "label": "None"
+      }
+     ],
+     "default": "sides",
+     "label": "Gussets"
+    },
+    {
+     "key": "holes",
+     "type": "integer",
+     "min": 0,
+     "max": 4,
+     "step": 1,
+     "default": 2,
+     "unit": "",
+     "label": "Holes per leg"
+    },
+    {
+     "key": "hole_diameter",
+     "type": "number",
+     "min": 2,
+     "max": 10,
+     "step": 0.1,
+     "default": 4.5,
+     "unit": "mm",
+     "label": "Hole diameter",
+     "help": "4.5 mm suits M4 or 4 mm wood screws."
+    },
+    {
+     "key": "countersink",
+     "type": "boolean",
+     "default": false,
+     "label": "Countersunk holes"
+    }
+   ]
+  },
+  {
+   "kind": "cable_clip",
+   "label": "Cable clip",
+   "description": "Snap-in clip for 1 to 6 cables side by side, mounted with one or two screws or with double-sided tape. Prints flat on its side, so the C-shaped jaws flex along the layers and do not snap.",
+   "bodies": "clip",
+   "params": [
+    {
+     "key": "cable_diameter",
+     "type": "number",
+     "min": 2,
+     "max": 20,
+     "step": 0.1,
+     "default": 6,
+     "unit": "mm",
+     "label": "Cable diameter"
+    },
+    {
+     "key": "cables",
+     "type": "integer",
+     "min": 1,
+     "max": 6,
+     "step": 1,
+     "default": 1,
+     "unit": "",
+     "label": "Number of cables"
+    },
+    {
+     "key": "wall",
+     "type": "number",
+     "min": 1.2,
+     "max": 4,
+     "step": 0.1,
+     "default": 2,
+     "unit": "mm",
+     "label": "Wall thickness"
+    },
+    {
+     "key": "width",
+     "type": "number",
+     "min": 5,
+     "max": 30,
+     "step": 0.5,
+     "default": 10,
+     "unit": "mm",
+     "label": "Clip width (along the cable)"
+    },
+    {
+     "key": "mount",
+     "type": "enum",
+     "options": [
+      {
+       "value": "one_tab",
+       "label": "One screw tab"
+      },
+      {
+       "value": "two_tabs",
+       "label": "Two screw tabs"
+      },
+      {
+       "value": "adhesive",
+       "label": "Adhesive pad (no hole)"
+      }
+     ],
+     "default": "one_tab",
+     "label": "Mounting"
+    },
+    {
+     "key": "hole_diameter",
+     "type": "number",
+     "min": 2.5,
+     "max": 5,
+     "step": 0.1,
+     "default": 3.5,
+     "unit": "mm",
+     "label": "Screw hole diameter"
+    }
+   ]
+  }
+ ]
+}

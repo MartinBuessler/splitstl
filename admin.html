@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin · SplitSTL</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <style>
+      body { background: var(--bg); color: var(--text); font-family: var(--font); margin: 0; }
+      .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 60px; }
+      header.top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+      header.top h1 { font: 700 22px var(--font-display); margin: 0; flex: 1; }
+      .muted { color: var(--muted); }
+      .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); }
+      .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .kpi .v { font: 700 26px var(--font-display); margin-top: 4px; }
+      .kpi .l { font-size: 12.5px; color: var(--muted); }
+      .kpi .s { font-size: 12px; color: var(--faint); margin-top: 2px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+      @media (max-width: 860px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+      h2 { font: 600 16px var(--font-display); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+      h2 input { margin-left: auto; font: inherit; font-size: 13px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); min-width: 0; width: 200px; }
+      .scroll { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; font-size: 13px; }
+      th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+      th { color: var(--muted); font-weight: 600; font-size: 12px; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--surface-3); }
+      .pill.ok { background: var(--ok-soft); color: var(--ok); }
+      .pill.warn { background: var(--warn-soft); color: var(--warn); }
+      .pill.err { background: var(--err-soft); color: var(--err); }
+      .chart svg { width: 100%; height: 170px; display: block; }
+      .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+      .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+      .section { margin-bottom: 16px; }
+      .signin { max-width: 420px; margin: 12vh auto 0; text-align: center; }
+      .signin input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; margin: 12px 0; background: var(--surface-2); color: var(--text); }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 9px 16px; font: 600 14px var(--font); cursor: pointer; }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .btn-block { width: 100%; margin-top: 8px; }
+      .notice { margin-top: 12px; font-size: 14px; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section id="signin" class="signin card" hidden>
+        <h1 style="font: 700 22px var(--font-display); margin: 4px 0">SplitSTL · Admin</h1>
+        <p class="muted" id="signin-msg">Connectez-vous avec le compte administrateur.</p>
+        <input id="email" type="email" placeholder="email" autocomplete="email" />
+        <button class="btn btn-primary btn-block" id="send-link" type="button">Recevoir un lien de connexion</button>
+        <button class="btn btn-block" id="google" type="button">Continuer avec Google</button>
+        <p class="notice muted" id="signin-status"></p>
+      </section>
+
+      <main id="dash" hidden>
+        <header class="top">
+          <h1>SplitSTL · Monitoring</h1>
+          <span class="muted" id="updated"></span>
+          <button class="btn" id="refresh" type="button">Actualiser</button>
+          <button class="btn" id="logout" type="button">Déconnexion</button>
+        </header>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid2">
+          <div class="card chart"><h2>Activité (30 jours)</h2><div id="chart-activity"></div></div>
+          <div class="card chart"><h2>Revenus et comptes (30 jours)</h2><div id="chart-revenue"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="card"><h2>Serveur</h2><div id="server" class="muted"></div></div>
+          <div class="card"><h2>Outils gratuits (30 jours)</h2><div class="scroll"><table id="tools"></table></div></div>
+        </div>
+        <div class="grid3">
+          <div class="card"><h2>Pages vues (30 j)</h2><div class="scroll"><table id="pages"></table></div></div>
+          <div class="card"><h2>Provenance (30 j)</h2><div class="scroll"><table id="refs"></table></div></div>
+          <div class="card"><h2>Pays (30 j)</h2><div class="scroll"><table id="countries"></table></div></div>
+        </div>
+        <div class="card section"><h2>Utilisateurs <span class="muted" id="users-count"></span><input id="users-q" placeholder="Rechercher un e-mail" /></h2><div class="scroll"><table id="users"></table></div></div>
+        <div class="card section"><h2>Messages (formulaire de contact) <span class="muted" id="msg-count"></span></h2><div class="scroll"><table id="messages"></table></div></div>
+        <div class="card section"><h2>Paiements <span class="muted" id="pay-count"></span></h2><div class="scroll"><table id="payments"></table></div></div>
+        <div class="card section"><h2>Exports récents <span class="muted" id="jobs-count"></span><input id="jobs-q" placeholder="Filtrer" /></h2><div class="scroll"><table id="jobs"></table></div></div>
+      </main>
+      <p class="notice" id="error" hidden></p>
+    </div>
+    <script type="module" src="/src/client/admin.ts"></script>
+  </body>
+</html>

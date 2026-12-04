@@ -1,0 +1,40 @@
+// Exports a sample and checks the illustrated assembly guide inside the ZIP: node scripts/e2e-assembly.mjs [baseUrl]
+import { chromium } from 'playwright';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { unzipSync } from 'fflate';
+import { pathToFileURL } from 'node:url';
+const base = process.argv[2] || 'http://localhost:8787';
+const out = 'dist-server/e2e-assembly';
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR', acceptDownloads: true });
+const page = await context.newPage();
+await page.goto(base + '/app.html', { waitUntil: 'networkidle' });
+await page.selectOption('#printer', 'bambu-a1mini');
+await page.click('[data-sample="knot"]');
+await page.waitForSelector('#summary:not([hidden])', { timeout: 120000 });
+if (await page.isVisible('#waiver')) await page.check('#waiver');
+await page.click('#export-btn');
+await page.waitForSelector('#demo-dialog[open], #ready-box:not([hidden])', { timeout: 300000 });
+if (await page.isVisible('#demo-dialog[open]')) await page.click('#demo-pay-btn');
+await page.waitForSelector('#ready-box:not([hidden])', { timeout: 60000 });
+const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#dl-zip')]);
+const zipPath = `${out}/${await dl.suggestedFilename()}`;
+await dl.saveAs(zipPath);
+const files = unzipSync(readFileSync(zipPath));
+const names = Object.keys(files);
+const png = names.find((n) => n.endsWith('assembly.png'));
+const html = names.find((n) => n.endsWith('assembly.html'));
+console.log(png ? `PASS assembly.png (${(files[png].length / 1024).toFixed(0)} KB)` : 'FAIL no assembly.png');
+console.log(html ? 'PASS assembly.html' : 'FAIL no assembly.html');
+if (png && html) {
+  const dir = `${out}/guide`;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${dir}/assembly.png`, files[png]);
+  writeFileSync(`${dir}/assembly.html`, files[html]);
+  const g = await browser.newPage({ viewport: { width: 1000, height: 1400 } });
+  await g.goto(pathToFileURL(`${dir}/assembly.html`).href);
+  await g.waitForTimeout(500);
+  await g.screenshot({ path: `${out}/guide.png`, fullPage: true });
+}
+await browser.close();

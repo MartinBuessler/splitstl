@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-page-lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Print Something Bigger Than Your 3D Printer · SplitSTL</title>
+    <meta name="description" content="Print an object bigger than your build plate: scale or split, where to cut, part orientation, pins and magnets, tolerances, material and hiding the seams." />
+    <link rel="alternate" hreflang="fr" href="__SITE_URL__/guides/print-bigger-than-build-plate.html" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/guides/print-bigger-than-build-plate.html" />
+    <link rel="alternate" hreflang="de" href="__SITE_URL__/de/guides/print-bigger-than-build-plate.html" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/guides/print-bigger-than-build-plate.html" />
+    <link rel="canonical" href="__SITE_URL__/en/guides/print-bigger-than-build-plate.html" />
+    <meta property="og:url" content="__SITE_URL__/en/guides/print-bigger-than-build-plate.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Print Something Bigger Than Your 3D Printer · SplitSTL" />
+    <meta property="og:description" content="Print an object bigger than your build plate: scale or split, where to cut, part orientation, pins and magnets, tolerances, material and hiding the seams." />
+    <meta property="og:image" content="__SITE_URL__/og/splitter.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/landing.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+    <link rel="stylesheet" href="/src/client/tools.css" />
+    <link rel="stylesheet" href="/src/client/museum.css" />
+    <link rel="stylesheet" href="/src/client/content.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__/en/"},{"@type":"ListItem","position":2,"name":"Guides","item":"__SITE_URL__/en/guides/"},{"@type":"ListItem","position":3,"name":"How to print an object bigger than your printer","item":"__SITE_URL__/en/guides/print-bigger-than-build-plate.html"}]},{"@type":"TechArticle","headline":"How to print an object bigger than your printer","description":"Print an object bigger than your build plate: scale or split, where to cut, part orientation, pins and magnets, tolerances, material and hiding the seams.","inLanguage":"en","dateModified":"2026-10-08","datePublished":"2026-10-08","author":{"@type":"Organization","name":"SplitSTL"},"publisher":{"@type":"Organization","name":"SplitSTL","logo":{"@type":"ImageObject","url":"__SITE_URL__/favicon.svg"}},"mainEntityOfPage":"__SITE_URL__/en/guides/print-bigger-than-build-plate.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I scale or split a model that is too big?","acceptedAnswer":{"@type":"Answer","text":"Scale it if the exact size doesn’t matter and the details survive. Split it if the object must keep its real dimensions or fine detail, such as a wearable helmet or a part that fits something else."}},{"@type":"Question","name":"How much clearance do printed pins need?","acceptedAnswer":{"@type":"Answer","text":"It depends on the printer, nozzle and material, so measure it: print a tolerance test with a range of clearances and use the tightest one that still assembles by hand."}},{"@type":"Question","name":"Does splitting make the model weaker?","acceptedAnswer":{"@type":"Answer","text":"A glued joint with pins is strong enough for display pieces and most props. For parts under load, run dowels or metal rods across the joint, use epoxy, and orient layers along the load."}}]}]}</script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/en/" aria-label="SplitSTL"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a>
+      <nav class="topnav">
+        <a href="/app.html" data-i18n="nav.splitter">Découper</a>
+        <a href="/en/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <div class="nav-tools">
+          <a href="/en/tools/" class="nav-tools-btn" data-i18n="nav.tools">Outils</a>
+          <div class="nav-panel">
+            <div class="nav-cols">
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 10l3.5 1.8v3.9L12 17.5l-3.5-1.8v-3.9zM8.5 11.8l3.5 1.8 3.5-1.8M12 13.6v3.9" /></svg><span data-i18n="tsc.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/image-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01" /></svg><span data-i18n="ti.short"></span></a><a href="/en/tools/photo-relief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-6 5-9 9-9s6 3 9 9M3 18h18M12 9V5" /></svg><span data-i18n="tr.short"></span></a><a href="/en/tools/lithophane-maker.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z" /></svg><span data-i18n="tl.short"></span></a><a href="/en/tools/text-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h16v2M12 4v16M9 20h6" /></svg><span data-i18n="tx.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg><span data-i18n="tv.short"></span></a><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg><span data-i18n="th.repair.short"></span></a><a href="/en/tools/stl-converter.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg><span data-i18n="tc.short"></span></a><a href="/en/tools/split-stl-by-color.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM7.5 11h9L12 19z" /></svg><span data-i18n="tcs.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/resin-hollowing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 7 3.5 7 8.5S16 21 12 21s-7-4.5-7-9.5S8 3 12 3zM12 7c2 0 3.5 2 3.5 4.8S14 17 12 17s-3.5-2.4-3.5-5.2S10 7 12 7zM12 17v4" /></svg><span data-i18n="trh.short"></span><em class="nav-new" data-i18n="tools.new"></em></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span data-i18n="th.split.short"></span></a><a href="/app.html?mode=natural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h5v6H6zM13 8h5v5h-5zM6 14h5v6H6zM11 7h2M8.5 10v4" /></svg><span data-i18n="th.natural.short"></span></a><a href="/en/tools/tolerance-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01" /></svg><span data-i18n="tf.short"></span></a><a href="/en/tools/print-quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3" /></svg><span data-i18n="tq.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-print-calculators.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" /></svg><span data-i18n="tk.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg><span data-i18n="tpp.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-text-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 10.5v3M9.5 10.5h-5M13 10.5v3M15.5 10.5h-5M18 10.5v3" /></svg><span data-i18n="tt.short"></span></a><a href="/en/tools/logo-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg><span data-i18n="tlg.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gridfinity-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 8v12M15 8v12" /></svg><span data-i18n="tgf.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gift-figurine.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 7.5 4 9 7 12 7zM12 7s2-4 4.5-3S15 7 12 7z" /></svg><span data-i18n="tg.short"></span></a><a class="nav-biz" href="/en/#business"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6M3 21h18" /></svg><span data-i18n="menu.business"></span></a></div>
+            </div>
+            <div class="nav-panel-foot"><a href="/en/tools/" data-i18n="menu.all"></a><a href="/en/research.html" data-i18n="footer.research"></a><a href="/en/#pricing" data-i18n="menu.pricing"></a></div>
+          </div>
+        </div>
+        <a href="/en/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/en/guides/" data-i18n="nav.guides">Guides</a>
+        <a href="/en/#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
+      
+      <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+        <div class="nav-sheet">
+          <div class="nav-sheet-main"><a href="/app.html" data-i18n="nav.splitter"></a><a href="/en/tools/photo-scan.html" data-i18n="nav.scan"></a><a href="/en/research.html" data-i18n="nav.research"></a><a href="/en/tools/" data-i18n="footer.tools"></a><a href="/en/printers/" data-i18n="nav.printers"></a><a href="/en/guides/" data-i18n="nav.guides"></a><a href="/en/#pricing" data-i18n="nav.pricing"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div>
+        </div>
+      </details>
+    </header>
+    <main class="content-page">
+      <div class="crumbs"><a href="/en/">Home</a> › <a href="/en/guides/">Guides</a> › <span>How to print an object bigger than your printer</span></div>
+      <article>
+      <h1>How to print an object bigger than your printer</h1>
+      <p class="lead">A small printer doesn’t limit you to small prints: split the model into parts that fit, join them cleanly and the seams can all but disappear.</p>
+      <p class="meta">Updated <time datetime="2026-10-08">8 October 2026</time> · SplitSTL</p>
+      <nav class="toc"><strong>Contents</strong><ol><li><a href="#scale-or-split">Scale it down or split it?</a></li><li><a href="#where-to-cut">Choosing where to cut</a></li><li><a href="#orient-each-part">Orienting each part</a></li><li><a href="#connectors-and-tolerances">Connectors and tolerances</a></li><li><a href="#plan-the-prints">Estimating material and planning the prints</a></li><li><a href="#glue-and-finish">Gluing, sanding and filling seams</a></li></ol></nav>
+      <section id="scale-or-split"><h2>Scale it down or split it?</h2>
+<p>First, does the object need to be this big? Scaling down is one click in any slicer and keeps the model in one piece: the right call for a display piece, as long as thin walls and small details stay printable.</p>
+<p>Split when size matters: a helmet that must fit a head, a part that mates with something real, a full-size prop. Splitting keeps every detail and the true dimensions, at the cost of some assembly. On a 180 mm printer such as the <a href="/en/printers/bambu-lab-a1-mini.html">A1 mini</a> or <a href="/en/printers/prusa-mini.html">MINI+</a>, or a resin printer like the <a href="/en/printers/elegoo-saturn-4-ultra.html">Saturn 4 Ultra</a>, this comes up all the time. Load the file in our free <a href="/en/tools/stl-viewer.html">STL viewer</a> first: it shows the real dimensions and which printers it fits on. A model a few millimetres too tall often fits diagonally or lying down.</p>
+      </section>
+      <section id="where-to-cut"><h2>Choosing where to cut</h2>
+<p>Where the seams go decides how the finished piece looks. Good places to cut:</p>
+<ul>
+<li><strong>Natural joints</strong>: neck, wrists, waist, the line between a figure and its base, a change of colour. A seam there looks intended.</li>
+<li><strong>Flat or simple areas</strong>: a flat surface is easy to fill and sand, while a seam through fine texture, a face or lettering is hard to hide.</li>
+<li><strong>Hidden sides</strong>: the back, the underside, the inside of a helmet.</li>
+<li><strong>Thinner cross-sections</strong>: a smaller cut face means a shorter seam to finish, as long as it leaves room for connectors and glue.</li>
+</ul>
+<p>Use as few cuts as the build volume allows and keep them parallel to the main axes where you can: parts align and print more easily. In <a href="/app.html">SplitSTL</a>, smart cuts move planes toward thinner sections automatically, and the Pro mode cuts at natural joints such as the neck, arms or base instead of a straight grid. See also <a href="/en/guides/cosplay-helmet-split.html">splitting a cosplay helmet</a>.</p>
+      </section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+      <section id="orient-each-part"><h2>Orienting each part</h2>
+<ul>
+<li>A cut face on the plate is usually best: it is flat, sticks well and needs no support, and the seam edge is the crisp first layer.</li>
+<li>Check overhangs: sometimes another face needs less support.</li>
+<li>Think about strength. Layer lines are the weak direction, so a thin part under load, such as a blade or a handle, should have its layers running along its length.</li>
+<li>Resin parts are usually tilted and supported, so the flat face matters less there. Keep supports off the cut face so it stays flat for gluing.</li>
+</ul>
+      </section>
+      <section id="connectors-and-tolerances"><h2>Connectors and tolerances</h2>
+<ul>
+<li><strong>Pins or dowels</strong>: holes in both parts and a separate pin. Simple, strong and the default for glued builds; wooden dowels or metal rods of the same diameter work too.</li>
+<li><strong>Integrated pegs</strong>: a peg on one part, a hole in the other. No loose pins, but that part can’t print flat on its cut face.</li>
+<li><strong>Magnets</strong>: pockets on both sides for a build you can take apart. Check the polarity before gluing them in.</li>
+<li><strong>Glue only</strong>: fine for small, light parts with large flat contact faces.</li>
+</ul>
+<p>Printed holes come out smaller and pins larger than designed, so connectors need clearance, and the right amount depends on your printer, nozzle and material. Don’t guess: print our free <a href="/en/tools/tolerance-test.html">tolerance test</a> once per printer and material, and use the tightest clearance that still assembles by hand. Our comparison of <a href="/en/guides/dowels-vs-magnets.html">dowels and magnets</a> goes further.</p>
+      </section>
+      <section id="plan-the-prints"><h2>Estimating material and planning the prints</h2>
+<ul>
+<li>Check the volume and estimated weight in the STL viewer, then work out the cost with our <a href="/en/tools/3d-print-calculators.html">3D printing calculators</a>.</li>
+<li>Have enough filament from one batch: shades can differ between spools, and a colour change halfway up a model is obvious.</li>
+<li>If the file shows holes or errors, fix it before splitting; see <a href="/en/guides/repair-non-manifold-stl.html">repairing a non-manifold STL</a>.</li>
+<li>Print one part with connectors first, check the fit, then print the rest.</li>
+</ul>
+      </section>
+      <section id="glue-and-finish"><h2>Gluing, sanding and filling seams</h2>
+<ol>
+<li>Dry-fit every part. Sand high spots and any elephant’s foot on the cut faces until the parts sit flush.</li>
+<li>Glue: cyanoacrylate for quick bonds on PLA, two-part epoxy for large or load-bearing joints, since it also fills small gaps. ABS and ASA can be solvent-welded with acetone, and resin parts can be joined with a little of the same resin cured under UV light.</li>
+<li>Fill the seam line with putty or filler, let it cure, then sand flush, working up through the grits.</li>
+<li>Spray a filler primer to reveal what is left, fill and sand again, then paint.</li>
+</ol>
+<p>More in our guide to <a href="/en/guides/glue-and-finish-seams.html">gluing and finishing seams</a>.</p>
+      </section>
+      <section class="content-faq"><h2>Frequently asked questions</h2>
+        <details><summary>Should I scale or split a model that is too big?</summary><p>Scale it if the exact size doesn’t matter and the details survive. Split it if the object must keep its real dimensions or fine detail, such as a wearable helmet or a part that fits something else.</p></details>
+        <details><summary>How much clearance do printed pins need?</summary><p>It depends on the printer, nozzle and material, so measure it: print a tolerance test with a range of clearances and use the tightest one that still assembles by hand.</p></details>
+        <details><summary>Does splitting make the model weaker?</summary><p>A glued joint with pins is strong enough for display pieces and most props. For parts under load, run dowels or metal rods across the joint, use epoxy, and orient layers along the load.</p></details>
+      </section>
+      </article>
+      <section><h2>Read next</h2><ul class="link-list"><li><a href="/en/guides/dowels-vs-magnets.html">Dowels, pegs or magnets: how to join 3D printed parts</a></li><li><a href="/en/guides/glue-and-finish-seams.html">Gluing 3D printed parts and hiding the seams</a></li><li><a href="/en/guides/cosplay-helmet-split.html">Splitting a cosplay helmet for a small 3D printer</a></li><li><a href="/en/guides/repair-non-manifold-stl.html">Repairing a non-manifold STL: holes, normals and open shells</a></li><li><a href="/en/guides/split-stl-tools-compared.html">How to split an STL in 2026: the options compared</a></li></ul></section>
+      <section><h2>Useful printer pages</h2><ul class="link-list"><li><a href="/en/printers/bambu-lab-a1-mini.html">Bambu Lab A1 mini</a> · 180 × 180 × 180 mm</li><li><a href="/en/printers/prusa-mini.html">Original Prusa MINI+</a> · 180 × 180 × 180 mm</li><li><a href="/en/printers/creality-ender-3-v3-se.html">Creality Ender-3 V3 SE</a> · 220 × 220 × 250 mm</li><li><a href="/en/printers/elegoo-saturn-4-ultra.html">Elegoo Saturn 4 Ultra</a> · 218 × 123 × 220 mm</li></ul></section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+    </main>
+    <footer class="footer footer-big">
+      <div class="footer-brand"><a class="brand" href="/en/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a><p data-i18n="footer.tagline"></p><p class="copy">© 2026 SplitSTL</p></div>
+      <div class="footer-cols"><div class="footer-col"><span class="footer-h" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="footer.site">SplitSTL</span>
+        <a href="/en/research.html" data-i18n="footer.research">Méthodes et références</a>
+        <a href="/en/tools/" data-i18n="footer.tools">Tous les outils</a>
+        <a href="/en/guides/" data-i18n="footer.guides">Guides</a>
+        <a href="/en/printers/" data-i18n="footer.printers">Par imprimante</a>
+        <a href="/en/about.html" data-i18n="footer.about">À propos</a>
+        <a href="/en/about.html#contact" data-i18n="footer.contact">Contact</a>
+        <a href="/legal.html#imprint-en" data-i18n="footer.legal">Mentions légales</a>
+        <a href="/legal.html#terms-en" data-i18n="footer.terms">CGV</a>
+        <a href="/legal.html#privacy-en" data-i18n="footer.privacy">Confidentialité</a>
+        <a href="https://github.com/MartinBuessler/splitstl" rel="noopener" data-i18n="footer.source">Code source (AGPL)</a></div>
+      </div>
+    </footer>
+    <script type="module" src="/src/client/content.ts"></script>
+  </body>
+</html>

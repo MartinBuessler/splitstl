@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-page-lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dowels, Pins or Magnets for Split 3D Prints · SplitSTL</title>
+    <meta name="description" content="Join split 3D prints with printed pins, wooden dowels, pegs, magnets, dovetails or glue: pros and cons, FDM clearances, magnet pocket sizes and polarity." />
+    <link rel="alternate" hreflang="fr" href="__SITE_URL__/guides/dowels-vs-magnets.html" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/guides/dowels-vs-magnets.html" />
+    <link rel="alternate" hreflang="de" href="__SITE_URL__/de/guides/dowels-vs-magnets.html" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/guides/dowels-vs-magnets.html" />
+    <link rel="canonical" href="__SITE_URL__/en/guides/dowels-vs-magnets.html" />
+    <meta property="og:url" content="__SITE_URL__/en/guides/dowels-vs-magnets.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Dowels, Pins or Magnets for Split 3D Prints · SplitSTL" />
+    <meta property="og:description" content="Join split 3D prints with printed pins, wooden dowels, pegs, magnets, dovetails or glue: pros and cons, FDM clearances, magnet pocket sizes and polarity." />
+    <meta property="og:image" content="__SITE_URL__/og/splitter.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/landing.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+    <link rel="stylesheet" href="/src/client/tools.css" />
+    <link rel="stylesheet" href="/src/client/museum.css" />
+    <link rel="stylesheet" href="/src/client/content.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__/en/"},{"@type":"ListItem","position":2,"name":"Guides","item":"__SITE_URL__/en/guides/"},{"@type":"ListItem","position":3,"name":"Dowels, pegs or magnets: how to join 3D printed parts","item":"__SITE_URL__/en/guides/dowels-vs-magnets.html"}]},{"@type":"TechArticle","headline":"Dowels, pegs or magnets: how to join 3D printed parts","description":"Join split 3D prints with printed pins, wooden dowels, pegs, magnets, dovetails or glue: pros and cons, FDM clearances, magnet pocket sizes and polarity.","inLanguage":"en","dateModified":"2026-10-08","datePublished":"2026-10-08","author":{"@type":"Organization","name":"SplitSTL"},"publisher":{"@type":"Organization","name":"SplitSTL","logo":{"@type":"ImageObject","url":"__SITE_URL__/favicon.svg"}},"mainEntityOfPage":"__SITE_URL__/en/guides/dowels-vs-magnets.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What clearance should I use for printed pins?","acceptedAnswer":{"@type":"Answer","text":"Start with about 0.15 mm per side in PLA and 0.2 mm in PETG, ABS or ASA, then print a tolerance test. Glued joints need a slightly looser fit than dry joints."}},{"@type":"Question","name":"Can magnets hold parts together on their own?","acceptedAnswer":{"@type":"Answer","text":"They pull parts together but resist sliding poorly. That is often enough for display pieces; for handled parts, add a pin, a peg or more magnets spaced apart."}},{"@type":"Question","name":"Super glue or epoxy for magnets?","acceptedAnswer":{"@type":"Answer","text":"CA for tight pockets on static pieces; epoxy for worn or handled items, because it fills gaps and survives shocks better."}},{"@type":"Question","name":"Does SplitSTL add connectors automatically?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose separate pins with matching holes, integrated pegs or magnet pockets, set diameter and clearance, and every cut gets them, with each part number engraved on its cut faces."}}]}]}</script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/en/" aria-label="SplitSTL"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a>
+      <nav class="topnav">
+        <a href="/app.html" data-i18n="nav.splitter">Découper</a>
+        <a href="/en/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <div class="nav-tools">
+          <a href="/en/tools/" class="nav-tools-btn" data-i18n="nav.tools">Outils</a>
+          <div class="nav-panel">
+            <div class="nav-cols">
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 10l3.5 1.8v3.9L12 17.5l-3.5-1.8v-3.9zM8.5 11.8l3.5 1.8 3.5-1.8M12 13.6v3.9" /></svg><span data-i18n="tsc.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/image-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01" /></svg><span data-i18n="ti.short"></span></a><a href="/en/tools/photo-relief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-6 5-9 9-9s6 3 9 9M3 18h18M12 9V5" /></svg><span data-i18n="tr.short"></span></a><a href="/en/tools/lithophane-maker.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z" /></svg><span data-i18n="tl.short"></span></a><a href="/en/tools/text-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h16v2M12 4v16M9 20h6" /></svg><span data-i18n="tx.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg><span data-i18n="tv.short"></span></a><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg><span data-i18n="th.repair.short"></span></a><a href="/en/tools/stl-converter.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg><span data-i18n="tc.short"></span></a><a href="/en/tools/split-stl-by-color.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM7.5 11h9L12 19z" /></svg><span data-i18n="tcs.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/resin-hollowing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 7 3.5 7 8.5S16 21 12 21s-7-4.5-7-9.5S8 3 12 3zM12 7c2 0 3.5 2 3.5 4.8S14 17 12 17s-3.5-2.4-3.5-5.2S10 7 12 7zM12 17v4" /></svg><span data-i18n="trh.short"></span><em class="nav-new" data-i18n="tools.new"></em></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span data-i18n="th.split.short"></span></a><a href="/app.html?mode=natural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h5v6H6zM13 8h5v5h-5zM6 14h5v6H6zM11 7h2M8.5 10v4" /></svg><span data-i18n="th.natural.short"></span></a><a href="/en/tools/tolerance-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01" /></svg><span data-i18n="tf.short"></span></a><a href="/en/tools/print-quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3" /></svg><span data-i18n="tq.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-print-calculators.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" /></svg><span data-i18n="tk.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg><span data-i18n="tpp.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-text-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 10.5v3M9.5 10.5h-5M13 10.5v3M15.5 10.5h-5M18 10.5v3" /></svg><span data-i18n="tt.short"></span></a><a href="/en/tools/logo-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg><span data-i18n="tlg.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gridfinity-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 8v12M15 8v12" /></svg><span data-i18n="tgf.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gift-figurine.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 7.5 4 9 7 12 7zM12 7s2-4 4.5-3S15 7 12 7z" /></svg><span data-i18n="tg.short"></span></a><a class="nav-biz" href="/en/#business"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6M3 21h18" /></svg><span data-i18n="menu.business"></span></a></div>
+            </div>
+            <div class="nav-panel-foot"><a href="/en/tools/" data-i18n="menu.all"></a><a href="/en/research.html" data-i18n="footer.research"></a><a href="/en/#pricing" data-i18n="menu.pricing"></a></div>
+          </div>
+        </div>
+        <a href="/en/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/en/guides/" data-i18n="nav.guides">Guides</a>
+        <a href="/en/#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
+      
+      <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+        <div class="nav-sheet">
+          <div class="nav-sheet-main"><a href="/app.html" data-i18n="nav.splitter"></a><a href="/en/tools/photo-scan.html" data-i18n="nav.scan"></a><a href="/en/research.html" data-i18n="nav.research"></a><a href="/en/tools/" data-i18n="footer.tools"></a><a href="/en/printers/" data-i18n="nav.printers"></a><a href="/en/guides/" data-i18n="nav.guides"></a><a href="/en/#pricing" data-i18n="nav.pricing"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div>
+        </div>
+      </details>
+    </header>
+    <main class="content-page">
+      <div class="crumbs"><a href="/en/">Home</a> › <a href="/en/guides/">Guides</a> › <span>Dowels, pegs or magnets: how to join 3D printed parts</span></div>
+      <article>
+      <h1>Dowels, pegs or magnets: how to join 3D printed parts</h1>
+      <p class="lead">Every seam in a split model needs something that lines the parts up and something that holds them. Here is how the usual methods compare, with clearances and magnet pocket sizes that work on FDM printers.</p>
+      <p class="meta">Updated <time datetime="2026-10-08">8 October 2026</time> · SplitSTL</p>
+      <nav class="toc"><strong>Contents</strong><ol><li><a href="#methods">Six ways to join printed parts</a></li><li><a href="#which">Which method for which project</a></li><li><a href="#clearance">Clearance: always print a test first</a></li><li><a href="#magnet-sizes">Magnet sizes and pocket dimensions</a></li><li><a href="#polarity">Gluing magnets with the right polarity</a></li></ol></nav>
+      <section id="methods"><h2>Six ways to join printed parts</h2>
+<table><thead><tr><th>Method</th><th>Alignment</th><th>Strength</th><th>Removable</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Separate printed pins</td><td>Very good</td><td>Good once glued</td><td>Yes, if dry-fitted</td><td>Most glued assemblies</td></tr>
+<tr><td>Wooden dowels or metal rod</td><td>Very good</td><td>Very good</td><td>Rarely</td><td>Large statues, heavy props</td></tr>
+<tr><td>Integrated pegs</td><td>Good</td><td>Medium: pegs snap between layers</td><td>Yes</td><td>Small and medium parts, nothing to lose</td></tr>
+<tr><td>Magnets</td><td>Weak on their own</td><td>Low in shear</td><td>Yes</td><td>Parts that come apart for transport or access</td></tr>
+<tr><td>Dovetails and keys</td><td>Good in one direction</td><td>Good</td><td>By sliding</td><td>Flat panels, signs, terrain tiles</td></tr>
+<tr><td>Glue only (butt joint)</td><td>Poor</td><td>Depends on the glued area</td><td>No</td><td>Walls too thin for a connector</td></tr>
+</tbody></table>
+<p>Printed lying down, a separate pin is stronger than an upright peg, which is held only by a few layers.</p>
+      </section>
+      <section id="which"><h2>Which method for which project</h2>
+<ul>
+<li><strong>Permanent display piece:</strong> printed pins or wooden dowels, plus glue. The pins align, the glue holds.</li>
+<li><strong>Large or heavy model:</strong> wooden dowels or a threaded rod through several parts, set in epoxy.</li>
+<li><strong>Must come apart:</strong> magnets, ideally with a pin or peg so the parts cannot slide, for example a helmet faceplate or a model that travels by car.</li>
+<li><strong>Thin shells (under about 6 mm):</strong> there is no room for a hole. Glue the butt joint and reinforce it from the inside with a printed strip or fibreglass cloth (see <a href="/en/guides/glue-and-finish-seams.html">gluing and finishing seams</a>).</li>
+</ul>
+      </section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+      <section id="clearance"><h2>Clearance: always print a test first</h2>
+<p>On FDM printers a clearance of <strong>0.1 to 0.3 mm per side</strong> is typical: about 0.15 mm in PLA, 0.2 mm in PETG, ABS and ASA, less in resin. It also depends on flow calibration and hole direction: vertical holes stay round, horizontal ones sag at the top.</p>
+<ol>
+<li>Print a tolerance test in your material and settings, for example with the free <a href="/en/tools/tolerance-test.html">tolerance test generator</a>.</li>
+<li>For glued joints, pick the gap where the pin slides in with light pressure, since glue needs room. For dry joints, pick the snug one.</li>
+<li>Make each pin about 0.5 mm shorter than the two holes combined, so it never holds the seam open.</li>
+<li>Trim the elephant foot on cut faces that sat on the bed.</li>
+</ol>
+<p>In the <a href="/app.html">SplitSTL editor</a> you set the clearance once for every hole, and the export includes a fit-test coupon: block 2 uses your clearance, block 1 is 0.05 mm tighter, block 3 is 0.05 mm looser.</p>
+      </section>
+      <section id="magnet-sizes"><h2>Magnet sizes and pocket dimensions</h2>
+<p>Neodymium disc magnets are sold as diameter × thickness in millimetres. Make the pocket 0.1 to 0.2 mm wider than the magnet and about 0.2 mm deeper, so it sits just below the surface without holding the seam open.</p>
+<table><thead><tr><th>Magnet (Ø × thickness)</th><th>Pocket Ø</th><th>Pocket depth</th><th>Min. wall around</th><th>Typical use</th></tr></thead><tbody>
+<tr><td>5 × 2 mm</td><td>5.1–5.2 mm</td><td>2.2 mm</td><td>1.5 mm</td><td>Miniatures, small lids</td></tr>
+<tr><td>6 × 2 mm</td><td>6.1–6.2 mm</td><td>2.2 mm</td><td>1.8 mm</td><td>Figure bases, small parts</td></tr>
+<tr><td>6 × 3 mm</td><td>6.1–6.2 mm</td><td>3.2 mm</td><td>1.8 mm</td><td>Small parts, a bit more pull</td></tr>
+<tr><td>8 × 3 mm</td><td>8.1–8.2 mm</td><td>3.2 mm</td><td>2.4 mm</td><td>Helmet and armour parts</td></tr>
+<tr><td>10 × 3 mm</td><td>10.1–10.2 mm</td><td>3.2 mm</td><td>3 mm</td><td>Medium props, panels</td></tr>
+<tr><td>12 × 3 mm</td><td>12.1–12.2 mm</td><td>3.2 mm</td><td>3.6 mm</td><td>Large removable sections</td></tr>
+</tbody></table>
+<p>Leave at least 1 mm of plastic under the pocket so it does not show through. Two small magnets spaced apart resist twisting better than one big one, and pull drops fast with distance: even thick paint between magnets weakens the joint.</p>
+      </section>
+      <section id="polarity"><h2>Gluing magnets with the right polarity</h2>
+<p>A magnet glued the wrong way round repels its partner, and you usually notice once the glue has set. Mark them first:</p>
+<ol>
+<li>Stack all the magnets into one column; they line up by themselves.</li>
+<li>Mark the top face of each one with a permanent marker before taking it off the stack. Every marked face is now the same pole.</li>
+<li>Glue the magnets marked side out in one part and marked side in on the mating part.</li>
+<li>Check each pair with a loose magnet before the glue sets.</li>
+</ol>
+<p><strong>CA (super glue)</strong> sets in seconds and suits snug pockets, but its bond to the nickel plating is brittle: a magnet can pop out after a drop. <strong>Two-part epoxy</strong> fills gaps, takes shocks better and leaves time to turn a flipped magnet round, so use it for worn or handled items. Never push magnets in with a soldering iron: common neodymium grades weaken above about 80 °C.</p>
+      </section>
+      <section class="content-faq"><h2>Frequently asked questions</h2>
+        <details><summary>What clearance should I use for printed pins?</summary><p>Start with about 0.15 mm per side in PLA and 0.2 mm in PETG, ABS or ASA, then print a tolerance test. Glued joints need a slightly looser fit than dry joints.</p></details>
+        <details><summary>Can magnets hold parts together on their own?</summary><p>They pull parts together but resist sliding poorly. That is often enough for display pieces; for handled parts, add a pin, a peg or more magnets spaced apart.</p></details>
+        <details><summary>Super glue or epoxy for magnets?</summary><p>CA for tight pockets on static pieces; epoxy for worn or handled items, because it fills gaps and survives shocks better.</p></details>
+        <details><summary>Does SplitSTL add connectors automatically?</summary><p>Yes. Choose separate pins with matching holes, integrated pegs or magnet pockets, set diameter and clearance, and every cut gets them, with each part number engraved on its cut faces.</p></details>
+      </section>
+      </article>
+      <section><h2>Read next</h2><ul class="link-list"><li><a href="/en/guides/print-bigger-than-build-plate.html">How to print an object bigger than your printer</a></li><li><a href="/en/guides/glue-and-finish-seams.html">Gluing 3D printed parts and hiding the seams</a></li><li><a href="/en/guides/cosplay-helmet-split.html">Splitting a cosplay helmet for a small 3D printer</a></li></ul></section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+    </main>
+    <footer class="footer footer-big">
+      <div class="footer-brand"><a class="brand" href="/en/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a><p data-i18n="footer.tagline"></p><p class="copy">© 2026 SplitSTL</p></div>
+      <div class="footer-cols"><div class="footer-col"><span class="footer-h" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="footer.site">SplitSTL</span>
+        <a href="/en/research.html" data-i18n="footer.research">Méthodes et références</a>
+        <a href="/en/tools/" data-i18n="footer.tools">Tous les outils</a>
+        <a href="/en/guides/" data-i18n="footer.guides">Guides</a>
+        <a href="/en/printers/" data-i18n="footer.printers">Par imprimante</a>
+        <a href="/en/about.html" data-i18n="footer.about">À propos</a>
+        <a href="/en/about.html#contact" data-i18n="footer.contact">Contact</a>
+        <a href="/legal.html#imprint-en" data-i18n="footer.legal">Mentions légales</a>
+        <a href="/legal.html#terms-en" data-i18n="footer.terms">CGV</a>
+        <a href="/legal.html#privacy-en" data-i18n="footer.privacy">Confidentialité</a>
+        <a href="https://github.com/MartinBuessler/splitstl" rel="noopener" data-i18n="footer.source">Code source (AGPL)</a></div>
+      </div>
+    </footer>
+    <script type="module" src="/src/client/content.ts"></script>
+  </body>
+</html>

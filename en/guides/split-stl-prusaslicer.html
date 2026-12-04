@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-page-lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Split an STL in PrusaSlicer (Cut Tool) · SplitSTL</title>
+    <meta name="description" content="Split a model in PrusaSlicer: the cut tool, plug, dowel and snap connectors, Cut to parts and Place on cut, and when a dedicated splitter is faster." />
+    <link rel="alternate" hreflang="fr" href="__SITE_URL__/guides/split-stl-prusaslicer.html" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/guides/split-stl-prusaslicer.html" />
+    <link rel="alternate" hreflang="de" href="__SITE_URL__/de/guides/split-stl-prusaslicer.html" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/guides/split-stl-prusaslicer.html" />
+    <link rel="canonical" href="__SITE_URL__/en/guides/split-stl-prusaslicer.html" />
+    <meta property="og:url" content="__SITE_URL__/en/guides/split-stl-prusaslicer.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Split an STL in PrusaSlicer (Cut Tool) · SplitSTL" />
+    <meta property="og:description" content="Split a model in PrusaSlicer: the cut tool, plug, dowel and snap connectors, Cut to parts and Place on cut, and when a dedicated splitter is faster." />
+    <meta property="og:image" content="__SITE_URL__/og/splitter.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/landing.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+    <link rel="stylesheet" href="/src/client/tools.css" />
+    <link rel="stylesheet" href="/src/client/museum.css" />
+    <link rel="stylesheet" href="/src/client/content.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"__SITE_URL__/en/"},{"@type":"ListItem","position":2,"name":"Guides","item":"__SITE_URL__/en/guides/"},{"@type":"ListItem","position":3,"name":"Split an STL in PrusaSlicer with the Cut tool","item":"__SITE_URL__/en/guides/split-stl-prusaslicer.html"}]},{"@type":"TechArticle","headline":"Split an STL in PrusaSlicer with the Cut tool","description":"Split a model in PrusaSlicer: the cut tool, plug, dowel and snap connectors, Cut to parts and Place on cut, and when a dedicated splitter is faster.","inLanguage":"en","dateModified":"2026-10-08","datePublished":"2026-10-08","author":{"@type":"Organization","name":"SplitSTL"},"publisher":{"@type":"Organization","name":"SplitSTL","logo":{"@type":"ImageObject","url":"__SITE_URL__/favicon.svg"}},"mainEntityOfPage":"__SITE_URL__/en/guides/split-stl-prusaslicer.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where is the cut tool in PrusaSlicer?","acceptedAnswer":{"@type":"Answer","text":"Select an object and press C, or click the cut icon in the toolbar on the left of the 3D view."}},{"@type":"Question","name":"What does Cut to parts do?","acceptedAnswer":{"@type":"Answer","text":"It keeps the cut pieces as parts of one object instead of separate objects. That is useful for giving regions different settings or filaments. To print the pieces separately, leave it off."}},{"@type":"Question","name":"Which connector should I choose?","acceptedAnswer":{"@type":"Answer","text":"Dowels for glued assemblies, because both halves print flat on their cut faces. Snap connectors for something you want to take apart. Plugs if you would rather not print separate pins and can print one half cut face up."}},{"@type":"Question","name":"Can PrusaSlicer split a model into a grid automatically?","acceptedAnswer":{"@type":"Answer","text":"No. Each cut is one plane on one object, repeated for every piece. For many parts, a splitter that plans the whole grid at once is faster."}}]}]}</script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/en/" aria-label="SplitSTL"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a>
+      <nav class="topnav">
+        <a href="/app.html" data-i18n="nav.splitter">Découper</a>
+        <a href="/en/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <div class="nav-tools">
+          <a href="/en/tools/" class="nav-tools-btn" data-i18n="nav.tools">Outils</a>
+          <div class="nav-panel">
+            <div class="nav-cols">
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 10l3.5 1.8v3.9L12 17.5l-3.5-1.8v-3.9zM8.5 11.8l3.5 1.8 3.5-1.8M12 13.6v3.9" /></svg><span data-i18n="tsc.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/image-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01" /></svg><span data-i18n="ti.short"></span></a><a href="/en/tools/photo-relief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-6 5-9 9-9s6 3 9 9M3 18h18M12 9V5" /></svg><span data-i18n="tr.short"></span></a><a href="/en/tools/lithophane-maker.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z" /></svg><span data-i18n="tl.short"></span></a><a href="/en/tools/text-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h16v2M12 4v16M9 20h6" /></svg><span data-i18n="tx.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg><span data-i18n="tv.short"></span></a><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg><span data-i18n="th.repair.short"></span></a><a href="/en/tools/stl-converter.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg><span data-i18n="tc.short"></span></a><a href="/en/tools/split-stl-by-color.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM7.5 11h9L12 19z" /></svg><span data-i18n="tcs.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/resin-hollowing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 7 3.5 7 8.5S16 21 12 21s-7-4.5-7-9.5S8 3 12 3zM12 7c2 0 3.5 2 3.5 4.8S14 17 12 17s-3.5-2.4-3.5-5.2S10 7 12 7zM12 17v4" /></svg><span data-i18n="trh.short"></span><em class="nav-new" data-i18n="tools.new"></em></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span data-i18n="th.split.short"></span></a><a href="/app.html?mode=natural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h5v6H6zM13 8h5v5h-5zM6 14h5v6H6zM11 7h2M8.5 10v4" /></svg><span data-i18n="th.natural.short"></span></a><a href="/en/tools/tolerance-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01" /></svg><span data-i18n="tf.short"></span></a><a href="/en/tools/print-quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3" /></svg><span data-i18n="tq.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-print-calculators.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" /></svg><span data-i18n="tk.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg><span data-i18n="tpp.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/3d-text-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 10.5v3M9.5 10.5h-5M13 10.5v3M15.5 10.5h-5M18 10.5v3" /></svg><span data-i18n="tt.short"></span></a><a href="/en/tools/logo-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg><span data-i18n="tlg.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gridfinity-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 8v12M15 8v12" /></svg><span data-i18n="tgf.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/en/tools/gift-figurine.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 7.5 4 9 7 12 7zM12 7s2-4 4.5-3S15 7 12 7z" /></svg><span data-i18n="tg.short"></span></a><a class="nav-biz" href="/en/#business"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6M3 21h18" /></svg><span data-i18n="menu.business"></span></a></div>
+            </div>
+            <div class="nav-panel-foot"><a href="/en/tools/" data-i18n="menu.all"></a><a href="/en/research.html" data-i18n="footer.research"></a><a href="/en/#pricing" data-i18n="menu.pricing"></a></div>
+          </div>
+        </div>
+        <a href="/en/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/en/guides/" data-i18n="nav.guides">Guides</a>
+        <a href="/en/#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
+      
+      <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+        <div class="nav-sheet">
+          <div class="nav-sheet-main"><a href="/app.html" data-i18n="nav.splitter"></a><a href="/en/tools/photo-scan.html" data-i18n="nav.scan"></a><a href="/en/research.html" data-i18n="nav.research"></a><a href="/en/tools/" data-i18n="footer.tools"></a><a href="/en/printers/" data-i18n="nav.printers"></a><a href="/en/guides/" data-i18n="nav.guides"></a><a href="/en/#pricing" data-i18n="nav.pricing"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div>
+        </div>
+      </details>
+    </header>
+    <main class="content-page">
+      <div class="crumbs"><a href="/en/">Home</a> › <a href="/en/guides/">Guides</a> › <span>Split an STL in PrusaSlicer with the Cut tool</span></div>
+      <article>
+      <h1>Split an STL in PrusaSlicer with the Cut tool</h1>
+      <p class="lead">PrusaSlicer’s cut tool makes a clean cut with connectors without leaving the slicer. Here is the workflow, the options worth knowing and the point where a splitter saves time.</p>
+      <p class="meta">Updated <time datetime="2026-10-08">8 October 2026</time> · SplitSTL</p>
+      <nav class="toc"><strong>Contents</strong><ol><li><a href="#before-you-cut">Before you cut</a></li><li><a href="#cut-step-by-step">Cutting step by step</a></li><li><a href="#plug-dowel-snap">Plug, dowel or snap connectors</a></li><li><a href="#print-and-assemble">Printing and assembling</a></li><li><a href="#when-a-splitter-is-faster">When a dedicated splitter is faster</a></li></ol></nav>
+      <section id="before-you-cut"><h2>Before you cut</h2>
+<p>Check how far over the limit the model really is. A <a href="/en/printers/prusa-mk4s.html">MK4S</a> prints 250 × 210 × 220 mm, a <a href="/en/printers/prusa-mini.html">MINI+</a> 180 mm in every direction, a <a href="/en/printers/prusa-core-one.html">CORE One</a> 250 × 220 × 270 mm and an <a href="/en/printers/prusa-xl.html">XL</a> 360 mm. Sometimes a rotation is enough: try the model diagonally or on another face first. Our free <a href="/en/tools/stl-viewer.html">STL viewer</a> shows the dimensions and which printers a file fits on.</p>
+<p>Then decide where the seam should go: a flat area, an edge, or a natural break such as the joint between a figure and its base. A cut through a face or fine detail is hard to hide later.</p>
+      </section>
+      <section id="cut-step-by-step"><h2>Cutting step by step</h2>
+<ol>
+<li>Select the object and press <kbd>C</kbd>, or click the cut icon in the toolbar on the left of the 3D view. A cut plane and the cut panel appear.</li>
+<li>Drag the plane’s arrow or type the cut height. Tilt the plane with the rotation handles only if an angled cut really helps.</li>
+<li>For each half, choose what happens after the cut. <strong>Place on cut</strong> lays that half on its new flat face, which is usually what you want for printing; you can also keep it as it is or flip it.</li>
+<li>Leave <strong>Cut to parts</strong> unchecked to get separate objects you can print one by one (see the FAQ below).</li>
+<li>Add connectors if needed (next section), then perform the cut.</li>
+<li>Press <kbd>A</kbd> to arrange the bed. If the halves don’t fit together, print them one after the other.</li>
+</ol>
+<p>A half that is still too large can be selected and cut again. The place-on-face tool (<kbd>F</kbd>) lets you print a part on any other flat face.</p>
+      </section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+      <section id="plug-dowel-snap"><h2>Plug, dowel or snap connectors</h2>
+<p>In the cut panel, add connectors, click on the cut face to place each one, adjust, then confirm. PrusaSlicer offers plugs and dowels, and recent versions add snap connectors:</p>
+<ul>
+<li><strong>Plug</strong>: a peg on one half, a hole in the other. No extra parts, but the peg stands proud of the cut face, so that half cannot sit on it without support.</li>
+<li><strong>Dowel</strong>: holes in both halves and a separate pin added as its own object. Both halves keep a flat face to print on.</li>
+<li><strong>Snap</strong>: a plug shaped to click into its hole, for assemblies you want to take apart, as long as the material is not too brittle.</li>
+</ul>
+<p>Set the shape, size and depth so each connector sits in solid material, away from thin walls and edges. Printed pins rarely fit holes of the same nominal size: use the tolerance settings if your version has them or scale the dowel down slightly, and measure your printer’s clearance once with the free <a href="/en/tools/tolerance-test.html">tolerance test</a>. For removable builds, see also <a href="/en/guides/dowels-vs-magnets.html">dowels vs magnets</a>.</p>
+      </section>
+      <section id="print-and-assemble"><h2>Printing and assembling</h2>
+<ul>
+<li>Use the same print profile, filament and layer height for every part so the surfaces match across the seam.</li>
+<li>Print pins lying down when you can: an upright pin tends to snap along its layer lines.</li>
+<li>Dry-fit, sand any high spots, then glue. CA glue is quick on PLA; epoxy fills small gaps and suits large parts.</li>
+<li>Fill what remains of the seam line and sand it; our guide to <a href="/en/guides/glue-and-finish-seams.html">gluing and finishing seams</a> goes through it.</li>
+</ul>
+      </section>
+      <section id="when-a-splitter-is-faster"><h2>When a dedicated splitter is faster</h2>
+<p>PrusaSlicer cuts one object along one plane per operation. A model that needs a grid of cuts means cutting, re-selecting and re-cutting every piece, placing connectors face by face and keeping track of a dozen look-alike parts.</p>
+<p><a href="/app.html">SplitSTL</a> does that as one job. It takes STL, OBJ, 3MF or GLB, computes the cuts from your Prusa printer’s build volume and lets you move any plane. Smart cuts shift planes toward thinner cross-sections, and a Pro mode cuts at natural joints such as a neck or a base instead of a straight grid. Every cut gets pins, pegs or magnet pockets and an engraved part number, and each part lies flat on its largest cut face. You download one STL per part, 3MF plates to open in PrusaSlicer, an illustrated assembly guide and a filament estimate. The first export is free.</p>
+<p>See also the guides for <a href="/en/guides/split-stl-bambu-studio.html">Bambu Studio</a> and <a href="/en/guides/split-stl-orcaslicer.html">OrcaSlicer</a>, and <a href="/en/guides/print-bigger-than-build-plate.html">how to print an object bigger than your printer</a>.</p>
+      </section>
+      <section class="content-faq"><h2>Frequently asked questions</h2>
+        <details><summary>Where is the cut tool in PrusaSlicer?</summary><p>Select an object and press C, or click the cut icon in the toolbar on the left of the 3D view.</p></details>
+        <details><summary>What does Cut to parts do?</summary><p>It keeps the cut pieces as parts of one object instead of separate objects. That is useful for giving regions different settings or filaments. To print the pieces separately, leave it off.</p></details>
+        <details><summary>Which connector should I choose?</summary><p>Dowels for glued assemblies, because both halves print flat on their cut faces. Snap connectors for something you want to take apart. Plugs if you would rather not print separate pins and can print one half cut face up.</p></details>
+        <details><summary>Can PrusaSlicer split a model into a grid automatically?</summary><p>No. Each cut is one plane on one object, repeated for every piece. For many parts, a splitter that plans the whole grid at once is faster.</p></details>
+      </section>
+      </article>
+      <section><h2>Read next</h2><ul class="link-list"><li><a href="/en/guides/split-stl-bambu-studio.html">Split an STL in Bambu Studio with the Cut tool</a></li><li><a href="/en/guides/split-stl-orcaslicer.html">Split an STL in OrcaSlicer: cut, connect, print</a></li><li><a href="/en/guides/print-bigger-than-build-plate.html">How to print an object bigger than your printer</a></li><li><a href="/en/guides/dowels-vs-magnets.html">Dowels, pegs or magnets: how to join 3D printed parts</a></li><li><a href="/en/guides/glue-and-finish-seams.html">Gluing 3D printed parts and hiding the seams</a></li></ul></section>
+      <section><h2>Useful printer pages</h2><ul class="link-list"><li><a href="/en/printers/prusa-mk4s.html">Original Prusa MK4S</a> · 250 × 210 × 220 mm</li><li><a href="/en/printers/prusa-mini.html">Original Prusa MINI+</a> · 180 × 180 × 180 mm</li><li><a href="/en/printers/prusa-core-one.html">Prusa CORE One</a> · 250 × 220 × 270 mm</li><li><a href="/en/printers/prusa-xl.html">Original Prusa XL</a> · 360 × 360 × 360 mm</li></ul></section>
+      <aside class="cta-box"><div><h2>Split your model online</h2><p>Pick your printer: SplitSTL computes the cuts, adds pin or magnet holes, engraves part numbers and lays out 3MF plates. Free preview, first export free.</p></div><a class="btn btn-primary" href="/app.html">Open the editor</a></aside>
+    </main>
+    <footer class="footer footer-big">
+      <div class="footer-brand"><a class="brand" href="/en/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a><p data-i18n="footer.tagline"></p><p class="copy">© 2026 SplitSTL</p></div>
+      <div class="footer-cols"><div class="footer-col"><span class="footer-h" data-i18n="cat.digitize.t"></span><a href="/en/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/en/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/en/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/en/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/en/tools/text-to-3d.html" data-i18n="tx.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.conserve.t"></span><a href="/en/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/en/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/en/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/en/tools/resin-hollowing.html" data-i18n="trh.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/en/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/en/tools/print-quote.html" data-i18n="tq.short"></a><a href="/en/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.exhibit.t"></span><a href="/en/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/en/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/en/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/en/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/en/tools/gift-figurine.html" data-i18n="tg.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="footer.site">SplitSTL</span>
+        <a href="/en/research.html" data-i18n="footer.research">Méthodes et références</a>
+        <a href="/en/tools/" data-i18n="footer.tools">Tous les outils</a>
+        <a href="/en/guides/" data-i18n="footer.guides">Guides</a>
+        <a href="/en/printers/" data-i18n="footer.printers">Par imprimante</a>
+        <a href="/en/about.html" data-i18n="footer.about">À propos</a>
+        <a href="/en/about.html#contact" data-i18n="footer.contact">Contact</a>
+        <a href="/legal.html#imprint-en" data-i18n="footer.legal">Mentions légales</a>
+        <a href="/legal.html#terms-en" data-i18n="footer.terms">CGV</a>
+        <a href="/legal.html#privacy-en" data-i18n="footer.privacy">Confidentialité</a>
+        <a href="https://github.com/MartinBuessler/splitstl" rel="noopener" data-i18n="footer.source">Code source (AGPL)</a></div>
+      </div>
+    </footer>
+    <script type="module" src="/src/client/content.ts"></script>
+  </body>
+</html>

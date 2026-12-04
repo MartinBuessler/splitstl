@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scan</title>
+<!-- Frame-by-frame "Photo scan" figure for scan-render.mjs (inputs from scan-assets.mjs, see its header).
+     ?mode=anim  : window.frame(t) draws time t (s): 40 photos -> 31 camera poses (real SfM poses, photos on their
+                   frustums) -> the watertight STL turning 360 degrees.
+     ?mode=model : still of scan.stl (full 300k faces), 3/4 view.   ?mode=print : the scan on a 180 mm bed with its
+     dimensions. ?az=<deg> overrides the view azimuth. Captions are .t elements; body.notext hides them. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #14171c; --mute: #565d67; --faint: #8b919a; --line: #e1e1dc; --accent: #1d3f72; --gold: #b0894f; }
+  html, body { margin: 0; background: #fff; }
+  #stage { position: relative; width: 800px; height: 500px; overflow: hidden; background: #fff;
+    font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--ink); }
+  #stage canvas { position: absolute; left: 0; top: 0; }
+  .t { position: absolute; white-space: nowrap; }
+  .mono { font-family: "IBM Plex Mono", Consolas, monospace; }
+  #label { left: 24px; top: 18px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+  #title { left: 24px; top: 34px; font-family: "Source Serif 4", Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); }
+  #brand { right: 24px; top: 19px; font-size: 10.5px; color: var(--faint); letter-spacing: .04em; }
+  #steps { left: 24px; bottom: 16px; font-size: 10.5px; color: #a6abb3; letter-spacing: .02em; }
+  #steps i { font-style: normal; margin-right: 18px; }
+  #steps i.on { color: var(--accent); font-weight: 500; }
+  #steps i.on::before { content: ""; display: inline-block; width: 6px; height: 6px; background: var(--accent); margin-right: 6px; vertical-align: 1px; }
+  #detail { left: 24px; bottom: 36px; font-size: 12.5px; color: var(--mute); }
+  #detail b { color: var(--ink); font-weight: 600; }
+  #credit { right: 24px; bottom: 16px; font-size: 9.5px; color: var(--faint); letter-spacing: .02em; }
+  .thumb { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; box-sizing: border-box; border: 1px solid #fff; outline: 1px solid var(--line); }
+  .thumb.ok { outline: 1.5px solid var(--accent); }
+  .thumb.no { outline: 1px solid #c9ccd1; filter: grayscale(1); }
+  .x { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+  .x::before, .x::after { content: ""; position: absolute; left: 6px; top: -1px; width: 1.5px; height: 16px; background: #9a1f1f; }
+  .x::before { transform: rotate(45deg); } .x::after { transform: rotate(-45deg); }
+  .dim { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 11px; color: var(--accent); font-weight: 500; transform: translate(-50%, -50%); background: rgba(255,255,255,.85); padding: 0 3px; }
+  .dim.side { transform: translate(calc(-100% - 8px), -50%); }
+  body.notext .t { display: none !important; }
+  #fade { position: absolute; inset: 0; background: #fff; pointer-events: none; opacity: 0; }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="stage">
+  <div id="ui"></div>
+  <div class="t mono" id="label">Figure · Photo scan</div>
+  <div class="t" id="title">From photographs to a printable solid</div>
+  <div class="t mono" id="brand">splitstl.com</div>
+  <div class="t" id="detail"></div>
+  <div class="t mono" id="steps"><i></i><i></i><i></i></div>
+  <div class="t mono" id="credit"></div>
+  <div id="fade"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const Q = new URLSearchParams(location.search);
+const MODE = Q.get('mode') || 'anim';
+const DPR = Number(Q.get('dpr') || 2);
+const W = Number(Q.get('w') || 800), H = Number(Q.get('h') || 500);
+const cfg = await (await fetch('config.json')).json();
+const camData = (await (await fetch('cameras.json')).json()).cameras;
+const stage = document.getElementById('stage');
+Object.assign(stage.style, { width: W + 'px', height: H + 'px' });
+const geo = await new Promise((ok, ko) => new STLLoader().load(MODE === 'anim' ? 'preview.stl' : 'scan.stl', ok, undefined, ko));
+geo.computeVertexNormals();
+geo.computeBoundingBox();
+const BB = geo.boundingBox; // model frame: Z up, mm, centred in x/y, standing on z = 0
+const HT = BB.max.z;
+const fmt = (x, d = 1) => Number(x).toFixed(d);
+const sz = cfg.size;
+
+// ---- renderer, scene (three is Y up: root turns model Z up to world Y) ----------------------------------------
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+r.setPixelRatio(DPR); r.setSize(W, H);
+r.localClippingEnabled = true;
+r.toneMapping = THREE.ACESFilmicToneMapping;
+r.toneMappingExposure = 1.05;
+r.setClearColor(0xffffff, 1);
+stage.insertBefore(r.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+const turn = new THREE.Group(); root.add(turn);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 1.0));
+const lights = [[2.3, -1.2, 1.4, 1.0], [0.6, 1.5, 0.3, 0.9], [1.0, 0.4, 0.9, -1.6]].map(([i, x, y, z]) => {
+  const l = new THREE.DirectionalLight(0xffffff, i); l.userData.off = new THREE.Vector3(x, y, z); scene.add(l); scene.add(l.target); return l;
+});
+const cam = new THREE.PerspectiveCamera(MODE === 'anim' ? 30 : 24, W / H, 1, 20000);
+
+const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e5); // keeps world y <= constant
+const plaster = new THREE.MeshStandardMaterial({ color: 0xe9e2d4, roughness: 0.86, metalness: 0, transparent: MODE === 'anim', clippingPlanes: [clip] });
+const model = new THREE.Mesh(geo, plaster);
+turn.add(model);
+const lineMat = (c, op = 1) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: op, toneMapped: false, depthWrite: false });
+const seg = (pts, mat) => new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts.map((p) => new THREE.Vector3(...p))), mat);
+
+let groundLines = null;
+// Ground: a faint polar grid (anim, model) or a 180 mm printer bed (print).
+if (MODE !== 'print') {
+  const pts = [];
+  for (const rad of [80, 160, 240]) for (let i = 0; i < 128; i++) {
+    const a = (i / 128) * Math.PI * 2, b = ((i + 1) / 128) * Math.PI * 2;
+    pts.push([rad * Math.cos(a), rad * Math.sin(a), 0], [rad * Math.cos(b), rad * Math.sin(b), 0]);
+  }
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; pts.push([80 * Math.cos(a), 80 * Math.sin(a), 0], [240 * Math.cos(a), 240 * Math.sin(a), 0]); }
+  groundLines = seg(pts, lineMat(0xdcdcd5, MODE === 'anim' ? 0.9 : 0.0)); root.add(groundLines);
+}
+
+// ---- cameras: the photo on its image plane, the frustum, real poses from AliceVision ---------------------------
+const loaderT = new THREE.TextureLoader();
+const cards = [];
+if (MODE === 'anim') {
+  const D = 46; // image plane distance from the camera centre, mm
+  for (const c of camData) {
+    const R = c.R.map((row) => new THREE.Vector3(...row));
+    const C = new THREE.Vector3(...c.C);
+    const hw = (c.w / 2) / c.fx, hh = (c.h / 2) / c.fx;
+    const at = (x, y) => C.clone().addScaledVector(R[0], x * D).addScaledVector(R[1], y * D).addScaledVector(R[2], D);
+    const q = [at(-hw, -hh), at(hw, -hh), at(hw, hh), at(-hw, hh)]; // image TL, TR, BR, BL
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(q.flatMap((v) => [v.x, v.y, v.z])), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    const tex = loaderT.load('photos/' + c.image); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, opacity: 0, toneMapped: false, depthWrite: false });
+    const card = new THREE.Mesh(g, mat);
+    const fr = lineMat(0x1d3f72, 0);
+    const fl = [C, q[0], C, q[1], C, q[2], C, q[3], q[0], q[1], q[1], q[2], q[2], q[3], q[3], q[0]].map((v) => [v.x, v.y, v.z]);
+    const frustum = seg(fl, fr);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(1.6, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1d3f72, transparent: true, opacity: 0, toneMapped: false }));
+    dot.position.copy(C);
+    turn.add(card, frustum, dot);
+    cards.push({ name: c.image, card, frustum, dot, q, centre: at(0, 0) });
+  }
+}
+
+// Height bar beside the model (does not turn).
+const dimMat = lineMat(0x1d3f72, 0);
+const ui = document.getElementById('ui');
+const el = (cls, html = '', parent = ui) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; parent.appendChild(d); return d; };
+const dims = []; // {line, label, mid (model frame)}
+function dimLine(a, b, dir, text, tick = 4, side = false) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = new THREE.Vector3(...dir).normalize();
+  const pts = [[A, B], [A.clone().addScaledVector(d, -tick), A.clone().addScaledVector(d, tick)], [B.clone().addScaledVector(d, -tick), B.clone().addScaledVector(d, tick)]];
+  const line = seg(pts.flat().map((v) => [v.x, v.y, v.z]), dimMat);
+  root.add(line);
+  const label = el('t dim' + (side ? ' side' : ''), text);
+  dims.push({ line, label, mid: A.clone().add(B).multiplyScalar(0.5) });
+}
+
+// ---- view ------------------------------------------------------------------------------------------------------
+const toWorld = (v) => new THREE.Vector3(v.x, v.z, -v.y);
+function setView(azDeg, elDeg, dist, tz, shiftX = 0) {
+  const a = THREE.MathUtils.degToRad(azDeg), e = THREE.MathUtils.degToRad(elDeg);
+  const tgt = new THREE.Vector3(0, 0, tz);
+  const pos = tgt.clone().add(new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)).multiplyScalar(dist));
+  cam.position.copy(toWorld(pos));
+  cam.lookAt(toWorld(tgt));
+  cam.updateMatrixWorld();
+  if (shiftX) { cam.setViewOffset(W, H, shiftX, 0, W, H); } else cam.clearViewOffset();
+  cam.updateProjectionMatrix();
+  for (const l of lights) { l.position.copy(l.userData.off).multiplyScalar(dist).applyQuaternion(cam.quaternion).add(cam.position); l.target.position.copy(toWorld(tgt)); }
+}
+const project = (obj, v) => { const p = obj.localToWorld(v.clone()).project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; };
+const placeDims = (op) => {
+  scene.updateMatrixWorld();
+  dimMat.opacity = op;
+  for (const d of dims) { const p = project(root, d.mid); Object.assign(d.label.style, { left: p.x + 'px', top: p.y + 'px', opacity: op, display: op > 0.01 ? 'block' : 'none' }); }
+};
+const setText = (id, html) => { document.getElementById(id).innerHTML = html; };
+
+// ---- stills ----------------------------------------------------------------------------------------------------
+const AZ = Q.has('az') ? Number(Q.get('az')) : (cfg.frontAz ?? 115);
+if (MODE === 'model') {
+  for (const id of ['label', 'title', 'brand', 'steps', 'detail', 'credit']) document.getElementById(id).remove();
+  window.frame = () => { setView(AZ, 14, 540, HT * 0.5); r.render(scene, cam); };
+}
+if (MODE === 'print') {
+  for (const id of ['steps', 'detail', 'credit', 'brand']) document.getElementById(id).remove();
+  setText('label', 'Printable at real size');
+  setText('title', `${fmt(sz[2], 0)} mm tall · on a 180 mm bed`);
+  // Bed: 180 x 180 mm plate, 10 mm grid, a thin edge.
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(186, 186, 3), new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.6 }));
+  bed.position.set(0, 0, -1.6); root.add(bed);
+  const gp = [];
+  for (let k = -90; k <= 90; k += 10) gp.push([k, -90, 0.05], [k, 90, 0.05], [-90, k, 0.05], [90, k, 0.05]);
+  root.add(seg(gp, lineMat(0x5b636e, 0.8)));
+  const x0 = BB.min.x, x1 = BB.max.x, y0 = BB.min.y, y1 = BB.max.y;
+  // Dimension lines on the edges facing the camera.
+  const ca = Math.cos(THREE.MathUtils.degToRad(AZ)), sa = Math.sin(THREE.MathUtils.degToRad(AZ));
+  const ex = ca >= 0 ? x1 + 14 : x0 - 14, ey = sa >= 0 ? y1 + 14 : y0 - 14;
+  dimLine([x0, ey, 0.2], [x1, ey, 0.2], [0, 1, 0], `${fmt(sz[0])} mm`);
+  dimLine([ex, y0, 0.2], [ex, y1, 0.2], [1, 0, 0], `${fmt(sz[1])} mm`);
+  const hy = sa >= 0 ? y0 - 14 : y1 + 14;
+  dimLine([ex, hy, 0], [ex, hy, HT], [0, 1, 0], `${fmt(sz[2], 0)} mm`);
+  dimMat.color.set(0xb0894f);
+  window.frame = () => { setView(AZ, 22, 620, HT * 0.42); placeDims(1); r.render(scene, cam); };
+}
+
+// ---- animation -------------------------------------------------------------------------------------------------
+const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const span = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+if (MODE === 'anim') {
+  setText('credit', cfg.credit);
+  const stepEls = [...document.querySelectorAll('#steps i')];
+  stepEls[0].textContent = `${cfg.photos} photos`;
+  stepEls[1].textContent = `${cfg.used} aligned`;
+  stepEls[2].textContent = `watertight STL · ${fmt(sz[2], 0)} mm`;
+  const okSet = new Set(cfg.aligned);
+  // Contact grid of every photo, upright (the photos were shot in portrait, saved landscape without EXIF turn).
+  const COLS = 10, TW = 44, TH = 78, GAP = 7;
+  const gx = W / 2 - (COLS * TW + (COLS - 1) * GAP) / 2, gy = 92;
+  const thumbs = cfg.images.map((f, i) => {
+    const img = document.createElement('img'); img.src = 'photos/' + f; img.className = 'thumb';
+    Object.assign(img.style, { width: TH + 'px', height: TW + 'px' });
+    ui.appendChild(img);
+    const x = el('x', '');
+    const cx = gx + (i % COLS) * (TW + GAP) + TW / 2, cy = gy + Math.floor(i / COLS) * (TH + GAP) + TH / 2;
+    // Upright turn: +90 (clockwise) when world up points to the image's left, -90 when to its right.
+    const cd = camData.find((c) => c.image === f);
+    const rot0 = cd && cd.R[0][2] > 0 ? -90 : 90;
+    return { f, img, x, cx, cy, rot0, ok: okSet.has(f), card: cards.find((c) => c.name === f) };
+  });
+  dimLine([BB.max.x + 34, 0, 0], [BB.max.x + 34, 0, HT], [1, 0, 0], `${fmt(sz[2], 0)} mm`, 4, true);
+  const P = { grid: 0.1, judge: 2.1, fly: 2.9, build: 4.1, turn: 4.3, hide: 6.6, dims: 7.3, end: cfg.duration };
+  const flyDur = 0.75;
+  const turnEnd = P.end - 0.45;
+  window.frame = (t) => {
+    document.body.classList.remove('notext');
+    // View: static wide shot while the photos land, then the turn and a dolly towards the model.
+    const kTurn = span(t, P.turn, turnEnd);
+    const kIn = span(t, P.hide - 0.4, P.dims + 0.6);
+    const az0 = AZ;
+    turn.rotation.z = THREE.MathUtils.degToRad(360 * kTurn);
+    setView(az0, lerp(24, 13, kIn), lerp(960, 640, kIn), lerp(128, HT * 0.52, kIn));
+    groundLines.material.opacity = lerp(0.9, 0.45, kIn);
+    scene.updateMatrixWorld();
+    // Photos: grid, judged, then flown to their camera.
+    thumbs.forEach((th, i) => {
+      const kIn = span(t, P.grid + i * 0.03, P.grid + 0.35 + i * 0.03);
+      const kJ = span(t, P.judge + (i % 10) * 0.025, P.judge + 0.3 + (i % 10) * 0.025);
+      th.img.classList.toggle('ok', th.ok && kJ > 0.5);
+      th.img.classList.toggle('no', !th.ok && kJ > 0.5);
+      let x = th.cx, y = th.cy, rot = th.rot0, s = 1, op = kIn;
+      if (!th.ok) {
+        op *= 1 - 0.55 * kJ;
+        op *= 1 - span(t, P.fly, P.fly + 0.45);
+        Object.assign(th.x.style, { left: x + 'px', top: y + 'px', opacity: kJ * (1 - span(t, P.fly, P.fly + 0.45)), display: kJ > 0 ? 'block' : 'none' });
+      } else {
+        th.x.style.display = 'none';
+        const t0 = P.fly + (i / thumbs.length) * 0.45;
+        const kF = span(t, t0, t0 + flyDur);
+        if (kF > 0) {
+          const c = project(turn, th.card.centre), a = project(turn, th.card.q[0]), b = project(turn, th.card.q[1]);
+          const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+          let target = ang; while (target - th.rot0 > 180) target -= 360; while (target - th.rot0 < -180) target += 360;
+          const len = Math.hypot(b.x - a.x, b.y - a.y);
+          x = lerp(th.cx, c.x, kF); y = lerp(th.cy, c.y, kF); rot = lerp(th.rot0, target, kF); s = lerp(1, Math.max(0.25, len / TH), kF);
+          op *= 1 - span(t, t0 + flyDur * 0.7, t0 + flyDur);
+        }
+        const k3 = span(t, t0 + flyDur * 0.6, t0 + flyDur) * (1 - span(t, P.hide, P.hide + 0.8));
+        th.card.card.material.opacity = k3;
+        th.card.frustum.material.opacity = 0.55 * k3;
+        th.card.dot.material.opacity = k3;
+        th.card.card.visible = th.card.frustum.visible = th.card.dot.visible = k3 > 0.01;
+      }
+      Object.assign(th.img.style, { transform: `translate(${x - TH / 2}px, ${y - TW / 2}px) rotate(${rot}deg) scale(${s})`, opacity: op, display: op > 0.01 ? 'block' : 'none' });
+    });
+    // Model: rises out of the ground plane.
+    const kB = span(t, P.build, P.build + 1.3);
+    clip.constant = lerp(-1, HT + 1, kB);
+    model.visible = kB > 0;
+    plaster.opacity = Math.min(1, kB * 3);
+    plaster.transparent = plaster.opacity < 0.999;
+    placeDims(span(t, P.dims, P.dims + 0.4) * (1 - span(t, P.end - 0.6, P.end - 0.3)));
+    // Captions
+    const s = t < P.judge ? 0 : t < P.build ? 1 : 2;
+    stepEls.forEach((e, i) => e.classList.toggle('on', i === s));
+    const d = document.getElementById('detail');
+    const tx = t < P.judge ? `<b>Input</b> · ${cfg.photos} ordinary photographs taken around the object, 2 MP`
+      : t < P.build ? `<b>Structure from motion</b> · ${cfg.used} of ${cfg.photos} camera positions recovered, shown with their photo`
+      : t < P.dims ? `<b>Dense reconstruction</b> · depth maps, mesh, watertight solid · ${fmt(cfg.seconds, 0)} s on one GPU`
+      : `<b>Watertight STL</b> · ${fmt(sz[0])} × ${fmt(sz[1])} × ${fmt(sz[2], 0)} mm · ${cfg.faces.toLocaleString('en-US')} faces`;
+    d.innerHTML = tx;
+    const bounds = [0, P.judge, P.build, P.dims, P.end];
+    const seg = bounds.findIndex((b, i) => t >= b && t < (bounds[i + 1] ?? 1e9));
+    d.style.opacity = String(span(t, bounds[seg] + 0.05, bounds[seg] + 0.35));
+    document.getElementById('fade').style.opacity = String(Math.max(1 - span(t, 0, 0.3), span(t, P.end - 0.35, P.end)));
+    r.render(scene, cam);
+  };
+}
+await document.fonts.ready;
+// Wait for the photo textures.
+await new Promise((ok) => { const chk = () => (cards.every((c) => c.card.material.map.image && c.card.material.map.image.complete) ? ok() : setTimeout(chk, 50)); chk(); });
+await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+window.ready = true;
+</script>
+</body>
+</html>

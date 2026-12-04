@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Éditeur · SplitSTL</title>
+    <meta name="description" content="Découpez un modèle 3D trop grand en pièces imprimables, avec chevilles d'assemblage, directement dans votre navigateur." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/app.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+  </head>
+  <body class="app-page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SplitSTL"><!--BRAND--></a>
+      <nav class="topnav">
+        <a href="/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <!--TOOLS-MENU-->
+        <a href="/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <span id="server-status" class="pill"><span class="dot"></span><span data-i18n="server.checking">Connexion…</span></span>
+      <div class="account" id="account" hidden>
+        <button type="button" class="btn btn-sm" id="account-btn" data-i18n="account.signin">Se connecter</button>
+        <div class="account-menu" id="account-menu" hidden>
+          <div class="account-email" id="account-email"></div>
+          <div class="account-pass" id="account-pass" hidden></div>
+          <button type="button" id="menu-pro" data-i18n="account.goPro" hidden>Passer Pro</button>
+          <button type="button" id="menu-manage" data-i18n="account.manage" hidden>Gérer mon abonnement</button>
+          <button type="button" id="menu-exports" data-i18n="account.exports">Mes exports</button>
+          <a href="/admin.html" id="menu-admin" data-i18n="account.admin" hidden>Tableau de bord admin</a>
+          <button type="button" id="menu-signout" data-i18n="account.signout">Se déconnecter</button>
+        </div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="fr">FR</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="de">DE</button>
+      </div>
+    </header>
+
+    <main class="editor">
+      <aside class="panel" id="panel">
+        <!-- 1. Model -->
+        <section class="step" id="step-model">
+          <h2 class="step-title"><span class="num">1</span><span data-i18n="s1.title">Modèle</span></h2>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept=".stl,.obj,.3mf,.glb,.gltf" hidden />
+            <svg viewBox="0 0 24 24" class="dz-icon" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <strong data-i18n="drop.title">Déposez votre modèle 3D</strong>
+            <span data-i18n="drop.sub">STL, OBJ, 3MF ou GLB · ou cliquez pour parcourir</span>
+          </label>
+          <div class="samples" id="samples">
+            <span data-i18n="drop.samples">Ou essayez un exemple :</span>
+            <button type="button" class="chip" data-sample="knot" data-i18n="sample.knot">Nœud torique</button>
+            <button type="button" class="chip" data-sample="vase" data-i18n="sample.vase">Vase torsadé</button>
+            <button type="button" class="chip" data-sample="arch" data-i18n="sample.arch">Arche</button>
+          </div>
+          <div class="model-card" id="model-card" hidden>
+            <div class="model-head">
+              <div class="model-name" id="model-name">model.stl</div>
+              <button type="button" class="btn btn-ghost btn-sm" id="replace-btn" data-i18n="model.replace">Changer de fichier</button>
+            </div>
+            <dl class="model-stats">
+              <div><dt data-i18n="model.triangles">Triangles</dt><dd id="model-tris">–</dd></div>
+              <div><dt data-i18n="model.size">Taille</dt><dd id="model-size">–</dd></div>
+            </dl>
+            <div id="check-status" class="pill"><span class="dot"></span><span>–</span></div>
+            <div class="repair-box" id="repair-box" hidden>
+              <p id="repair-help"></p>
+              <div class="row">
+                <label class="field inline">
+                  <span data-i18n="repair.quality">Précision</span>
+                  <select id="repair-res">
+                    <option value="256">256³</option>
+                    <option value="384" selected>384³</option>
+                    <option value="512">512³</option>
+                    <option value="640">640³</option>
+                  </select>
+                </label>
+                <button type="button" class="btn btn-primary btn-sm" id="repair-btn" data-i18n="repair.button">Réparer avec le GPU</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Size -->
+        <section class="step locked" id="step-size">
+          <h2 class="step-title"><span class="num">2</span><span data-i18n="s2.title">Taille finale</span></h2>
+          <div class="grid2">
+            <label class="field">
+              <span data-i18n="size.units">Unité du fichier</span>
+              <select id="units">
+                <option value="mm">mm</option>
+                <option value="cm">cm</option>
+                <option value="m">m</option>
+                <option value="in">inch</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-i18n="size.scale">Échelle</span>
+              <div class="input-unit"><input id="scale-pct" type="number" min="1" step="1" value="100" /><em>%</em></div>
+            </label>
+          </div>
+          <div class="grid3">
+            <label class="field"><span data-i18n="size.x">Largeur X</span><div class="input-unit"><input id="size-x" type="number" min="1" step="1" /><em>mm</em></div></label>
+            <label class="field"><span data-i18n="size.y">Profondeur Y</span><div class="input-unit"><input id="size-y" type="number" min="1" step="1" /><em>mm</em></div></label>
+            <label class="field"><span data-i18n="size.z">Hauteur Z</span><div class="input-unit"><input id="size-z" type="number" min="1" step="1" /><em>mm</em></div></label>
+          </div>
+          <p class="hint warn" id="tiny-hint" hidden data-i18n="size.tiny">Le modèle semble minuscule.</p>
+          <div class="row rotate-row">
+            <span class="label" data-i18n="size.rotate">Pivoter de 90°</span>
+            <button type="button" class="btn btn-sm" data-rot="0">X ↻</button>
+            <button type="button" class="btn btn-sm" data-rot="1">Y ↻</button>
+            <button type="button" class="btn btn-sm" data-rot="2">Z ↻</button>
+          </div>
+          <div class="row yaw-row">
+            <span class="label" data-i18n="size.yaw">Rotation libre (Z)</span>
+            <div class="input-unit yaw-input"><input id="yaw" type="number" min="-180" max="180" step="0.5" value="0" aria-label="yaw" /><em>°</em></div>
+            <button type="button" class="btn btn-sm" id="optimize-yaw" data-i18n="size.optimize">Moins de pièces</button>
+          </div>
+          <p class="hint" id="yaw-hint" hidden></p>
+        </section>
+
+        <!-- 3. Printer -->
+        <section class="step locked" id="step-printer">
+          <h2 class="step-title"><span class="num">3</span><span data-i18n="s3.title">Imprimante</span></h2>
+          <label class="field">
+            <span data-i18n="printer.model">Modèle d'imprimante</span>
+            <select id="printer"></select>
+          </label>
+          <div class="field">
+            <span data-i18n="printer.volume">Volume d'impression (mm)</span>
+            <div class="grid3 tight">
+              <div class="input-unit"><input id="bed-x" type="number" min="20" step="1" aria-label="X" /><em>X</em></div>
+              <div class="input-unit"><input id="bed-y" type="number" min="20" step="1" aria-label="Y" /><em>Y</em></div>
+              <div class="input-unit"><input id="bed-z" type="number" min="20" step="1" aria-label="Z" /><em>Z</em></div>
+            </div>
+          </div>
+          <label class="field">
+            <span data-i18n="printer.margin">Marge de sécurité</span>
+            <div class="input-unit"><input id="margin" type="number" min="0" max="50" step="1" value="5" /><em>mm</em></div>
+          </label>
+          <div class="grid3">
+            <label class="field"><span data-i18n="conn.material">Matière</span><select id="material"></select></label>
+            <label class="field"><span data-i18n="printer.infill">Remplissage</span><div class="input-unit"><input id="infill" type="number" min="0" max="100" step="5" value="15" /><em>%</em></div></label>
+            <label class="field"><span data-i18n="printer.price">Prix</span><div class="input-unit"><input id="price-kg" type="number" min="0" max="500" step="1" value="20" /><em>€/kg</em></div></label>
+          </div>
+        </section>
+
+        <!-- 4. Cutting -->
+        <section class="step locked" id="step-cut">
+          <h2 class="step-title"><span class="num">4</span><span data-i18n="s4.title">Découpe</span></h2>
+          <div class="seg" role="radiogroup" id="cut-mode">
+            <button type="button" role="radio" data-value="grid" aria-checked="true" data-i18n="cut.mode.grid">Grille</button>
+            <button type="button" role="radio" data-value="natural" aria-checked="false"><span data-i18n="cut.mode.natural">Aux articulations</span> <small class="pro-chip">Pro</small></button>
+          </div>
+          <p class="hint" id="natural-help" hidden data-i18n="cut.natural.help"></p>
+          <div id="grid-controls">
+          <label class="check"><input type="checkbox" id="auto-grid" checked /><span data-i18n="cut.auto">Grille automatique</span></label>
+          <div class="field">
+            <span data-i18n="cut.counts">Pièces par axe</span>
+            <div class="grid3 tight">
+              <div class="input-unit"><input id="count-x" type="number" min="1" max="20" step="1" value="1" aria-label="X" /><em>X</em></div>
+              <div class="input-unit"><input id="count-y" type="number" min="1" max="20" step="1" value="1" aria-label="Y" /><em>Y</em></div>
+              <div class="input-unit"><input id="count-z" type="number" min="1" max="20" step="1" value="1" aria-label="Z" /><em>Z</em></div>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="orient" checked /><span data-i18n="cut.orient">Orienter les pièces pour l'impression</span></label>
+          <details class="cut-details" id="cut-details">
+            <summary data-i18n="cut.positions">Positions des coupes</summary>
+            <div id="cut-sliders" class="cut-sliders"></div>
+            <div class="row">
+              <button type="button" class="btn btn-sm" id="smart-cuts" data-i18n="cut.smart">Coupes intelligentes</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="reset-cuts" data-i18n="cut.reset">Recalculer</button>
+            </div>
+            <p class="hint" data-i18n="cut.smart.help">Déplace les coupes vers les sections les plus fines.</p>
+          </details>
+          </div>
+          <p class="hint" id="no-cut-hint" hidden data-i18n="cut.none">Le modèle tient déjà sur le plateau.</p>
+        </section>
+
+        <!-- 5. Connectors -->
+        <section class="step locked" id="step-conn">
+          <h2 class="step-title"><span class="num">5</span><span data-i18n="s5.title">Assemblage</span></h2>
+          <div class="seg" role="radiogroup" id="conn-type">
+            <button type="button" role="radio" data-value="pins" aria-checked="true" data-i18n="conn.pins">Chevilles</button>
+            <button type="button" role="radio" data-value="pegs" aria-checked="false" data-i18n="conn.pegs">Tenons</button>
+            <button type="button" role="radio" data-value="magnets" aria-checked="false" data-i18n="conn.magnets">Aimants</button>
+            <button type="button" role="radio" data-value="none" aria-checked="false" data-i18n="conn.none">Aucun</button>
+          </div>
+          <p class="hint" id="conn-help"></p>
+          <div class="grid3" id="conn-fields">
+            <label class="field"><span id="conn-d-label" data-i18n="conn.diameter">Diamètre</span><div class="input-unit"><input id="conn-d" type="number" min="2" max="30" step="0.5" value="6" /><em>mm</em></div></label>
+            <label class="field"><span id="conn-depth-label" data-i18n="conn.depth">Profondeur</span><div class="input-unit"><input id="conn-depth" type="number" min="3" max="60" step="1" value="10" /><em>mm</em></div></label>
+            <label class="field"><span data-i18n="conn.clearance">Jeu</span><div class="input-unit"><input id="conn-clear" type="number" min="0" max="1" step="0.05" value="0.15" /><em>mm</em></div></label>
+          </div>
+          <label class="check"><input type="checkbox" id="labels" checked /><span data-i18n="conn.labels">Graver le numéro des pièces</span></label>
+        </section>
+
+        <!-- Preview + export -->
+        <section class="export-card locked" id="export-card">
+          <div class="row between">
+            <button type="button" class="btn btn-primary" id="preview-btn" data-i18n="preview.button">Calculer l'aperçu</button>
+            <label class="check small"><input type="checkbox" id="auto-preview" checked /><span data-i18n="preview.auto">Aperçu auto</span></label>
+          </div>
+          <div class="progress" id="progress" hidden>
+            <div class="progress-bar"><i id="progress-fill"></i></div>
+            <span id="progress-label"></span>
+          </div>
+          <div class="export-box" id="export-box" hidden>
+            <div class="price-row">
+              <span data-i18n="export.price">Prix de l'export</span>
+              <strong id="price">–</strong>
+            </div>
+            <p class="hint offer-hint" id="offer-hint" hidden></p>
+            <label class="check small waiver" id="waiver-row"><input type="checkbox" id="waiver" /><span data-i18n="export.waiver"></span></label>
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="export-btn" data-i18n="export.prepare">Préparer l'export</button>
+            <div class="pass-offer" id="pass-offer" hidden>
+              <span id="pass-offer-text"></span>
+              <button type="button" class="btn btn-sm" id="buy-pass" data-i18n="account.goPro">Prendre le pass</button>
+            </div>
+            <p class="hint center" data-i18n-html="export.terms"></p>
+          </div>
+          <div class="ready-box" id="ready-box" hidden>
+            <div class="ready-title"><span class="pill ok"><span class="dot"></span><span data-i18n="export.ready">Vos fichiers sont prêts</span></span></div>
+            <button type="button" class="btn btn-primary btn-block" id="dl-zip" data-i18n="export.zip">Télécharger le ZIP (STL)</button>
+            <button type="button" class="btn btn-block" id="dl-3mf" data-i18n="export.3mf">Télécharger le projet 3MF</button>
+            <p class="hint center" id="expires"></p>
+            <button type="button" class="btn btn-ghost btn-sm btn-block" id="new-export" data-i18n="export.again">Nouvel export</button>
+          </div>
+          <p class="notice" id="notice" hidden></p>
+        </section>
+      </aside>
+
+      <section class="stage" id="stage">
+        <div id="viewer" class="viewer"></div>
+        <div class="stage-empty" id="stage-empty">
+          <div class="ghost-cube" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M57 20 22 40v40l35 20V60z" /><path d="M57 20 22 40l35 20z" /><path d="m65 16 35 20v40L65 96V56z" stroke-dasharray="4 4" /></g></svg>
+          </div>
+          <p data-i18n="viewer.empty">Votre modèle s'affichera ici</p>
+        </div>
+        <div class="stage-toolbar" id="stage-toolbar" hidden>
+          <label class="tool explode"><span data-i18n="viewer.explode">Éclaté</span><input type="range" id="explode" min="0" max="1" step="0.01" value="0.35" /></label>
+          <label class="tool"><input type="checkbox" id="show-planes" checked /><span data-i18n="viewer.planes">Plans de coupe</span></label>
+          <label class="tool"><input type="checkbox" id="show-bed" checked /><span data-i18n="viewer.bed">Plateau</span></label>
+          <button type="button" class="tool btn-ghost" id="recenter" data-i18n="viewer.reset">Recentrer</button>
+        </div>
+        <div class="tooltip" id="tooltip" hidden></div>
+        <div class="summary-card" id="summary" hidden>
+          <div class="sum-counts">
+            <span><strong id="sum-parts">0</strong> <span data-i18n="sum.parts">pièces</span></span>
+            <span><strong id="sum-pins">0</strong> <span id="sum-pins-label" data-i18n="sum.pins">chevilles</span></span>
+          </div>
+          <div class="sum-line" id="sum-fit"></div>
+          <div class="sum-estimate" id="sum-estimate"></div>
+          <ul class="warnings" id="warnings"></ul>
+        </div>
+        <details class="parts-drawer" id="parts-drawer" hidden open>
+          <summary class="drawer-head"><strong data-i18n="parts.title">Pièces</strong><span id="parts-count" class="pill"></span></summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th data-i18n="parts.id">Pièce</th><th data-i18n="parts.size">Taille à l'impression</th><th data-i18n="parts.weight">Poids</th><th data-i18n="parts.down">Face au sol</th><th data-i18n="parts.fit">Plateau</th></tr>
+              </thead>
+              <tbody id="parts-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <dialog id="demo-dialog" class="dialog">
+      <form method="dialog">
+        <h3 data-i18n="demo.title">Paiement de démonstration</h3>
+        <p data-i18n="demo.text">Le serveur fonctionne en mode démo.</p>
+        <div class="row end">
+          <button value="cancel" class="btn" data-i18n="demo.cancel">Annuler</button>
+          <button value="pay" class="btn btn-primary" id="demo-pay-btn">Payer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="signin-dialog" class="dialog">
+      <form method="dialog" class="signin">
+        <h3 data-i18n="signin.title">Connexion à SplitSTL</h3>
+        <p class="hint" id="signin-reason"></p>
+        <button type="button" class="btn btn-block btn-google" id="signin-google">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
+          <span data-i18n="signin.google">Continuer avec Google</span>
+        </button>
+        <div class="or"><span data-i18n="signin.or">ou</span></div>
+        <label class="field">
+          <span data-i18n="signin.email">Adresse e-mail</span>
+          <input id="signin-email" class="text-input" type="email" autocomplete="email" inputmode="email" />
+        </label>
+        <button type="button" class="btn btn-primary btn-block" id="signin-send" data-i18n="signin.sendLink">Recevoir un lien de connexion</button>
+        <p class="notice ok" id="signin-status" hidden></p>
+        <p class="hint center" data-i18n-html="signin.terms"></p>
+        <div class="row end"><button value="cancel" class="btn btn-ghost btn-sm" data-i18n="demo.cancel">Annuler</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="exports-dialog" class="dialog dialog-wide">
+      <form method="dialog">
+        <div class="row between"><h3 data-i18n="account.exports">Mes exports</h3><button value="close" class="btn btn-ghost btn-sm" aria-label="Close">✕</button></div>
+        <div class="exports-list" id="exports-list"></div>
+      </form>
+    </dialog>
+
+    <dialog id="pro-dialog" class="dialog">
+      <form method="dialog" class="signin">
+        <h3 data-i18n="pro.title">SplitSTL Pro</h3>
+        <p class="hint" id="pro-reason"></p>
+        <ul class="pro-list"><li data-i18n="pro.b1"></li><li data-i18n="pro.b2"></li><li data-i18n="pro.b3"></li><li data-i18n="pro.b4"></li></ul>
+        <label class="check-line"><input type="checkbox" id="pro-waiver" /><span data-i18n="pro.waiver"></span></label>
+        <div class="pro-plans">
+          <button type="button" class="btn btn-primary btn-block pro-plan" id="pro-monthly"><span data-i18n="plan.monthly"></span><small id="pro-monthly-price"></small></button>
+          <button type="button" class="btn btn-block pro-plan" id="pro-yearly"><span data-i18n="plan.yearlySave"></span><small id="pro-yearly-price"></small></button>
+          <button type="button" class="btn btn-block btn-ghost pro-plan pro-business" id="pro-business"><span data-i18n="plan.business"></span><small id="pro-business-price"></small></button>
+        </div>
+        <p class="pro-biz-hint" data-i18n="pro.bizHint"></p>
+        <p class="notice" id="pro-status" hidden></p>
+        <p class="pro-promise" data-i18n="pro.promise"></p>
+        <div class="row end"><button value="cancel" class="btn btn-ghost btn-sm" data-i18n="demo.cancel">Annuler</button></div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/client/app.ts"></script>
+  </body>
+</html>

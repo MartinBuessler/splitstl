@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr" data-page-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="meta.title">Découper un STL en ligne et scanner en 3D depuis des photos · SplitSTL</title>
+    <meta name="description" data-i18n-content="meta.description" content="Découpez en ligne un STL, OBJ ou 3MF trop grand en pièces qui tiennent sur votre plateau, avec chevilles d'assemblage et orientation automatique. Aperçu gratuit, 1er export offert." />
+    <link rel="alternate" hreflang="fr" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/" />
+    <link rel="alternate" hreflang="de" href="__SITE_URL__/de/" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" data-i18n-content="meta.ogTitle" content="SplitSTL · Imprimez en grand avec une petite imprimante 3D" />
+    <meta property="og:description" data-i18n-content="meta.ogDescription" content="Découpe automatique en pièces imprimables, chevilles d'assemblage, orientation et export STL/3MF. Dans le navigateur." />
+    <meta property="og:image" content="__SITE_URL__/og/home-fr.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/landing.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+    <link rel="stylesheet" href="/src/client/museum.css" />
+    <!--LD:home-->
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SplitSTL"><!--BRAND--></a>
+      <nav class="topnav">
+        <a href="/app.html" data-i18n="nav.splitter">Découper</a>
+        <a href="/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <!--TOOLS-MENU-->
+        <a href="/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/guides/" data-i18n="nav.guides">Guides</a>
+        <a href="#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="fr">FR</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="de">DE</button>
+      </div>
+      <div class="account" id="account" hidden>
+        <button type="button" class="btn btn-sm" id="account-btn" data-i18n="account.signin">Se connecter</button>
+        <div class="account-menu" id="account-menu" hidden>
+          <div class="account-email" id="account-email"></div>
+          <div class="account-pass" id="account-pass" hidden></div>
+          <button type="button" id="menu-pro" data-i18n="account.goPro" hidden>Passer Pro</button>
+          <button type="button" id="menu-manage" data-i18n="account.manage" hidden>Gérer mon abonnement</button>
+          <button type="button" id="menu-exports" data-i18n="account.exports">Mes exports</button>
+          <a href="/tools/image-to-3d.html#history" data-i18n="account.figures">Mes figures 3D</a>
+          <a href="/admin.html" id="menu-admin" data-i18n="account.admin" hidden>Tableau de bord admin</a>
+          <button type="button" id="menu-signout" data-i18n="account.signout">Se déconnecter</button>
+        </div>
+      </div>
+      <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
+      <!--MOBILE-MENU-->
+    </header>
+
+    <main class="home m-home">
+      <section class="m-hero">
+        <div class="m-hero-copy">
+          <p class="m-over" data-i18n="hm.over">Découpe STL · Scan 3D par photos</p>
+          <h1 data-i18n-html="hm.title">Découpez un STL trop grand. <em>Scannez un objet avec des photos.</em></h1>
+          <p class="m-lead" data-i18n="hm.lead"></p>
+          <div class="m-actions">
+            <a class="btn btn-primary btn-lg" href="/app.html" data-i18n="hm.cta.split">Découper un STL</a>
+            <a class="btn btn-lg" href="/tools/photo-scan.html" data-i18n="hm.cta.scan">Scanner depuis des photos</a>
+          </div>
+          <dl class="m-stats">
+            <div><dt><!--PRINTER-COUNT--></dt><dd data-i18n="hm.stat1">imprimantes préréglées</dd></div>
+            <div><dt>20–100</dt><dd data-i18n="hm.stat2">photos par scan</dd></div>
+            <div><dt><!--TOOL-COUNT--></dt><dd data-i18n="hm.stat3">outils, la plupart gratuits</dd></div>
+          </dl>
+        </div>
+        <figure class="m-fig m-hero-fig">
+          <div class="m-fig-media">
+            <video autoplay muted loop playsinline preload="auto" poster="/museum/print-statue.webp" width="800" height="500" aria-describedby="fig1-cap"><source src="/museum/print-statue.mp4" type="video/mp4" /></video>
+          </div>
+          <figcaption id="fig1-cap"><b data-i18n="hm.fig1.label">Figure 1</b> <span data-i18n="hm.fig1"></span> <a class="m-fig-dl" href="/museum/print-statue.gif" download>GIF</a></figcaption>
+        </figure>
+      </section>
+
+      <div class="m-duo">
+        <a class="m-duo-card" href="/app.html">
+          <span class="m-kicker" data-i18n="hm.duo.split.k">Découper</span>
+          <strong data-i18n="hm.duo.split.t">STL, OBJ, 3MF ou GLB trop grand pour le plateau</strong>
+          <span data-i18n="hm.duo.split.d"></span>
+          <em data-i18n="hm.duo.split.cta">Ouvrir le découpeur →</em>
+        </a>
+        <a class="m-duo-card" href="/tools/photo-scan.html">
+          <span class="m-kicker" data-i18n="hm.duo.scan.k">Scanner</span>
+          <strong data-i18n="hm.duo.scan.t">Un objet réel, photographié sous tous les angles</strong>
+          <span data-i18n="hm.duo.scan.d"></span>
+          <em data-i18n="hm.duo.scan.cta">Ouvrir le scanner →</em>
+        </a>
+      </div>
+
+      <nav class="m-toc" aria-label="Contents">
+        <span data-i18n="mh.contents">Sommaire</span>
+        <a href="#split"><i>1</i><span data-i18n="hm.s1.k">Découper</span></a>
+        <a href="#scan"><i>2</i><span data-i18n="hm.s2.k">Scanner</span></a>
+        <a href="#toolbox"><i>3</i><span data-i18n="hm.s3.k">Boîte à outils</span></a>
+        <a href="#methods"><i>4</i><span data-i18n="hm.s4.k">Méthodes</span></a>
+        <a href="#pricing"><i>5</i><span data-i18n="hm.s5.k">Tarifs</span></a>
+      </nav>
+
+      <section class="m-sec" id="split">
+        <header class="m-sec-head">
+          <span class="m-num">1</span>
+          <div><span class="m-kicker" data-i18n="hm.s1.k">Découper</span><h2 data-i18n="hm.s1.t">Découper un STL pour l’imprimer en grand</h2></div>
+        </header>
+        <div class="m-repro">
+          <div class="m-repro-side">
+            <p class="m-text" data-i18n="hm.s1.p"></p>
+            <ol class="m-steps">
+              <li><strong data-i18n="hm.s1.1.t"></strong><span data-i18n="hm.s1.1.d"></span></li>
+              <li><strong data-i18n="hm.s1.2.t"></strong><span data-i18n="hm.s1.2.d"></span></li>
+              <li><strong data-i18n="hm.s1.3.t"></strong><span data-i18n="hm.s1.3.d"></span></li>
+              <li><strong data-i18n="hm.s1.4.t"></strong><span data-i18n="hm.s1.4.d"></span></li>
+            </ol>
+          </div>
+          <figure class="m-fig m-fig-plain">
+            <div class="m-fig-media"><img src="/museum/print-statue-exploded.webp" loading="lazy" alt="" width="800" height="500" /></div>
+            <figcaption data-i18n="hm.s1.cap"></figcaption>
+          </figure>
+        </div>
+        <form class="m-fit" id="fit" onsubmit="return false">
+          <strong class="m-fit-title" data-i18n="hm.s1.calc">Combien de pièces pour votre modèle ?</strong>
+          <label class="h-dim"><span data-i18n="home.fit.w">Largeur</span><input type="number" id="fit-w" min="1" max="1000" value="22" inputmode="decimal" /><em>cm</em></label>
+          <label class="h-dim"><span data-i18n="home.fit.d">Profondeur</span><input type="number" id="fit-d" min="1" max="1000" value="18" inputmode="decimal" /><em>cm</em></label>
+          <label class="h-dim"><span data-i18n="home.fit.h">Hauteur</span><input type="number" id="fit-h" min="1" max="1000" value="60" inputmode="decimal" /><em>cm</em></label>
+          <label class="h-printer"><span data-i18n="home.fit.printer">Imprimante</span><select id="fit-printer"></select></label>
+          <div class="m-fit-out"><b id="fit-n">–</b><span id="fit-on"></span></div>
+          <a class="btn btn-primary" id="fit-go" href="/app.html" data-i18n="hm.cta.split">Découper un STL</a>
+        </form>
+        <p class="m-links"><span data-i18n="hm.s1.slicers">Guides par logiciel :</span> <a href="/guides/split-stl-bambu-studio.html">Bambu Studio</a> · <a href="/guides/split-stl-prusaslicer.html">PrusaSlicer</a> · <a href="/guides/split-stl-orcaslicer.html">OrcaSlicer</a> · <a href="/guides/split-stl-cura.html">Cura</a> · <a href="/guides/split-stl-tools-compared.html" data-i18n="hm.s1.compared">comparatif des outils</a> · <a href="/printers/" data-i18n="hm.s1.printers">toutes les imprimantes</a></p>
+      </section>
+
+      <section class="m-sec" id="scan">
+        <header class="m-sec-head">
+          <span class="m-num">2</span>
+          <div><span class="m-kicker" data-i18n="hm.s2.k">Scanner</span><h2 data-i18n="hm.s2.t">Scanner un objet en 3D avec des photos</h2></div>
+        </header>
+        <div class="m-repro">
+          <figure class="m-fig">
+            <div class="m-fig-media">
+              <video autoplay muted loop playsinline preload="none" poster="/scan/scan-figure.webp" width="800" height="500"><source src="/scan/scan-figure.mp4" type="video/mp4" /></video>
+            </div>
+            <figcaption><b data-i18n="hm.fig2.label">Figure 2</b> <span data-i18n="hm.fig2"></span> <span class="m-fig-src" data-i18n="hm.fig2.src"></span> <a class="m-fig-dl" href="/scan/scan-figure.gif" download>GIF</a></figcaption>
+          </figure>
+          <div class="m-repro-side">
+            <p class="m-text" data-i18n="hm.s2.p"></p>
+            <div class="m-metrics"><!--SCAN-METRICS--></div>
+          </div>
+        </div>
+        <ol class="m-steps m-steps-row">
+          <li><strong data-i18n="hm.s2.1.t"></strong><span data-i18n="hm.s2.1.d"></span></li>
+          <li><strong data-i18n="hm.s2.2.t"></strong><span data-i18n="hm.s2.2.d"></span></li>
+          <li><strong data-i18n="hm.s2.3.t"></strong><span data-i18n="hm.s2.3.d"></span></li>
+          <li><strong data-i18n="hm.s2.4.t"></strong><span data-i18n="hm.s2.4.d"></span></li>
+        </ol>
+        <div class="m-actions"><a class="btn btn-primary" href="/tools/photo-scan.html" data-i18n="hm.cta.scan">Scanner depuis des photos</a></div>
+
+        <aside class="m-aside">
+          <figure class="m-fig m-fig-plain">
+            <div class="m-fig-media"><video autoplay muted loop playsinline preload="none" poster="/museum/recon-4views.webp" width="800" height="500"><source src="/museum/recon-4views.mp4" type="video/mp4" /></video></div>
+            <figcaption><b data-i18n="hm.fig3.label">Figure 3</b> <span data-i18n="hm.fig3"></span> <span class="m-fig-src"><!--RECON-SOURCE--></span></figcaption>
+          </figure>
+          <div>
+            <h3 data-i18n="hm.s2.ai.t">Une seule photo ? Reconstruction par IA</h3>
+            <p class="m-text" data-i18n="hm.s2.ai.p"></p>
+            <div class="m-metrics"><!--RECON-METRICS--></div>
+            <div class="m-actions"><a class="btn" href="/tools/image-to-3d.html" data-i18n="hm.s2.ai.cta">Image en 3D</a></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="m-sec" id="toolbox">
+        <header class="m-sec-head">
+          <span class="m-num">3</span>
+          <div><span class="m-kicker" data-i18n="hm.s3.k">Boîte à outils</span><h2 data-i18n="hm.s3.t">Tout ce qu’il faut entre le fichier et l’impression</h2></div>
+        </header>
+        <p class="m-text m-narrow" data-i18n="hm.s3.p"></p>
+        <!--MUSEUM-TOOLS-->
+      </section>
+
+      <section class="m-sec" id="methods">
+        <header class="m-sec-head">
+          <span class="m-num">4</span>
+          <div><span class="m-kicker" data-i18n="hm.s4.k">Méthodes</span><h2 data-i18n="mh.s6.t">Fondé sur la recherche publiée.</h2></div>
+        </header>
+        <p class="m-text m-narrow" data-i18n="mh.s6.p"></p>
+        <div class="m-table-wrap">
+          <table class="m-table">
+            <thead><tr><th data-i18n="mh.s6.task">Tâche</th><th data-i18n="mh.s6.method">Méthode</th><th data-i18n="mh.s6.ref">Référence</th><th data-i18n="mh.s6.lic">Code</th></tr></thead>
+            <tbody>
+              <tr><td data-i18n="mh.s6.r4"></td><td data-i18n="mh.s6.m4">Découpe en grille ou aux articulations, avec connecteurs</td><td>Luo et al., ACM TOG 2012 (Chopper)</td><td data-i18n="mh.s6.engine">Moteur SplitSTL</td></tr>
+              <tr><td data-i18n="mh.s6.r5"></td><td data-i18n="mh.s6.m5">Opérations booléennes Manifold</td><td>—</td><td><a href="https://github.com/elalish/manifold" rel="noopener">elalish/manifold</a> · Apache 2.0</td></tr>
+              <tr><td data-i18n="hm.s4.r6"></td><td data-i18n="mh.s6.m6">AliceVision : structure-from-motion et stéréo multi-vues</td><td>Griwodz et al., ACM MMSys 2021</td><td><a href="https://github.com/alicevision/Meshroom" rel="noopener">alicevision/Meshroom</a> · MPL 2.0</td></tr>
+              <tr><td data-i18n="mh.s6.r3"></td><td data-i18n="mh.s6.m3">Vote de parité de rayons sur plusieurs directions, marching cubes, décimation quadrique</td><td>Nooruddin &amp; Turk, IEEE TVCG 2003; Lorensen &amp; Cline, SIGGRAPH 1987; Garland &amp; Heckbert, SIGGRAPH 1997</td><td><a href="https://github.com/scikit-image/scikit-image" rel="noopener">scikit-image</a> · BSD-3</td></tr>
+              <tr><td data-i18n="mh.s6.r1"></td><td data-i18n="mh.s6.m1">TRELLIS.2 (latents 3D structurés, flow matching)</td><td>Xiang et al., arXiv 2512.14692, 2025; Xiang et al., CVPR 2025</td><td><a href="https://github.com/microsoft/TRELLIS.2" rel="noopener">microsoft/TRELLIS.2</a> · MIT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="m-actions"><a class="btn" href="/research.html" data-i18n="mh.s6.cta">Toutes les méthodes et références</a></div>
+      </section>
+
+      <section class="m-sec" id="pricing">
+        <header class="m-sec-head">
+          <span class="m-num">5</span>
+          <div><span class="m-kicker" data-i18n="hm.s5.k">Tarifs</span><h2 data-i18n="hm.s5.t">Gratuit pour essayer, payant à l’usage ou en abonnement</h2></div>
+        </header>
+        <p class="m-text m-narrow" data-i18n-html="hm.s5.p"></p>
+        <div class="pricing" id="pricing-cards"></div>
+        <div id="pricing-business"></div>
+        <p class="credits-line" id="pricing-credits"></p>
+        <p class="promise" data-i18n="price.promise"></p>
+        <p class="secure" id="pricing-fairuse"></p>
+        <p class="secure" data-i18n="price.secure"></p>
+      </section>
+
+      <section class="m-sec" id="faq">
+        <header class="m-sec-head">
+          <span class="m-num">§</span>
+          <div><span class="m-kicker" data-i18n="faq.kicker">FAQ</span><h2 data-i18n="faq.title">Questions fréquentes</h2></div>
+        </header>
+        <div class="faq m-faq">
+          <details><summary data-i18n="hm.faq.q1"></summary><p data-i18n="hm.faq.a1"></p></details>
+          <details><summary data-i18n="hm.faq.q2"></summary><p data-i18n="hm.faq.a2"></p></details>
+          <details><summary data-i18n="hm.faq.q3"></summary><p data-i18n="hm.faq.a3"></p></details>
+          <details><summary data-i18n="hm.faq.q4"></summary><p data-i18n="hm.faq.a4"></p></details>
+          <details><summary data-i18n="hm.faq.q5"></summary><p data-i18n="hm.faq.a5"></p></details>
+          <details><summary data-i18n="hm.faq.q6"></summary><p data-i18n="hm.faq.a6"></p></details>
+          <details><summary data-i18n="hm.faq.q7"></summary><p data-i18n="hm.faq.a7"></p></details>
+          <details><summary data-i18n="hm.faq.q8"></summary><p data-i18n="hm.faq.a8"></p></details>
+          <details><summary data-i18n="hm.faq.q9"></summary><p data-i18n="hm.faq.a9"></p></details>
+          <details><summary data-i18n="hm.faq.q10"></summary><p data-i18n-html="hm.faq.a10"></p></details>
+        </div>
+      </section>
+
+      <section class="m-final">
+        <h2 data-i18n="hm.final.t">Votre imprimante est plus grande que vous ne le pensez.</h2>
+        <p data-i18n="hm.final.p"></p>
+        <div class="m-actions center"><a class="btn btn-primary btn-lg" href="/app.html" data-i18n="hm.cta.split">Découper un STL</a><a class="btn btn-lg" href="/tools/photo-scan.html" data-i18n="hm.cta.scan">Scanner depuis des photos</a></div>
+      </section>
+    </main>
+
+    <!--FOOTER-->
+
+    <dialog id="signin-dialog" class="dialog">
+      <form method="dialog" class="signin">
+        <h3 data-i18n="signin.title">Connexion à SplitSTL</h3>
+        <p class="hint" id="signin-reason"></p>
+        <button type="button" class="btn btn-block btn-google" id="signin-google">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" /><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" /><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" /><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" /></svg>
+          <span data-i18n="signin.google">Continuer avec Google</span>
+        </button>
+        <div class="or"><span data-i18n="signin.or">ou</span></div>
+        <label class="field"><span data-i18n="signin.email">Adresse e-mail</span><input id="signin-email" class="text-input" type="email" autocomplete="email" inputmode="email" /></label>
+        <button type="button" class="btn btn-primary btn-block" id="signin-send" data-i18n="signin.sendLink">Recevoir un lien de connexion</button>
+        <p class="notice ok" id="signin-status" hidden></p>
+        <p class="hint center" data-i18n-html="signin.terms"></p>
+        <div class="row end"><button value="cancel" class="btn btn-ghost btn-sm" data-i18n="demo.cancel">Annuler</button></div>
+      </form>
+    </dialog>
+    <dialog id="exports-dialog" class="dialog dialog-wide">
+      <form method="dialog">
+        <div class="row between"><h3 data-i18n="account.exports">Mes exports</h3><button value="close" class="btn btn-ghost btn-sm" aria-label="Close">✕</button></div>
+        <div class="exports-list" id="exports-list"></div>
+      </form>
+    </dialog>
+    <dialog id="pro-dialog" class="dialog">
+      <form method="dialog" class="signin">
+        <h3 data-i18n="pro.title">SplitSTL Pro</h3>
+        <p class="hint" id="pro-reason"></p>
+        <ul class="pro-list"><li data-i18n="pro.b1"></li><li data-i18n="pro.b2"></li><li data-i18n="pro.b3"></li><li data-i18n="pro.b4"></li></ul>
+        <label class="check-line"><input type="checkbox" id="pro-waiver" /><span data-i18n="pro.waiver"></span></label>
+        <div class="pro-plans">
+          <button type="button" class="btn btn-primary btn-block pro-plan" id="pro-monthly"><span data-i18n="plan.monthly"></span><small id="pro-monthly-price"></small></button>
+          <button type="button" class="btn btn-block pro-plan" id="pro-yearly"><span data-i18n="plan.yearlySave"></span><small id="pro-yearly-price"></small></button>
+          <button type="button" class="btn btn-block btn-ghost pro-plan pro-business" id="pro-business"><span data-i18n="plan.business"></span><small id="pro-business-price"></small></button>
+        </div>
+        <p class="pro-biz-hint" data-i18n="pro.bizHint"></p>
+        <p class="notice" id="pro-status" hidden></p>
+        <p class="pro-promise" data-i18n="pro.promise"></p>
+        <div class="row end"><button value="cancel" class="btn btn-ghost btn-sm" data-i18n="demo.cancel">Annuler</button></div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/client/landing.ts"></script>
+  </body>
+</html>

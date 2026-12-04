@@ -1,0 +1,722 @@
+[
+ {
+  "id": "chair-toad-stool",
+  "category": "chair",
+  "name": {
+   "fr": "Tabouret tripode (taille réelle)",
+   "en": "Three-legged stool (full size)"
+  },
+  "source": "downloads/chair-toad-stool/model.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 508
+  },
+  "printer": "bambu-a1",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Gabriel Harel (g-harel)",
+   "copyright": "Copyright (c) 2022 Gabriel Harel",
+   "source": "https://github.com/g-harel/project-plans",
+   "sourceFile": "https://github.com/g-harel/project-plans/blob/main/plans/toad-stool/model.stl",
+   "licenseFile": "licenses/g-harel__project-plans.txt"
+  }
+ },
+ {
+  "id": "chair-ladderback-simple",
+  "category": "chair",
+  "name": {
+   "fr": "Chaise à barreaux",
+   "en": "Ladder-back chair"
+  },
+  "source": "downloads/chair-ladderback-simple/chair.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 900
+  },
+  "printer": "bambu-p1s",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "haruk130 / bem130 (neknaj)",
+   "copyright": "Copyright (c) 2022 haruki1234",
+   "source": "https://github.com/neknaj/web3d",
+   "sourceFile": "https://github.com/neknaj/web3d/blob/master/room/chair.stl",
+   "licenseFile": "licenses/neknaj__web3d.txt"
+  }
+ },
+ {
+  "id": "chair-dining-classic",
+  "category": "chair",
+  "name": {
+   "fr": "Chaise de salle à manger",
+   "en": "Dining chair"
+  },
+  "source": "downloads/chair-dining-classic/krzeslo.obj",
+  "yUp": true,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 900
+  },
+  "printer": "prusa-mk4",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Robert Rypuła (devhelp)",
+   "copyright": "Copyright (c) 2014 devhelp",
+   "source": "https://github.com/devhelp/Designer3D",
+   "sourceFile": "https://github.com/devhelp/Designer3D/blob/master/_models/krzeslo.obj",
+   "licenseFile": "licenses/devhelp__Designer3D.txt"
+  }
+ },
+ {
+  "id": "chair-windsor-spindle",
+  "category": "chair",
+  "name": {
+   "fr": "Chaise à fuseaux",
+   "en": "Spindle-back chair"
+  },
+  "source": "downloads/chair-windsor-spindle/saltChair.obj",
+  "yUp": true,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 950
+  },
+  "printer": "bambu-a1",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "ashley (ashleychching), JCAT Games team",
+   "copyright": "Copyright (c) 2024 JCAT Games",
+   "source": "https://github.com/JCAT-Games/JCAT-Game-Engine",
+   "sourceFile": "https://github.com/JCAT-Games/JCAT-Game-Engine/blob/main/models/saltChair.obj",
+   "licenseFile": "licenses/JCAT-Games__JCAT-Game-Engine.txt"
+  }
+ },
+ {
+  "id": "chair-footstool-flatpack",
+  "category": "chair",
+  "name": {
+   "fr": "Marchepied (taille réelle)",
+   "en": "Footstool (full size)"
+  },
+  "source": "downloads/chair-footstool-flatpack/model.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 0,
+   "mm": 500
+  },
+  "printer": "bambu-a1mini",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Gabriel Harel (g-harel)",
+   "copyright": "Copyright (c) 2022 Gabriel Harel",
+   "source": "https://github.com/g-harel/project-plans",
+   "sourceFile": "https://github.com/g-harel/project-plans/blob/main/plans/stool-stool/model.stl",
+   "licenseFile": "licenses/g-harel__project-plans.txt"
+  }
+ },
+ {
+  "id": "furniture-bookshelf-arched",
+  "category": "furniture",
+  "name": {
+   "fr": "Bibliothèque à arche (1:2)",
+   "en": "Arched bookshelf (1:2)"
+  },
+  "source": "downloads/furniture-bookshelf-arched/model.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 860
+  },
+  "printer": "k1max",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Gabriel Harel (g-harel)",
+   "copyright": "Copyright (c) 2022 Gabriel Harel",
+   "source": "https://github.com/g-harel/project-plans",
+   "sourceFile": "https://github.com/g-harel/project-plans/blob/main/plans/bookshelf/model.stl",
+   "licenseFile": "licenses/g-harel__project-plans.txt"
+  }
+ },
+ {
+  "id": "furniture-entry-bench",
+  "category": "furniture",
+  "name": {
+   "fr": "Banc d’entrée avec paniers (1:2)",
+   "en": "Entry bench with baskets (1:2)"
+  },
+  "source": "downloads/furniture-entry-bench/model.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 0,
+   "mm": 610
+  },
+  "printer": "bambu-p1s",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Gabriel Harel (g-harel)",
+   "copyright": "Copyright (c) 2022 Gabriel Harel",
+   "source": "https://github.com/g-harel/project-plans",
+   "sourceFile": "https://github.com/g-harel/project-plans/blob/main/plans/entry-bench/model.stl",
+   "licenseFile": "licenses/g-harel__project-plans.txt"
+  }
+ },
+ {
+  "id": "furniture-puzzle-table",
+  "category": "furniture",
+  "name": {
+   "fr": "Table de puzzle (1:2)",
+   "en": "Puzzle table (1:2)"
+  },
+  "source": "downloads/furniture-puzzle-table/table.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 0,
+   "mm": 575
+  },
+  "printer": "ender3",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Jon Lamb (jonlamb-gh)",
+   "copyright": "Copyright (c) 2018 Jon",
+   "source": "https://github.com/jonlamb-gh/openscad-models-rust",
+   "sourceFile": "https://github.com/jonlamb-gh/openscad-models-rust/blob/master/wood-projects/table/stl/table.stl",
+   "licenseFile": "licenses/jonlamb-gh__openscad-models-rust.txt"
+  }
+ },
+ {
+  "id": "furniture-couch-wood",
+  "category": "furniture",
+  "name": {
+   "fr": "Structure de canapé (1:4)",
+   "en": "Couch frame (1:4)"
+  },
+  "source": "downloads/furniture-couch-wood/couch.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 0,
+   "mm": 840
+  },
+  "printer": "bambu-a1",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Jon Lamb (jonlamb-gh)",
+   "copyright": "Copyright (c) 2018 Jon",
+   "source": "https://github.com/jonlamb-gh/openscad-models-rust",
+   "sourceFile": "https://github.com/jonlamb-gh/openscad-models-rust/blob/master/wood-projects/couch/stl/couch.stl",
+   "licenseFile": "licenses/jonlamb-gh__openscad-models-rust.txt"
+  }
+ },
+ {
+  "id": "furniture-storage-shelves",
+  "category": "furniture",
+  "name": {
+   "fr": "Étagère de garage (1:5)",
+   "en": "Garage shelving (1:5)"
+  },
+  "source": "downloads/furniture-storage-shelves/storage-shelves.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 0,
+   "mm": 975
+  },
+  "printer": "prusa-xl",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Jon Lamb (jonlamb-gh)",
+   "copyright": "Copyright (c) 2018 Jon",
+   "source": "https://github.com/jonlamb-gh/openscad-models-rust",
+   "sourceFile": "https://github.com/jonlamb-gh/openscad-models-rust/blob/master/wood-projects/storage-shelves/stl/storage-shelves.stl",
+   "licenseFile": "licenses/jonlamb-gh__openscad-models-rust.txt"
+  }
+ },
+ {
+  "id": "large-castle-haunted",
+  "category": "large",
+  "name": {
+   "fr": "Château hanté de 60 cm",
+   "en": "60 cm haunted castle"
+  },
+  "source": "downloads/large-castle-haunted/castle.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 600
+  },
+  "printer": "bambu-a1mini",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Charles McGuinness",
+   "copyright": "Copyright (c) 2026 Charles McGuinness",
+   "source": "https://github.com/cmcguinness/cadforge",
+   "sourceFile": "https://github.com/cmcguinness/cadforge/blob/main/examples/castle/accepted/castle.stl",
+   "licenseFile": "licenses/cmcguinness__cadforge.txt"
+  }
+ },
+ {
+  "id": "large-vase-spline",
+  "category": "large",
+  "name": {
+   "fr": "Grand vase de 60 cm",
+   "en": "60 cm floor vase"
+  },
+  "source": "downloads/large-vase-spline/10_vase2.scad.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 600
+  },
+  "printer": "bambu-p1s",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Simon Waldherr",
+   "copyright": "Copyright (c) 2024 Simon Waldherr",
+   "source": "https://github.com/SimonWaldherr/openscad-examples",
+   "sourceFile": "https://github.com/SimonWaldherr/openscad-examples/blob/main/10_vase2.scad.stl",
+   "licenseFile": "licenses/SimonWaldherr__openscad-examples.txt"
+  }
+ },
+ {
+  "id": "large-chicken-coop",
+  "category": "large",
+  "name": {
+   "fr": "Poulailler (maquette 1:4)",
+   "en": "Chicken coop (1:4 model)"
+  },
+  "source": "downloads/large-chicken-coop/chicken_coop.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 0,
+   "mm": 780
+  },
+  "printer": "bambu-a1",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Jon Lamb (jonlamb-gh)",
+   "copyright": "Copyright (c) 2017 Jon",
+   "source": "https://github.com/jonlamb-gh/openscad-models",
+   "sourceFile": "https://github.com/jonlamb-gh/openscad-models/blob/master/projects/chicken-coop/chicken_coop.stl",
+   "licenseFile": "licenses/jonlamb-gh__openscad-models.txt"
+  }
+ },
+ {
+  "id": "large-safari-truck",
+  "category": "large",
+  "name": {
+   "fr": "Jeep de safari de 80 cm",
+   "en": "80 cm safari jeep"
+  },
+  "source": "downloads/large-safari-truck/truck.glb",
+  "yUp": true,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 1,
+   "mm": 800
+  },
+  "printer": "prusa-mk4",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "lank (cclank)",
+   "copyright": "Copyright (c) 2026 lank",
+   "source": "https://github.com/cclank/clay-safari",
+   "sourceFile": "https://github.com/cclank/clay-safari/blob/main/public/models/truck.glb",
+   "licenseFile": "licenses/cclank__clay-safari.txt"
+  }
+ },
+ {
+  "id": "large-sutro-tower",
+  "category": "large",
+  "name": {
+   "fr": "Tour Sutro de 1,2 m",
+   "en": "1.2 m Sutro Tower"
+  },
+  "source": "downloads/large-sutro-tower/sutro-tower.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 1200
+  },
+  "printer": "k1max",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Russell Smith (ukd1)",
+   "copyright": "Copyright (c) 2019 Russell Smith",
+   "source": "https://github.com/ukd1/openscad-sutro-tower",
+   "sourceFile": "https://github.com/ukd1/openscad-sutro-tower/blob/master/sutro-tower.stl",
+   "licenseFile": "licenses/ukd1__openscad-sutro-tower.txt"
+  }
+ },
+ {
+  "id": "figurine-toy-soldier-officer",
+  "category": "figurine",
+  "name": {
+   "fr": "Soldat de plomb géant (50 cm)",
+   "en": "Giant toy soldier (50 cm)"
+  },
+  "source": "downloads/figurine-toy-soldier-officer/officer.stl",
+  "yUp": false,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 500
+  },
+  "printer": "bambu-a1mini",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Cam (retsamcam)",
+   "copyright": "Copyright (c) 2026 Cam",
+   "source": "https://github.com/retsamcam/toy-soldiers",
+   "sourceFile": "https://github.com/retsamcam/toy-soldiers/blob/main/stl/officer.stl",
+   "licenseFile": "licenses/retsamcam__toy-soldiers.txt"
+  }
+ },
+ {
+  "id": "figurine-robot-platformer",
+  "category": "figurine",
+  "name": {
+   "fr": "Petit robot (45 cm)",
+   "en": "Little robot (45 cm)"
+  },
+  "source": "downloads/figurine-robot-platformer/player.glb",
+  "yUp": true,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 450
+  },
+  "printer": "bambu-a1mini",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "Godot Engine contributors",
+   "copyright": "Copyright (c) 2014-present Godot Engine contributors. / Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.",
+   "source": "https://github.com/godotengine/godot-demo-projects",
+   "sourceFile": "https://github.com/godotengine/godot-demo-projects/blob/master/3d/platformer/player/player.glb",
+   "licenseFile": "licenses/godotengine__godot-demo-projects.txt"
+  }
+ },
+ {
+  "id": "figurine-clay-elephant",
+  "category": "figurine",
+  "name": {
+   "fr": "Éléphant (50 cm)",
+   "en": "Elephant (50 cm)"
+  },
+  "source": "downloads/figurine-clay-elephant/elephant.glb",
+  "yUp": true,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 500
+  },
+  "printer": "bambu-p1s",
+  "connector": {
+   "type": "pins",
+   "diameter": 8,
+   "depth": 12,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "lank (cclank)",
+   "copyright": "Copyright (c) 2026 lank",
+   "source": "https://github.com/cclank/clay-safari",
+   "sourceFile": "https://github.com/cclank/clay-safari/blob/main/public/models/elephant.glb",
+   "licenseFile": "licenses/cclank__clay-safari.txt"
+  }
+ },
+ {
+  "id": "figurine-clay-giraffe",
+  "category": "figurine",
+  "name": {
+   "fr": "Girafe (80 cm)",
+   "en": "Giraffe (80 cm)"
+  },
+  "source": "downloads/figurine-clay-giraffe/giraffe.glb",
+  "yUp": true,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 800
+  },
+  "printer": "bambu-a1",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "lank (cclank)",
+   "copyright": "Copyright (c) 2026 lank",
+   "source": "https://github.com/cclank/clay-safari",
+   "sourceFile": "https://github.com/cclank/clay-safari/blob/main/public/models/giraffe.glb",
+   "licenseFile": "licenses/cclank__clay-safari.txt"
+  }
+ },
+ {
+  "id": "figurine-clay-explorer",
+  "category": "figurine",
+  "name": {
+   "fr": "Explorateur (45 cm)",
+   "en": "Explorer (45 cm)"
+  },
+  "source": "downloads/figurine-clay-explorer/explorer.glb",
+  "yUp": true,
+  "rotation": [
+   0,
+   0,
+   0
+  ],
+  "target": {
+   "axis": 2,
+   "mm": 450
+  },
+  "printer": "bambu-a1mini",
+  "connector": {
+   "type": "pins",
+   "diameter": 6,
+   "depth": 10,
+   "clearance": 0.15
+  },
+  "labels": true,
+  "orient": true,
+  "margin": 5,
+  "credit": {
+   "author": "lank (cclank)",
+   "copyright": "Copyright (c) 2026 lank",
+   "source": "https://github.com/cclank/clay-safari",
+   "sourceFile": "https://github.com/cclank/clay-safari/blob/main/public/models/explorer.glb",
+   "licenseFile": "licenses/cclank__clay-safari.txt"
+  }
+ }
+]

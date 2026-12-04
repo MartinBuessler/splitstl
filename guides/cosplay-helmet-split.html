@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr" data-page-lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Découper un casque cosplay pour l’imprimer en 3D · SplitSTL</title>
+    <meta name="description" content="Imprimer un casque cosplay sur une petite imprimante : mesurer sa tête, mettre à l’échelle, couper sur les lignes du design, orienter, coller, enduire, peindre." />
+    <link rel="alternate" hreflang="fr" href="__SITE_URL__/guides/cosplay-helmet-split.html" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/en/guides/cosplay-helmet-split.html" />
+    <link rel="alternate" hreflang="de" href="__SITE_URL__/de/guides/cosplay-helmet-split.html" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/en/guides/cosplay-helmet-split.html" />
+    <link rel="canonical" href="__SITE_URL__/guides/cosplay-helmet-split.html" />
+    <meta property="og:url" content="__SITE_URL__/guides/cosplay-helmet-split.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Découper un casque cosplay pour l’imprimer en 3D · SplitSTL" />
+    <meta property="og:description" content="Imprimer un casque cosplay sur une petite imprimante : mesurer sa tête, mettre à l’échelle, couper sur les lignes du design, orienter, coller, enduire, peindre." />
+    <meta property="og:image" content="__SITE_URL__/og/splitter.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <link rel="stylesheet" href="/src/client/landing.css" />
+    <link rel="stylesheet" href="/src/client/account.css" />
+    <link rel="stylesheet" href="/src/client/tools.css" />
+    <link rel="stylesheet" href="/src/client/museum.css" />
+    <link rel="stylesheet" href="/src/client/content.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"__SITE_URL__/"},{"@type":"ListItem","position":2,"name":"Guides","item":"__SITE_URL__/guides/"},{"@type":"ListItem","position":3,"name":"Découper un casque cosplay pour une petite imprimante 3D","item":"__SITE_URL__/guides/cosplay-helmet-split.html"}]},{"@type":"TechArticle","headline":"Découper un casque cosplay pour une petite imprimante 3D","description":"Imprimer un casque cosplay sur une petite imprimante : mesurer sa tête, mettre à l’échelle, couper sur les lignes du design, orienter, coller, enduire, peindre.","inLanguage":"fr","dateModified":"2026-10-08","datePublished":"2026-10-08","author":{"@type":"Organization","name":"SplitSTL"},"publisher":{"@type":"Organization","name":"SplitSTL","logo":{"@type":"ImageObject","url":"__SITE_URL__/favicon.svg"}},"mainEntityOfPage":"__SITE_URL__/guides/cosplay-helmet-split.html"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Résine ou FDM pour un casque ?","acceptedAnswer":{"@type":"Answer","text":"Le FDM pour la coque : plus grand volume, pièces plus résistantes, matière moins chère. La résine donne plus de détail mais ses plateaux sont petits et la résine standard est cassante ; beaucoup impriment la coque en FDM et les petits détails en résine."}},{"@type":"Question","name":"En combien de pièces sera mon casque ?","acceptedAnswer":{"@type":"Answer","text":"Cela dépend du casque et de l’imprimante : environ 6 à 10 sur une imprimante de 180 mm, 2 à 5 sur une 250 mm, 1 à 2 sur une 300 mm. Chargez le fichier dans SplitSTL avec votre imprimante pour voir la grille exacte."}},{"@type":"Question","name":"Combien de parois et de remplissage ?","acceptedAnswer":{"@type":"Answer","text":"3 à 4 parois et 10 à 15 % de remplissage. Les parois font la solidité et laissent de quoi poncer ; plus de remplissage ajoute surtout du poids."}},{"@type":"Question","name":"Un casque en PLA résiste-t-il à l’été ?","acceptedAnswer":{"@type":"Answer","text":"À l’intérieur, oui. Le PLA ramollit vers 55–60 °C : ne le laissez jamais dans une voiture au soleil, ou passez au PETG ou à l’ASA."}}]}]}</script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SplitSTL"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a>
+      <nav class="topnav">
+        <a href="/app.html" data-i18n="nav.splitter">Découper</a>
+        <a href="/tools/photo-scan.html" data-i18n="nav.scan">Scanner</a>
+        <div class="nav-tools">
+          <a href="/tools/" class="nav-tools-btn" data-i18n="nav.tools">Outils</a>
+          <div class="nav-panel">
+            <div class="nav-cols">
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/tools/photo-scan.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3zM12 10l3.5 1.8v3.9L12 17.5l-3.5-1.8v-3.9zM8.5 11.8l3.5 1.8 3.5-1.8M12 13.6v3.9" /></svg><span data-i18n="tsc.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/tools/image-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01" /></svg><span data-i18n="ti.short"></span></a><a href="/tools/photo-relief.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c3-6 5-9 9-9s6 3 9 9M3 18h18M12 9V5" /></svg><span data-i18n="tr.short"></span></a><a href="/tools/lithophane-maker.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21h6M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z" /></svg><span data-i18n="tl.short"></span></a><a href="/tools/text-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6V4h16v2M12 4v16M9 20h6" /></svg><span data-i18n="tx.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/tools/stl-viewer.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg><span data-i18n="tv.short"></span></a><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8 6.2 21l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg><span data-i18n="th.repair.short"></span></a><a href="/tools/stl-converter.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3" /></svg><span data-i18n="tc.short"></span></a><a href="/tools/split-stl-by-color.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM7.5 11h9L12 19z" /></svg><span data-i18n="tcs.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/tools/resin-hollowing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 0 7 3.5 7 8.5S16 21 12 21s-7-4.5-7-9.5S8 3 12 3zM12 7c2 0 3.5 2 3.5 4.8S14 17 12 17s-3.5-2.4-3.5-5.2S10 7 12 7zM12 17v4" /></svg><span data-i18n="trh.short"></span><em class="nav-new" data-i18n="tools.new"></em></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg><span data-i18n="th.split.short"></span></a><a href="/app.html?mode=natural"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h5v6H6zM13 8h5v5h-5zM6 14h5v6H6zM11 7h2M8.5 10v4" /></svg><span data-i18n="th.natural.short"></span></a><a href="/tools/tolerance-test.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v6H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01" /></svg><span data-i18n="tf.short"></span></a><a href="/tools/print-quote.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3" /></svg><span data-i18n="tq.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/tools/3d-print-calculators.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v20H5zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01" /></svg><span data-i18n="tk.short"></span></a></div>
+              <div class="nav-col"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/tools/parametric-parts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg><span data-i18n="tpp.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/tools/3d-text-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 10.5v3M9.5 10.5h-5M13 10.5v3M15.5 10.5h-5M18 10.5v3" /></svg><span data-i18n="tt.short"></span></a><a href="/tools/logo-to-3d.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></svg><span data-i18n="tlg.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/tools/gridfinity-generator.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M9 8v12M15 8v12" /></svg><span data-i18n="tgf.short"></span><em class="nav-new" data-i18n="tools.new"></em></a><a href="/tools/gift-figurine.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S10 3 7.5 4 9 7 12 7zM12 7s2-4 4.5-3S15 7 12 7z" /></svg><span data-i18n="tg.short"></span></a><a class="nav-biz" href="/#business"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6M3 21h18" /></svg><span data-i18n="menu.business"></span></a></div>
+            </div>
+            <div class="nav-panel-foot"><a href="/tools/" data-i18n="menu.all"></a><a href="/research.html" data-i18n="footer.research"></a><a href="/#pricing" data-i18n="menu.pricing"></a></div>
+          </div>
+        </div>
+        <a href="/research.html" data-i18n="nav.research">Méthodes</a>
+        <a href="/guides/" data-i18n="nav.guides">Guides</a>
+        <a href="/#pricing" data-i18n="nav.pricing">Tarifs</a>
+      </nav>
+      <div class="spacer"></div>
+      <div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
+      
+      <a class="btn btn-primary btn-sm hide-sm" href="/app.html" data-i18n="nav.open">Ouvrir l'éditeur</a>
+      <details class="nav-mobile">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></summary>
+        <div class="nav-sheet">
+          <div class="nav-sheet-main"><a href="/app.html" data-i18n="nav.splitter"></a><a href="/tools/photo-scan.html" data-i18n="nav.scan"></a><a href="/research.html" data-i18n="nav.research"></a><a href="/tools/" data-i18n="footer.tools"></a><a href="/printers/" data-i18n="nav.printers"></a><a href="/guides/" data-i18n="nav.guides"></a><a href="/#pricing" data-i18n="nav.pricing"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.digitize.t"></span><a href="/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/tools/text-to-3d.html" data-i18n="tx.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.conserve.t"></span><a href="/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/tools/resin-hollowing.html" data-i18n="trh.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/tools/print-quote.html" data-i18n="tq.short"></a><a href="/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div>
+          <div class="nav-sheet-cat"><span class="nav-cat" data-i18n="cat.exhibit.t"></span><a href="/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/tools/gift-figurine.html" data-i18n="tg.short"></a></div>
+        </div>
+      </details>
+    </header>
+    <main class="content-page">
+      <div class="crumbs"><a href="/">Accueil</a> › <a href="/guides/">Guides</a> › <span>Découper un casque cosplay pour une petite imprimante 3D</span></div>
+      <article>
+      <h1>Découper un casque cosplay pour une petite imprimante 3D</h1>
+      <p class="lead">Un casque complet dépasse presque toujours le volume d’une imprimante de loisir. Bien le découper, c’est surtout une question d’échelle et d’emplacement des coupes : réussissez-les et les joints disparaissent sous l’enduit et la peinture.</p>
+      <p class="meta">Mis à jour le <time datetime="2026-10-08">8 octobre 2026</time> · SplitSTL</p>
+      <nav class="toc"><strong>Sommaire</strong><ol><li><a href="#mesurer">1. Mesurer sa tête et mettre le modèle à l’échelle</a></li><li><a href="#ou-couper">2. Où couper : suivre les lignes du design</a></li><li><a href="#orientation">3. Orientation, supports et réglages</a></li><li><a href="#assemblage">4. Connecteurs et collage</a></li><li><a href="#finition">5. Enduire, poncer, apprêter, peindre</a></li></ol></nav>
+      <section id="mesurer"><h2>1. Mesurer sa tête et mettre le modèle à l’échelle</h2>
+<ol>
+<li>Mesurez le tour de tête juste au-dessus des sourcils et des oreilles, la largeur d’une oreille à l’autre et la longueur du front à l’arrière du crâne.</li>
+<li>Ajoutez la place de la mousse de confort, en général 5 à 10 mm par côté : la largeur intérieure doit dépasser celle de votre tête de 10 à 20 mm.</li>
+<li>Ouvrez le modèle dans la <a href="/tools/stl-viewer.html">visionneuse STL</a> gratuite pour lire ses dimensions, et lisez les notes du créateur : beaucoup de fichiers indiquent la taille de tête prévue.</li>
+<li>Mettez à l’échelle de façon uniforme : étirer un seul axe déforme le design.</li>
+<li>Coupez d’abord dans votre slicer une bande de 10 mm au niveau le plus large ou à l’ouverture du cou, et imprimez-la : vous vérifiez vite que la tête passe.</li>
+</ol>
+      </section>
+      <section id="ou-couper"><h2>2. Où couper : suivre les lignes du design</h2>
+<p>Chaque coupe devient un joint à enduire et à poncer : placez-les là où le design a déjà une arête.</p>
+<ul>
+<li><strong>Bons endroits :</strong> lignes de panneaux, nervures, rainures, bords de garniture et limites de couleur.</li>
+<li><strong>À éviter :</strong> le visage, le cadre de la visière et le milieu des grandes courbes lisses comme le dôme, où un joint est le plus dur à effacer.</li>
+<li><strong>Détails fins</strong> (ailerons, oreilles, antennes) : séparez-les, imprimez-les à plat et recollez-les.</li>
+</ul>
+<p>Plus le plateau est grand, moins il y a de joints. Ordre de grandeur pour un casque complet adulte :</p>
+<table><thead><tr><th>Imprimante</th><th>Volume</th><th>Pièces typiques</th></tr></thead><tbody>
+<tr><td><a href="/printers/bambu-lab-a1-mini.html">Bambu Lab A1 mini</a></td><td>180 × 180 × 180 mm</td><td>6 à 10</td></tr>
+<tr><td><a href="/printers/prusa-mk4s.html">Prusa MK4S</a></td><td>250 × 210 × 220 mm</td><td>3 à 5</td></tr>
+<tr><td><a href="/printers/bambu-lab-p1s.html">Bambu Lab P1S</a></td><td>256 × 256 × 256 mm</td><td>2 à 4</td></tr>
+<tr><td><a href="/printers/creality-k1-max.html">Creality K1 Max</a></td><td>300 × 300 × 300 mm</td><td>1 à 2</td></tr>
+</tbody></table>
+<p>Dans l’<a href="/app.html">éditeur SplitSTL</a>, choisissez votre imprimante pour obtenir la grille la plus réduite, puis glissez chaque plan de coupe sur une ligne de panneau. Les coupes intelligentes se déplacent vers les sections les plus fines, où les joints sont plus courts.</p>
+      </section>
+      <aside class="cta-box"><div><h2>Découpez votre modèle en ligne</h2><p>Choisissez votre imprimante, SplitSTL calcule les coupes, perce les chevilles ou les aimants, grave les numéros et prépare les plateaux 3MF. Aperçu gratuit, 1er export offert.</p></div><a class="btn btn-primary" href="/app.html">Ouvrir l’éditeur</a></aside>
+      <section id="orientation"><h2>3. Orientation, supports et réglages</h2>
+<ul>
+<li><strong>Supports à l’intérieur :</strong> orientez chaque pièce pour que les supports touchent l’intérieur de la coque ; les supports arborescents laissent moins de traces.</li>
+<li><strong>Effet d’escalier :</strong> les couches se voient surtout sur les pentes faibles, comme le sommet du dôme. Inclinez la pièce pour redresser ces zones.</li>
+<li><strong>Parois plutôt que remplissage :</strong> 3 à 4 parois donnent de la solidité et de la matière à poncer ; 10 à 15 % de remplissage suffit.</li>
+<li><strong>Matière :</strong> le PLA s’imprime et se ponce facilement mais ramollit vers 55–60 °C : un casque oublié dans une voiture au soleil peut se déformer. Le PETG et l’ASA tiennent mieux la chaleur mais se poncent moins bien.</li>
+</ul>
+<p>SplitSTL couche chaque pièce sur sa plus grande face de coupe, le choix le plus sûr pour l’adhérence ; pour une surface d’exposition, vous pouvez la réorienter dans le slicer.</p>
+      </section>
+      <section id="assemblage"><h2>4. Connecteurs et collage</h2>
+<p>Une coque de casque ne fait souvent que 2 à 4 mm d’épaisseur, trop peu pour des chevilles.</p>
+<ul>
+<li><strong>Zones épaisses (bord, cou, menton) :</strong> chevilles ou tenons pour l’alignement.</li>
+<li><strong>Joints sur coque fine :</strong> collez bord à bord, puis renforcez par l’intérieur avec de la toile de verre et de l’époxy, ou des bandes imprimées.</li>
+<li><strong>Visière amovible ou accès à l’électronique :</strong> aimants dans des bossages épais (tailles des logements dans <a href="/guides/dowels-vs-magnets.html">chevilles ou aimants</a>).</li>
+</ul>
+<p>Pointez les pièces à la cyanoacrylate, vérifiez l’alignement, puis renforcez à l’époxy. Assemblez d’abord l’avant et l’arrière séparément, pour que les petits écarts ne s’additionnent pas autour de la tête.</p>
+      </section>
+      <section id="finition"><h2>5. Enduire, poncer, apprêter, peindre</h2>
+<ol>
+<li>Comblez joints et creux au mastic polyester bi-composant ou à l’enduit de rebouchage, en légère surépaisseur.</li>
+<li>Poncez au grain 120, puis 220 et 400, avec une cale sur les grandes courbes.</li>
+<li>Passez un apprêt garnissant, poncez au 400–600 et recommencez jusqu’à ce que couches et joints disparaissent.</li>
+<li>Peignez en couches fines ; les métallisés rendent mieux sur une base noir brillant. Finissez au vernis.</li>
+<li>Ajoutez mousse, sangles et visière (feuille de PETG teintée ou grille derrière les fentes des yeux), puis vérifiez champ de vision et aération.</li>
+</ol>
+<p>Colles et mastics en détail : <a href="/guides/glue-and-finish-seams.html">coller et masquer les joints</a>.</p>
+      </section>
+      <section class="content-faq"><h2>Questions fréquentes</h2>
+        <details><summary>Résine ou FDM pour un casque ?</summary><p>Le FDM pour la coque : plus grand volume, pièces plus résistantes, matière moins chère. La résine donne plus de détail mais ses plateaux sont petits et la résine standard est cassante ; beaucoup impriment la coque en FDM et les petits détails en résine.</p></details>
+        <details><summary>En combien de pièces sera mon casque ?</summary><p>Cela dépend du casque et de l’imprimante : environ 6 à 10 sur une imprimante de 180 mm, 2 à 5 sur une 250 mm, 1 à 2 sur une 300 mm. Chargez le fichier dans SplitSTL avec votre imprimante pour voir la grille exacte.</p></details>
+        <details><summary>Combien de parois et de remplissage ?</summary><p>3 à 4 parois et 10 à 15 % de remplissage. Les parois font la solidité et laissent de quoi poncer ; plus de remplissage ajoute surtout du poids.</p></details>
+        <details><summary>Un casque en PLA résiste-t-il à l’été ?</summary><p>À l’intérieur, oui. Le PLA ramollit vers 55–60 °C : ne le laissez jamais dans une voiture au soleil, ou passez au PETG ou à l’ASA.</p></details>
+      </section>
+      </article>
+      <section><h2>À lire aussi</h2><ul class="link-list"><li><a href="/guides/dowels-vs-magnets.html">Chevilles, tenons ou aimants : comment assembler des pièces imprimées en 3D</a></li><li><a href="/guides/glue-and-finish-seams.html">Coller des pièces imprimées en 3D et faire disparaître les joints</a></li><li><a href="/guides/print-bigger-than-build-plate.html">Imprimer un objet plus grand que son imprimante</a></li></ul></section>
+      <section><h2>Pages imprimantes utiles</h2><ul class="link-list"><li><a href="/printers/bambu-lab-a1-mini.html">Bambu Lab A1 mini</a> · 180 × 180 × 180 mm</li><li><a href="/printers/bambu-lab-p1s.html">Bambu Lab P1S</a> · 256 × 256 × 256 mm</li><li><a href="/printers/creality-k1-max.html">Creality K1 Max</a> · 300 × 300 × 300 mm</li><li><a href="/printers/prusa-mk4s.html">Original Prusa MK4S</a> · 250 × 210 × 220 mm</li></ul></section>
+      <aside class="cta-box"><div><h2>Découpez votre modèle en ligne</h2><p>Choisissez votre imprimante, SplitSTL calcule les coupes, perce les chevilles ou les aimants, grave les numéros et prépare les plateaux 3MF. Aperçu gratuit, 1er export offert.</p></div><a class="btn btn-primary" href="/app.html">Ouvrir l’éditeur</a></aside>
+    </main>
+    <footer class="footer footer-big">
+      <div class="footer-brand"><a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="var(--accent)" /><path d="M5.5 12.2 16 6l10.5 6.2z" fill="#fff" /><rect x="7.5" y="14" width="3.2" height="10" fill="#fff" /><rect x="14.4" y="14" width="3.2" height="4.4" fill="#fff" /><rect x="14.4" y="19.6" width="3.2" height="4.4" fill="#fff" /><rect x="21.3" y="14" width="3.2" height="10" fill="#fff" /><rect x="5.5" y="25.2" width="21" height="1.9" fill="#fff" /></svg><span class="brand-word"><span>Split<b>STL</b></span><small data-i18n="brand.sub">Laboratoire 3D du patrimoine</small></span></a><p data-i18n="footer.tagline"></p><p class="copy">© 2026 SplitSTL</p></div>
+      <div class="footer-cols"><div class="footer-col"><span class="footer-h" data-i18n="cat.digitize.t"></span><a href="/tools/photo-scan.html" data-i18n="tsc.short"></a><a href="/tools/image-to-3d.html" data-i18n="ti.short"></a><a href="/tools/photo-relief.html" data-i18n="tr.short"></a><a href="/tools/lithophane-maker.html" data-i18n="tl.short"></a><a href="/tools/text-to-3d.html" data-i18n="tx.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.conserve.t"></span><a href="/tools/stl-viewer.html" data-i18n="tv.short"></a><a href="/app.html" data-i18n="th.repair.short"></a><a href="/tools/stl-converter.html" data-i18n="tc.short"></a><a href="/tools/split-stl-by-color.html" data-i18n="tcs.short"></a><a href="/tools/resin-hollowing.html" data-i18n="trh.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.reproduce.t"></span><a href="/app.html" data-i18n="th.split.short"></a><a href="/app.html?mode=natural" data-i18n="th.natural.short"></a><a href="/tools/tolerance-test.html" data-i18n="tf.short"></a><a href="/tools/print-quote.html" data-i18n="tq.short"></a><a href="/tools/3d-print-calculators.html" data-i18n="tk.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="cat.exhibit.t"></span><a href="/tools/parametric-parts.html" data-i18n="tpp.short"></a><a href="/tools/3d-text-generator.html" data-i18n="tt.short"></a><a href="/tools/logo-to-3d.html" data-i18n="tlg.short"></a><a href="/tools/gridfinity-generator.html" data-i18n="tgf.short"></a><a href="/tools/gift-figurine.html" data-i18n="tg.short"></a></div><div class="footer-col"><span class="footer-h" data-i18n="footer.site">SplitSTL</span>
+        <a href="/research.html" data-i18n="footer.research">Méthodes et références</a>
+        <a href="/tools/" data-i18n="footer.tools">Tous les outils</a>
+        <a href="/guides/" data-i18n="footer.guides">Guides</a>
+        <a href="/printers/" data-i18n="footer.printers">Par imprimante</a>
+        <a href="/about.html" data-i18n="footer.about">À propos</a>
+        <a href="/about.html#contact" data-i18n="footer.contact">Contact</a>
+        <a href="/legal.html#mentions" data-i18n="footer.legal">Mentions légales</a>
+        <a href="/legal.html#cgv" data-i18n="footer.terms">CGV</a>
+        <a href="/legal.html#privacy" data-i18n="footer.privacy">Confidentialité</a>
+        <a href="https://github.com/MartinBuessler/splitstl" rel="noopener" data-i18n="footer.source">Code source (AGPL)</a></div>
+      </div>
+    </footer>
+    <script type="module" src="/src/client/content.ts"></script>
+  </body>
+</html>

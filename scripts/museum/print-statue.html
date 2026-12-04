@@ -1,0 +1,538 @@
+<!doctype html>
+<!-- Scene for scripts/museum/render-print-gif.mjs (served through Playwright routes, not part of the site).
+     /three/* = node_modules/three, /data/* = the split output of split-statue.ts. window.setT(t) renders time t. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; background: #ffffff; overflow: hidden; }
+  #stage { position: relative; width: 100vw; height: 100vh; }
+  canvas { display: block; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; }
+  #cap { position: absolute; right: 4.2vw; top: 5.2vh; text-align: right; font-family: Inter, 'Segoe UI', Arial, sans-serif; color: #23272e; }
+  #cap .l1 { font-size: 2.05vw; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+  #cap .l2 { font-size: 1.6vw; font-weight: 400; color: #6a6f78; margin-top: 0.35em; line-height: 1.3; }
+  #cap .rule { width: 2.2vw; height: 2px; background: #b5694a; margin: 0 0 0.9em auto; }
+  #dims text { font-family: Inter, 'Segoe UI', Arial, sans-serif; font-size: 1.45vw; font-weight: 500; fill: #4a4f57; }
+  body.notext #cap, body.notext #dims text { display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <svg id="overlay" width="100%" height="100%"><g id="dims"></g></svg>
+  <div id="cap"><div class="rule"></div><div class="l1"></div><div class="l2"></div></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const W = innerWidth, H = innerHeight;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#ffffff');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.38;
+
+const camera = new THREE.PerspectiveCamera(24, W / H, 10, 20000);
+camera.up.set(0, 0, 1);
+
+// Lights: soft sky + warm key with shadows + cool rim.
+scene.add(new THREE.HemisphereLight('#ffffff', '#d9d2c5', 0.55).translateZ(1000));
+const key = new THREE.DirectionalLight('#fff1e0', 3.1);
+key.position.set(-1100, -700, 2100);
+key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096);
+Object.assign(key.shadow.camera, { left: -900, right: 900, top: 900, bottom: -900, near: 100, far: 4000 });
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = 0.6;
+key.shadow.radius = 5;
+key.target.position.set(150, 0, 0);
+scene.add(key, key.target);
+const rim = new THREE.DirectionalLight('#e8eef8', 0.9);
+rim.position.set(900, 1200, 900);
+scene.add(rim);
+
+// Floor: white, soft shadows, a faint 10 cm grid fading out (scale reference).
+const floorMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uCenter: { value: new THREE.Vector2(330, 80) } },
+  vertexShader: `varying vec2 vP; void main(){ vec4 w = modelMatrix*vec4(position,1.); vP = w.xy; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `varying vec2 vP; uniform vec2 uCenter;
+    float line(float c, float w){ float d = abs(fract(c/100.+0.5)-0.5)*100.; float fw = fwidth(c)*1.0; return 1.-smoothstep(w, w+fw, d); }
+    void main(){ float g = max(line(vP.x,0.35), line(vP.y,0.35)); float r = length(vP-uCenter); float fade = 1.-smoothstep(500., 1300., r);
+      gl_FragColor = vec4(vec3(0.80,0.80,0.78), g*fade*0.55); }`,
+});
+const floorGrid = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), floorMat);
+floorGrid.position.z = 0.05;
+scene.add(floorGrid);
+const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ color: '#4a4234', opacity: 0.2 }));
+shadowFloor.receiveShadow = true;
+scene.add(shadowFloor);
+
+// ---------- data ----------
+const meta = await (await fetch('/data/meta.json')).json();
+async function loadBin(url) {
+  const b = await (await fetch(url)).arrayBuffer();
+  const [nv, ni] = new Uint32Array(b, 0, 2);
+  return { pos: new Float32Array(b, 8, nv * 3), idx: new Uint32Array(b, 8 + nv * 12, ni) };
+}
+const N = meta.parts.length;
+const SIZE = meta.modelSize;
+const SX = 0; // statue footprint centre
+const statueOff = new THREE.Vector3(SX - SIZE[0] / 2, -SIZE[1] / 2, 0);
+const PX = 330; // printer bed centre x
+const BED = meta.bed[0];
+const BED_TOP = 66;
+
+const MARBLE = new THREE.Color('#e4dacb');
+const PALETTE = ['#5f7896', '#c4a77a', '#8e9cb0', '#87977a', '#b5694a', '#9a8f80', '#6c8a8c', '#a47f6a'].map((c) => new THREE.Color(c));
+
+// Rotation taking the model-space part onto its print orientation (same vertex order in both meshes).
+function fitRotation(a, b) {
+  const n = a.length / 3, P = (arr, i) => new THREE.Vector3(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]);
+  const i0 = 0;
+  let i1 = 0, best = -1;
+  for (let i = 0; i < n; i += 7) { const d = P(a, i).distanceToSquared(P(a, i0)); if (d > best) { best = d; i1 = i; } }
+  const e1 = P(a, i1).sub(P(a, i0));
+  let i2 = 0; best = -1;
+  for (let i = 0; i < n; i += 7) { const d = P(a, i).sub(P(a, i0)).cross(e1).lengthSq(); if (d > best) { best = d; i2 = i; } }
+  const e2 = P(a, i2).sub(P(a, i0));
+  const e3 = e1.clone().cross(e2);
+  let i3 = 0; best = -1;
+  for (let i = 0; i < n; i += 7) { const d = Math.abs(P(a, i).sub(P(a, i0)).dot(e3)); if (d > best) { best = d; i3 = i; } }
+  const D = new THREE.Matrix3().set(...[i1, i2, i3].flatMap((i) => P(a, i).sub(P(a, i0)).toArray()));
+  const E = new THREE.Matrix3().set(...[i1, i2, i3].flatMap((i) => P(b, i).sub(P(b, i0)).toArray()));
+  // rows: D (rows = d_k), E (rows = e_k); e_k = R d_k  =>  E^T = R D^T  =>  R = E^T (D^T)^-1
+  const R3 = E.clone().transpose().multiply(D.clone().transpose().invert());
+  const m = new THREE.Matrix4().setFromMatrix3(R3);
+  // snap to an exact rotation
+  const q = new THREE.Quaternion().setFromRotationMatrix(m).normalize();
+  return q;
+}
+
+const parts = [];
+for (const p of meta.parts) {
+  const m = await loadBin(`/data/part-${p.i}.bin`);
+  const pr = await loadBin(`/data/print-${p.i}.bin`);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(m.pos, 3));
+  geo.setIndex(new THREE.BufferAttribute(m.idx, 1));
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox.clone();
+  const c = bb.getCenter(new THREE.Vector3());
+  geo.translate(-c.x, -c.y, -c.z);
+  geo.computeVertexNormals();
+  const q = fitRotation(m.pos, pr.pos);
+  // rotated bbox (part centred)
+  const rb = new THREE.Box3();
+  const v = new THREE.Vector3(), pa = geo.attributes.position;
+  for (let i = 0; i < pa.count; i += 3) rb.expandByPoint(v.fromBufferAttribute(pa, i).applyQuaternion(q));
+  parts.push({ meta: p, geo, bb, c, q, rb });
+}
+
+// The uncut statue (shown before the cut and once assembled, so no seams are visible).
+const whole = await (async () => {
+  const b = await (await fetch('/whole.bin')).arrayBuffer();
+  let g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b), 3));
+  g = mergeVertices(g, 1e-3);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#e4dacb', roughness: 0.62, metalness: 0 }));
+  m.castShadow = true; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+})();
+
+// Explode offsets: one level per z cut below the part, sideways for x / y cuts.
+const zc = meta.cuts[2], xc = meta.cuts[0], yc = meta.cuts[1];
+for (const P of parts) {
+  const lvl = zc.filter((z) => z <= P.bb.min.z + 1).length;
+  const off = new THREE.Vector3(0, 0, lvl * 40);
+  for (const x of xc) { if (P.bb.min.x >= x - 1) off.x += 34; else if (P.bb.max.x <= x + 1) off.x -= 34; }
+  for (const y of yc) { if (P.bb.min.y >= y - 1) off.y += 34; else if (P.bb.max.y <= y + 1) off.y -= 34; }
+  P.explode = off;
+  P.home = P.c.clone().add(statueOff);
+}
+
+// print order: top first (head), then down
+const order = parts.map((P, k) => k).sort((a, b) => parts[b].bb.max.z - parts[a].bb.max.z || parts[a].bb.min.x - parts[b].bb.min.x);
+
+// Materials and meshes per part.
+const clipFar = 1e6;
+for (const [k, P] of parts.entries()) {
+  P.tint = PALETTE[order.indexOf(k) % PALETTE.length];
+  P.below = new THREE.Plane(new THREE.Vector3(0, 0, -1), clipFar); // keeps z <= const
+  P.above = new THREE.Plane(new THREE.Vector3(0, 0, 1), clipFar);  // keeps z >= -const
+  P.bandLo = new THREE.Plane(new THREE.Vector3(0, 0, 1), clipFar);
+  P.solidMat = new THREE.MeshStandardMaterial({ color: MARBLE.clone(), roughness: 0.62, metalness: 0, clippingPlanes: [P.below] });
+  P.capMat = new THREE.MeshBasicMaterial({ color: P.tint.clone().multiplyScalar(0.82), side: THREE.BackSide, clippingPlanes: [P.below] });
+  P.bandMat = new THREE.MeshBasicMaterial({ color: '#ffd27a', side: THREE.DoubleSide, clippingPlanes: [P.below, P.bandLo] });
+  P.ghostMat = new THREE.MeshStandardMaterial({ color: P.tint.clone(), roughness: 0.7, transparent: true, opacity: 0.22, depthWrite: false, clippingPlanes: [P.above] });
+  const g = new THREE.Group();
+  const solid = new THREE.Mesh(P.geo, P.solidMat); solid.castShadow = true; solid.receiveShadow = true;
+  const cap = new THREE.Mesh(P.geo, P.capMat);
+  const band = new THREE.Mesh(P.geo, P.bandMat); band.scale.setScalar(1.004);
+  const ghost = new THREE.Mesh(P.geo, P.ghostMat); ghost.renderOrder = 2;
+  g.add(solid, cap, band, ghost);
+  Object.assign(P, { group: g, solid, cap, band, ghost });
+  scene.add(g);
+}
+
+// Pins: connector positions, lo / hi parts by bounding boxes.
+const pinMat = new THREE.MeshStandardMaterial({ color: '#4d535c', roughness: 0.45, metalness: 0.25 });
+const pins = [];
+for (const c of meta.connectors) {
+  const a = c.axis, ua = (a + 1) % 3, va = (a + 2) % 3;
+  const p = [0, 0, 0]; p[a] = c.at + (c.depthPos - c.depthNeg) / 2; p[ua] = c.u; p[va] = c.v;
+  const pt = new THREE.Vector3(...p);
+  const inside = (P, ax) => [0, 1, 2].every((i) => i === a || (pt.getComponent(i) >= P.bb.min.getComponent(i) - 1 && pt.getComponent(i) <= P.bb.max.getComponent(i) + 1));
+  const lo = parts.find((P) => Math.abs(P.bb.max.getComponent(a) - c.at) < 1.5 && inside(P));
+  const hi = parts.find((P) => Math.abs(P.bb.min.getComponent(a) - c.at) < 1.5 && inside(P));
+  const len = c.depthNeg + c.depthPos - 1;
+  const geo = new THREE.CylinderGeometry(c.diameter / 2 - 0.15, c.diameter / 2 - 0.15, len, 24);
+  if (a === 2) geo.rotateX(Math.PI / 2); else if (a === 0) geo.rotateZ(Math.PI / 2);
+  const mesh = new THREE.Mesh(geo, pinMat); mesh.castShadow = true;
+  scene.add(mesh);
+  pins.push({ mesh, pt: pt.add(statueOff), lo, hi });
+}
+
+// ---------- printer (stylised Bambu Lab A1 mini, to scale: 180 mm bed) ----------
+const printer = new THREE.Group();
+printer.position.set(PX, 0, 0);
+scene.add(printer);
+const mat = (c, r = 0.55, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+const frameMat = mat('#d9d8d3', 0.5), darkMat = mat('#3d4148', 0.6), bedMat = mat('#2e3238', 0.75), headMat = mat('#f3f2ee', 0.45), accentMat = mat('#b5694a', 0.55);
+function box(w, d, h, m, x, y, z, r = 4) {
+  const me = new THREE.Mesh(new RoundedBoxGeometry(w, d, h, 3, r), m);
+  me.position.set(x, y, z); me.castShadow = true; me.receiveShadow = true; printer.add(me); return me;
+}
+// one dark base slab (column foot + bed rail), light bed carrier, bed
+const COLX = -BED / 2 - 58;
+box(BED / 2 + 30 - (COLX - 42), 300, 40, darkMat, ((BED / 2 + 30) + (COLX - 42)) / 2, 0, 20, 10);
+box(150, 250, 14, frameMat, 0, 0, 47, 4);
+const bed = box(BED, BED, 6, bedMat, 0, 0, BED_TOP - 3, 2);
+// bed outline (thin light line = 180 mm)
+const bedLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-90, -90], [90, -90], [90, 90], [-90, 90]].map(([x, y]) => new THREE.Vector3(x, y, BED_TOP + 0.3))), new THREE.LineBasicMaterial({ color: '#9aa1ab' }));
+printer.add(bedLine);
+// column foot + Z column at the left
+const COL_H = 290;
+box(38, 54, COL_H, frameMat, COLX, 0, 40 + COL_H / 2, 6);
+box(46, 62, 14, darkMat, COLX, 0, 40 + COL_H + 7, 5);
+// spool on top of the column, axis along X (as on the A1 mini)
+const spool = new THREE.Group();
+const flange = new THREE.CylinderGeometry(50, 50, 3, 48);
+const s1 = new THREE.Mesh(flange, frameMat); s1.position.y = -19;
+const s2 = new THREE.Mesh(flange, frameMat); s2.position.y = 19;
+const fil = new THREE.Mesh(new THREE.CylinderGeometry(44, 44, 35, 48), mat('#b5694a', 0.75));
+spool.add(s1, s2, fil); spool.traverse((o) => { o.castShadow = true; });
+spool.rotation.z = Math.PI / 2;
+spool.position.set(COLX, 0, 40 + COL_H + 14 + 50);
+printer.add(spool);
+// gantry arm and toolhead (moved per frame)
+const arm = new THREE.Group(); printer.add(arm);
+const armBox = new THREE.Mesh(new RoundedBoxGeometry(BED / 2 + 62 + 130, 30, 26, 3, 5), frameMat);
+armBox.position.set(COLX + (BED / 2 + 62 + 130) / 2 - 10, 0, 0); armBox.castShadow = true; arm.add(armBox);
+const head = new THREE.Group(); arm.add(head);
+const hb = new THREE.Mesh(new RoundedBoxGeometry(52, 50, 66, 3, 7), headMat); hb.position.set(0, -38, 6); hb.castShadow = true;
+const hs = new THREE.Mesh(new RoundedBoxGeometry(53, 51, 8, 2, 3), accentMat); hs.position.set(0, -38, 22);
+const nz = new THREE.Mesh(new THREE.ConeGeometry(5, 14, 20), darkMat); nz.rotation.x = -Math.PI / 2; nz.position.set(0, -38, -34);
+head.add(hb, hs, nz);
+// arm z = nozzle z + 41 (nozzle tip 41 below the arm centre), head y offset -38 => nozzle at y = -38 + arm y
+const NOZ_DROP = 41, PARK_Z = BED_TOP + 170;
+function setHead(xLocal, nozzleZ) {
+  arm.position.set(0, 38, nozzleZ + NOZ_DROP);
+  head.position.x = xLocal;
+}
+
+// ---------- cut planes ----------
+const planes = [];
+const planeMat = () => new THREE.MeshBasicMaterial({ color: '#5f7896', transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
+const lineMat = () => new THREE.LineBasicMaterial({ color: '#4c6280', transparent: true, opacity: 0.85 });
+const PAD = 45;
+for (const z of zc) {
+  const w = SIZE[0] + 2 * PAD, d = SIZE[1] + 2 * PAD;
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), planeMat());
+  const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => new THREE.Vector3(x, y, 0))), lineMat());
+  g.add(m, l); g.renderOrder = 3;
+  planes.push({ g, m, l, axis: 2, at: z });
+  scene.add(g);
+}
+for (const x of xc) {
+  // natural mode: the x cut only splits what is below the lowest z cut; grid mode: full height
+  const zTop = meta.mode === 'natural' ? (zc[0] ?? SIZE[2]) + 12 : SIZE[2] + PAD;
+  const d = SIZE[1] + 2 * PAD, h = zTop + 8;
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(d, h), planeMat()); m.rotation.y = Math.PI / 2; m.rotation.x = 0;
+  m.geometry.rotateX(Math.PI / 2);
+  m.rotation.set(0, 0, Math.PI / 2);
+  const l = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-d / 2, -h / 2], [d / 2, -h / 2], [d / 2, h / 2], [-d / 2, h / 2]].map(([y, z]) => new THREE.Vector3(0, y, z))), lineMat());
+  g.add(m, l);
+  planes.push({ g, m, l, axis: 0, at: x, h });
+  scene.add(g);
+}
+
+// ---------- timeline ----------
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const ramp = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+const T_A = 1.95, T_B0 = T_A, T_PLANES = 0.95, T_EXPL = 0.85;
+const T_C0 = T_B0 + T_PLANES + T_EXPL + 0.15;
+const durs = order.map((_, j) => (j === 0 ? [0.45, 1.25, 0.5] : j === 1 ? [0.35, 0.8, 0.4] : [0.26, 0.42, 0.3]));
+const sched = [];
+{ let s = T_C0; for (let j = 0; j < order.length; j++) { const [f, p, o] = durs[j]; sched.push({ k: order[j], s, f, p, o }); s += f + p + 0.04; } }
+const T_C1 = sched.at(-1).s + sched.at(-1).f + sched.at(-1).p + sched.at(-1).o;
+const T_D0 = T_C1 + 0.1, T_RISE = 1.0, T_STAG = Math.min(0.1, 0.6 / N), T_JOIN = 0.65, T_FADE = 0.45, T_HOLD = 0.6;
+const T_END = T_D0 + T_RISE + T_STAG * (N - 1) + T_JOIN + T_FADE + T_HOLD;
+window.TOTAL = T_END;
+
+// Shelf slots: two rows on the floor where the statue stood, filled nearest-the-printer first.
+const slots = [];
+{
+  const cols = Math.ceil(N / 2), gap = 14;
+  const widths = order.map((k) => parts[k].rb.max.x - parts[k].rb.min.x);
+  const colW = Math.max(150, ...widths) + gap;
+  // to the right of the printer, two rows: the taller prints at the back, nearest-the-printer first in each row
+  const hts = order.map((k) => parts[k].rb.max.z - parts[k].rb.min.z);
+  const byH = order.map((_, j) => j).sort((a, b) => hts[b] - hts[a]);
+  const back = new Set(byH.slice(0, cols));
+  let nb = 0, nf = 0;
+  for (let j = 0; j < N; j++) {
+    const isBack = back.has(j), col = isBack ? nb++ : nf++;
+    slots.push(new THREE.Vector2(PX + 255 + col * Math.min(colW, 190) + (isBack ? 0 : 40), isBack ? 105 : -110));
+  }
+}
+const bedPos = (P) => new THREE.Vector3(PX - (P.rb.min.x + P.rb.max.x) / 2, -(P.rb.min.y + P.rb.max.y) / 2, BED_TOP - P.rb.min.z);
+const slotPos = (P, j) => new THREE.Vector3(slots[j].x - (P.rb.min.x + P.rb.max.x) / 2, slots[j].y - (P.rb.min.y + P.rb.max.y) / 2, -P.rb.min.z + 0.2);
+const ID = new THREE.Quaternion();
+
+function arc(a, b, u, lift) {
+  const p = a.clone().lerp(b, u);
+  p.z += Math.sin(Math.PI * u) * lift;
+  return p;
+}
+
+// Cameras (target, spherical): wide for whole/assembly, closer on the printer while printing.
+const CAM_WIDE = { t: new THREE.Vector3(200, 0, 300), dist: 1950, az: -1.42, el: 0.15 };
+const CAM_PRINT = { t: new THREE.Vector3(455, 0, 375), dist: 2330, az: -1.5, el: 0.19 };
+const CAM_SHELF = { t: new THREE.Vector3(470, 0, 215), dist: 1750, az: -1.45, el: 0.2 };
+const CAM_CLOSE = { t: new THREE.Vector3(PX - 30, 0, 160), dist: 1150, az: -0.95, el: 0.36 };
+function setCam(c) {
+  // stills can recentre the shot (window.CAM_DX, mm along X)
+  c = { ...c, t: c.t.clone().add(new THREE.Vector3(window.CAM_DX || 0, 0, 0)) };
+  camera.position.set(c.t.x + c.dist * Math.cos(c.el) * Math.cos(c.az), c.t.y + c.dist * Math.cos(c.el) * Math.sin(c.az), c.t.z + c.dist * Math.sin(c.el));
+  camera.lookAt(c.t);
+}
+function mixCam(a, b, u) {
+  return { t: a.t.clone().lerp(b.t, u), dist: a.dist + (b.dist - a.dist) * u, az: a.az + (b.az - a.az) * u, el: a.el + (b.el - a.el) * u };
+}
+
+const capEl = document.getElementById('cap'), l1 = capEl.querySelector('.l1'), l2 = capEl.querySelector('.l2');
+const dims = document.getElementById('dims');
+const nParts = N;
+function caption(t) {
+  if (t < T_B0 + 0.1) return ['Venus de Milo · 60 cm', 'Printer bed 18 cm'];
+  if (t < T_C0) return [`Split into ${nParts} parts`, 'cut at the narrowest sections'];
+  if (t < T_D0) {
+    const j = Math.max(0, sched.findLastIndex((s) => t >= s.s - 0.05));
+    return [`Printing part ${j + 1} / ${nParts}`, 'each fits the 18 cm bed'];
+  }
+  return [`${nParts} parts · assembled with pins`, `${Math.round(meta.height / 10)} cm tall, from an 18 cm printer`];
+}
+
+const tmp = new THREE.Vector3();
+function project(v) { tmp.copy(v).project(camera); return [(tmp.x + 1) / 2 * W, (1 - tmp.y) / 2 * H]; }
+function dimLine(a, b, label, side, alpha) {
+  if (alpha <= 0.01) return '';
+  const [x1, y1] = project(a), [x2, y2] = project(b);
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), nx = -dy / L * 7, ny = dx / L * 7;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const tx = side === 'left' ? mx - 14 : mx, ty = side === 'left' ? my : my + 26;
+  const anchor = side === 'left' ? 'end' : 'middle';
+  return `<g opacity="${alpha.toFixed(3)}" stroke="#5a5f68" stroke-width="1.3" fill="none">
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
+    <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x1 + nx}" y2="${y1 + ny}"/>
+    <line x1="${x2 - nx}" y1="${y2 - ny}" x2="${x2 + nx}" y2="${y2 + ny}"/></g>
+    <text x="${tx}" y="${ty}" text-anchor="${anchor}" dominant-baseline="middle" opacity="${alpha.toFixed(3)}">${label}</text>`;
+}
+
+window.setT = (t) => {
+  t = ((t % T_END) + T_END) % T_END;
+  // turntable at the start (back to 0 so the loop is seamless)
+  const yaw = t < T_A ? THREE.MathUtils.degToRad(38) * Math.sin(Math.PI * t / T_A) : 0;
+  const yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), yaw);
+  const pivot = new THREE.Vector3(SX, 0, 0);
+
+  const planeU = ramp(t, T_B0, T_B0 + T_PLANES);
+  const explU = ease(ramp(t, T_B0 + T_PLANES, T_B0 + T_PLANES + T_EXPL));
+  const tintIn = ease(ramp(t, T_B0 + T_PLANES * 0.6, T_B0 + T_PLANES + T_EXPL * 0.6));
+
+  // assembly phase values
+  const riseStart = (j) => T_D0 + j * T_STAG;
+  const joinU = ease(ramp(t, T_D0 + T_RISE + T_STAG * (N - 1), T_D0 + T_RISE + T_STAG * (N - 1) + T_JOIN));
+  const fadeU = ease(ramp(t, T_D0 + T_RISE + T_STAG * (N - 1) + T_JOIN, T_D0 + T_RISE + T_STAG * (N - 1) + T_JOIN + T_FADE));
+
+  let headX = 0, nozZ = PARK_Z;
+  for (const [k, P] of parts.entries()) {
+    const j = order.indexOf(k), S = sched[j];
+    let pos, q = ID.clone(), tintU = tintIn, clipZ = clipFar, ghostOp = 0, band = false;
+    const exploded = P.home.clone().addScaledVector(P.explode, explU);
+    if (t < S.s) {
+      pos = exploded.clone();
+      if (t < T_C0) { pos.sub(pivot).applyQuaternion(yawQ).add(pivot); q = yawQ.clone(); }
+    } else if (t < S.s + S.f) {
+      // the part (as a translucent plan) flies to the bed, turning to its print orientation
+      const u = ease((t - S.s) / S.f);
+      pos = arc(exploded, bedPos(P), u, 90);
+      q = ID.clone().slerp(P.q, u);
+      clipZ = -clipFar; ghostOp = 0.22 + 0.78 * (1 - Math.min(1, u * 2.2));
+    } else if (t < S.s + S.f + S.p) {
+      const u = (t - S.s - S.f) / S.p;
+      pos = bedPos(P); q = P.q.clone();
+      const hgt = P.rb.max.z - P.rb.min.z;
+      clipZ = BED_TOP + hgt * u; ghostOp = 0.22; band = true;
+      nozZ = clipZ + 0.5;
+      headX = -(P.rb.max.x - P.rb.min.x) / 2 * Math.sin(t * 9.5) * 0.85 + 0; // raster across the part
+    } else if (t < T_D0) {
+      const u = ease(Math.min(1, (t - S.s - S.f - S.p) / S.o));
+      pos = arc(bedPos(P), slotPos(P, j), u, 130); q = P.q.clone();
+    } else {
+      // assembly: rise from the shelf to the exploded pose, then join
+      const u = ease(ramp(t, riseStart(j), riseStart(j) + T_RISE));
+      const ex = P.home.clone().addScaledVector(P.explode, 1 - joinU);
+      const a0 = slotPos(P, j);
+      pos = u < 1 ? arc(a0, ex, u, Math.max(140, 430 - 0.5 * (a0.z + ex.z))) : ex;
+      q = P.q.clone().slerp(ID, u);
+      tintU = 1 - fadeU;
+    }
+    P.group.position.copy(pos);
+    P.group.quaternion.copy(q);
+    P.solidMat.color.copy(MARBLE).lerp(P.tint, tintU * 0.78);
+    P.below.constant = clipZ;            // keeps z <= clipZ
+    P.above.constant = -clipZ;           // keeps z >= clipZ
+    P.bandLo.constant = -(clipZ - 1.6);
+    P.band.visible = band;
+    P.cap.visible = clipZ < clipFar / 2 && clipZ > -clipFar / 2;
+    P.ghost.visible = ghostOp > 0.01;
+    P.solid.visible = clipZ > -clipFar / 2;
+    P.ghostMat.opacity = ghostOp;
+    P.ghostMat.depthWrite = ghostOp > 0.95;
+  }
+  // printer head: raster during prints, park otherwise (smoothly)
+  const printing = sched.find((S) => t >= S.s + S.f && t < S.s + S.f + S.p);
+  if (!printing) {
+    // glide to park between prints
+    const last = sched.filter((S) => t >= S.s + S.f + S.p).at(-1);
+    if (last && t < T_D0) {
+      const u = ease(Math.min(1, (t - last.s - last.f - last.p) / 0.3));
+      const P = parts[last.k], top = BED_TOP + P.rb.max.z - P.rb.min.z;
+      nozZ = top + (PARK_Z - top) * u;
+      if (last.k !== order.at(-1)) { const nx = sched[sched.indexOf(last) + 1]; if (t > nx.s + nx.f * 0.5) nozZ = Math.min(nozZ, BED_TOP + 8 + (PARK_Z - BED_TOP) * (1 - ease((t - nx.s - nx.f * 0.5) / (nx.f * 0.5)))); }
+    }
+    headX = 0;
+  }
+  setHead(headX, Math.max(nozZ, BED_TOP + 1));
+
+  // whole statue until the parts separate, and again once they are joined and back to marble
+  const wholeOn = t < T_B0 + T_PLANES || fadeU >= 1;
+  whole.visible = wholeOn;
+  whole.position.copy(statueOff).sub(pivot).applyQuaternion(yawQ).add(pivot);
+  whole.quaternion.copy(yawQ);
+  for (const P of parts) if (wholeOn) P.group.visible = false; else P.group.visible = true;
+
+  // pins: between parts while exploded (cut phase) and during assembly
+  const pinVis = t < T_C0 ? explU : t >= T_D0 ? 1 : Math.max(0, 1 - (t - T_C0) / 0.25);
+  for (const pin of pins) {
+    const o = new THREE.Vector3();
+    if (t >= T_D0) {
+      const ul = pin.lo ? ease(ramp(t, riseStart(order.indexOf(parts.indexOf(pin.lo))), riseStart(order.indexOf(parts.indexOf(pin.lo))) + T_RISE)) : 1;
+      const uh = pin.hi ? ease(ramp(t, riseStart(order.indexOf(parts.indexOf(pin.hi))), riseStart(order.indexOf(parts.indexOf(pin.hi))) + T_RISE)) : 1;
+      const ex = new THREE.Vector3();
+      if (pin.lo) ex.add(pin.lo.explode); if (pin.hi) ex.add(pin.hi.explode); ex.multiplyScalar(0.5 * (1 - joinU));
+      o.copy(pin.pt).add(ex);
+      pin.mesh.scale.setScalar(Math.max(0.001, Math.min(ul, uh)));
+    } else {
+      const ex = new THREE.Vector3();
+      if (pin.lo) ex.add(pin.lo.explode); if (pin.hi) ex.add(pin.hi.explode); ex.multiplyScalar(0.5 * explU);
+      o.copy(pin.pt).add(ex).sub(pivot).applyQuaternion(yawQ).add(pivot);
+      pin.mesh.scale.setScalar(Math.max(0.001, pinVis));
+    }
+    pin.mesh.position.copy(o);
+    pin.mesh.visible = (t >= T_B0 + T_PLANES && t < T_C0 + 0.3) || t >= T_D0;
+    pin.mesh.quaternion.copy(t < T_C0 ? yawQ : ID);
+  }
+
+  // cut planes: drop from above to their height, then fade while the parts separate
+  const fadeP = 1 - ease(ramp(t, T_B0 + T_PLANES + 0.1, T_B0 + T_PLANES + T_EXPL));
+  planes.forEach((pl, i) => {
+    const u = ease(ramp(t, T_B0 + i * 0.12, T_B0 + i * 0.12 + 0.6));
+    const vis = t >= T_B0 && t < T_C0 && u > 0 && fadeP > 0;
+    pl.g.visible = vis;
+    if (!vis) return;
+    if (pl.axis === 2) {
+      const zTop = SIZE[2] + 60;
+      // move with the part above it while exploding
+      const above = parts.filter((P) => Math.abs(P.bb.min.z - pl.at) < 1.5);
+      const lift = above.length ? above[0].explode.z * explU : 0;
+      const below = parts.filter((P) => Math.abs(P.bb.max.z - pl.at) < 1.5);
+      const lift2 = below.length ? below[0].explode.z * explU : 0;
+      pl.g.position.set(SX, 0, zTop + (pl.at - zTop) * u + (lift + lift2) / 2);
+    } else {
+      pl.g.position.set(statueOff.x + pl.at, 0, 0);
+      pl.g.scale.set(1, 1, u);
+      pl.g.position.z = 0;
+      pl.m.position.z = pl.h / 2 - 4; pl.l.position.z = pl.h / 2 - 4;
+    }
+    pl.m.material.opacity = 0.16 * fadeP * Math.min(1, u * 1.5);
+    pl.l.material.opacity = 0.85 * fadeP * Math.min(1, u * 1.5);
+  });
+
+  // camera
+  const toPrint = ease(ramp(t, T_B0 + 0.2, T_B0 + 1.3));
+  const toWide = ease(ramp(t, T_END - T_HOLD - T_FADE - 0.2, T_END - 0.05));
+  let cam = mixCam(CAM_WIDE, CAM_PRINT, toPrint * (1 - toWide));
+  // once the tall top parts have left the stack, frame the printer and the shelf closer
+  const shelfU = ease(ramp(t, sched[2].s - 0.2, sched[2].s + 0.7)) * (1 - ease(ramp(t, T_D0 - 0.1, T_D0 + 0.7)));
+  if (shelfU > 0) cam = mixCam(cam, CAM_SHELF, shelfU);
+  // push in on the printer for the first print, then pull back
+  const s0 = sched[0], s1 = sched[1];
+  const closeU = ease(ramp(t, s0.s - 0.25, s0.s + s0.f + 0.25)) * (1 - ease(ramp(t, s0.s + s0.f + s0.p - 0.1, s1.s + s1.f + 0.4)));
+  if (closeU > 0) cam = mixCam(cam, CAM_CLOSE, closeU);
+  setCam(cam);
+  camera.updateMatrixWorld();
+
+  // captions + dimension lines
+  const [a, b] = caption(t);
+  l1.textContent = a; l2.textContent = b;
+  const dimA = (1 - ease(ramp(t, T_B0 - 0.1, T_B0 + 0.35))) + ease(ramp(t, T_END - T_HOLD - 0.2, T_END - T_HOLD + 0.3));
+  const dimBed = 1 - ease(ramp(t, T_B0 - 0.1, T_B0 + 0.35)) + ease(ramp(t, T_END - T_HOLD - 0.2, T_END - T_HOLD + 0.3));
+  const hx = SX - SIZE[0] / 2 - 40;
+  dims.innerHTML =
+    dimLine(new THREE.Vector3(hx, 0, 0), new THREE.Vector3(hx, 0, SIZE[2]), `${Math.round(meta.height / 10)} cm`, 'left', Math.min(1, dimA)) +
+    dimLine(new THREE.Vector3(PX - BED / 2, -175, 0), new THREE.Vector3(PX + BED / 2, -175, 0), `${BED / 10} cm`, 'below', Math.min(1, dimBed));
+
+  renderer.render(scene, camera);
+  return t;
+};
+window.setNoText = (on) => document.body.classList.toggle('notext', on);
+await document.fonts.ready;
+window.READY = true;
+</script>
+</body>
+</html>

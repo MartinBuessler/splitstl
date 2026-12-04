@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>recon</title>
+<!-- Frame-by-frame animation for recon-render.mjs: window.frame(t) draws time t (seconds). One WebGL canvas per panel. -->
+<style>
+  :root { --ink: #16181b; --mute: #6b7280; --line: #dcdee3; --accent: #f25a1d; --cell: #f6f6f4; }
+  html, body { margin: 0; background: #fff; }
+  #stage { position: relative; width: 800px; height: 500px; overflow: hidden; background: #fff;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .panel { position: absolute; box-sizing: border-box; border: 1px solid var(--line); background: var(--cell); overflow: hidden; }
+  .panel canvas { position: absolute; left: 0; top: 0; }
+  .panel.hl { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .t { position: absolute; white-space: nowrap; }
+  .cap { font-size: 11px; color: var(--mute); letter-spacing: .01em; line-height: 14px; }
+  .cap b { color: var(--ink); font-weight: 600; }
+  .deg { font-size: 11px; font-weight: 600; color: #8b919b; font-variant-numeric: tabular-nums; line-height: 14px; }
+  .deg.hl { color: var(--accent); }
+  #title { left: 20px; top: 14px; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  #title span { color: var(--mute); font-weight: 400; }
+  #brand { right: 20px; top: 17px; font-size: 11px; color: var(--mute); }
+  #steps { left: 20px; bottom: 13px; font-size: 11px; color: #a3a7af; }
+  #steps i { font-style: normal; margin-right: 16px; }
+  #steps i.on { color: var(--ink); font-weight: 600; }
+  #steps i.on::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 5px; vertical-align: 1px; }
+  #metric { font-size: 13px; color: var(--ink); line-height: 18px; }
+  #metric b { font-weight: 600; color: var(--accent); }
+  #photo { position: absolute; object-fit: cover; box-sizing: border-box; border: 1px solid var(--line); }
+  body.notext .t { display: none !important; }
+  #fade { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="stage">
+  <img id="photo" src="photo.jpg" alt="">
+  <div id="ui"></div>
+  <div class="t" id="title">Image &rarr; 3D reconstruction <span>&middot; museum statue</span></div>
+  <div class="t" id="brand">splitstl.com</div>
+  <div class="t" id="steps"><i>Photograph</i><i>4 viewpoints</i><i>Reconstruction</i><i>Comparison</i></div>
+  <div id="fade"></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const DPR = Number(new URLSearchParams(location.search).get('dpr') || 2);
+const cfg = await (await fetch('config.json')).json();
+const loader = new STLLoader();
+const load = (u) => new Promise((ok, ko) => loader.load(u, ok, undefined, ko));
+const [gScan, gRecon, gWire] = await Promise.all([load('scan.stl'), load('recon.stl'), load('wire.stl')]);
+const ptsBuf = new Float32Array(await (await fetch('points.bin')).arrayBuffer());
+
+// Model frame: Z up, centred on the scan's bounding-box centre. Three is Y up (root group turned -90 degrees about X).
+const C = new THREE.Vector3(...cfg.center);
+const modelH = cfg.height;
+for (const g of [gScan, gRecon, gWire]) { g.translate(-C.x, -C.y, -C.z); g.computeVertexNormals(); }
+const pts = [];
+for (let i = 0; i < Math.min(ptsBuf.length, 3 * 18000); i += 3) pts.push([ptsBuf[i] - C.x, ptsBuf[i + 1] - C.y, ptsBuf[i + 2] - C.z]);
+const gPts = new THREE.BufferGeometry();
+gPts.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts.flat()), 3));
+
+const plaster = new THREE.MeshStandardMaterial({ color: 0xf1ebe1, roughness: 0.85, metalness: 0 });
+const reconMat = new THREE.MeshStandardMaterial({ color: 0xc5d3e3, roughness: 0.72, metalness: 0 });
+// Clip planes are in world space (world Y = model Z). Plane keeps points where normal.p + constant >= 0.
+const below = (z) => new THREE.Plane(new THREE.Vector3(0, -1, 0), z);  // keeps y <= z
+const above = (z) => new THREE.Plane(new THREE.Vector3(0, 1, 0), -z);  // keeps y >= z
+const clipShaded = below(1e4), wireLo = above(-1e4), wireHi = below(1e4), ptsLo = above(-1e4), ptsHi = below(1e4);
+reconMat.clippingPlanes = [clipShaded];
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x5b7090, wireframe: true, transparent: true, opacity: 0.5, clippingPlanes: [wireLo, wireHi] });
+const ptsMat = new THREE.PointsMaterial({ color: 0x3a5272, size: 1.0 * DPR, sizeAttenuation: false, transparent: true, opacity: 0.6, depthWrite: false, clippingPlanes: [ptsLo, ptsHi] });
+
+function makeScene(...objs) {
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0xf6f6f4);
+  const root = new THREE.Group();
+  root.rotation.x = -Math.PI / 2;
+  for (const o of objs) root.add(o);
+  s.add(root);
+  s.add(new THREE.HemisphereLight(0xffffff, 0xb3ab9f, 1.0));
+  const lights = [[2.4, -1.3, 1.5, 1.1], [0.65, 1.5, 0.25, 0.9], [1.1, 0.4, 0.9, -1.6]].map(([i, x, y, z]) => {
+    const l = new THREE.DirectionalLight(0xffffff, i); l.userData.off = new THREE.Vector3(x, y, z); s.add(l); s.add(l.target); return l;
+  });
+  s.userData.lights = lights;
+  return s;
+}
+const reconMesh = new THREE.Mesh(gRecon, reconMat);
+const wireMesh = new THREE.Mesh(gWire, wireMat);
+const ptsObj = new THREE.Points(gPts, ptsMat);
+const sScan = makeScene(new THREE.Mesh(gScan, plaster));
+const sRecon = makeScene(reconMesh, wireMesh, ptsObj);
+
+const ui = document.getElementById('ui');
+const el = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; ui.appendChild(d); return d; };
+const setR = (d, r, op = 1) => {
+  Object.assign(d.style, { left: r.x + 'px', top: r.y + 'px', opacity: op, display: op <= 0.002 ? 'none' : 'block' });
+  if (r.w != null) d.style.width = r.w + 'px';
+  if (r.h != null) d.style.height = r.h + 'px';
+};
+
+/** A framed 3D panel with its own renderer and camera (lights follow the camera). */
+class Panel {
+  constructor() {
+    this.div = el('panel');
+    this.r = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+    this.r.setPixelRatio(DPR);
+    this.r.localClippingEnabled = true;
+    this.r.toneMapping = THREE.ACESFilmicToneMapping;
+    this.r.toneMappingExposure = 1.0;
+    this.r.setClearColor(0xf6f6f4, 1);
+    this.div.appendChild(this.r.domElement);
+    this.cam = new THREE.PerspectiveCamera(22, 1, 1, 5000);
+    this.w = 0; this.h = 0;
+  }
+  draw(scene, rect, op, az, zoom = 1) {
+    setR(this.div, rect, op);
+    if (op <= 0.002) return;
+    const w = Math.round(rect.w), h = Math.round(rect.h);
+    if (w !== this.w || h !== this.h) { this.r.setSize(w, h); this.w = w; this.h = h; }
+    const asp = w / h, cam = this.cam;
+    const a = THREE.MathUtils.degToRad(az + cfg.frontAz), el = THREE.MathUtils.degToRad(6);
+    // Fit the model's height (and width on narrow panels).
+    const fov = THREE.MathUtils.degToRad(cam.fov);
+    let dist = (modelH * 0.62) / Math.tan(fov / 2);
+    dist = Math.max(dist, (modelH * 0.62 * 0.9) / (Math.tan(fov / 2) * asp));
+    dist /= zoom;
+    // Model (x, y) -> world (x, -y): camera on the model direction (sin a, -cos a).
+    cam.position.set(Math.sin(a) * dist * Math.cos(el), dist * Math.sin(el), Math.cos(a) * dist * Math.cos(el));
+    cam.aspect = asp; cam.updateProjectionMatrix();
+    cam.lookAt(0, 0, 0);
+    for (const l of scene.userData.lights) { l.position.copy(l.userData.off).multiplyScalar(dist).applyQuaternion(cam.quaternion).add(cam.position); l.target.position.set(0, 0, 0); }
+    this.r.render(scene, cam);
+  }
+}
+
+// ---- layout and timeline -------------------------------------------------------------------------------
+const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const span = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const lerpR = (p, q, k) => ({ x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k), w: lerp(p.w, q.w, k), h: lerp(p.h, q.h, k) });
+const L = {
+  photoA: { x: 400 - 136, y: 52, w: 272, h: 408 * 0.94 },
+  photoB: { x: 20, y: 56, w: 160, h: 240 },
+  photoC: { x: 20, y: 56, w: 132, h: 198 },
+  gridB: { x: 240, y: 52, w: 510, h: 386 },
+  gridC: { x: 528, y: 52, w: 252, h: 386 },
+  view: { x: 170, y: 52, w: 340, h: 386 },
+  endL: { x: 64, y: 52, w: 326, h: 330 },
+  endR: { x: 410, y: 52, w: 326, h: 330 },
+};
+const cells = (g) => { const gap = 8, cw = (g.w - gap) / 2, ch = (g.h - gap) / 2; return [0, 1, 2, 3].map((i) => ({ x: g.x + (i % 2) * (cw + gap), y: g.y + Math.floor(i / 2) * (ch + gap), w: cw, h: ch })); };
+const ANG = [0, 90, 180, 270];
+
+const photo = document.getElementById('photo');
+const photoCap = el('t cap');
+const gridPanels = ANG.map(() => new Panel());
+const cellDeg = ANG.map((a) => el('t deg', a + '°'));
+const gridCap = el('t cap', '<b>4 viewpoints</b> · museum laser scan');
+const view = new Panel();
+const viewDeg = el('t deg');
+const viewCap = el('t cap', `<b>3D reconstruction</b> · TRELLIS.2 (MIT) · from ${cfg.photos} photograph`);
+const endL = new Panel(), endR = new Panel();
+const endCapL = el('t cap', '<b>Museum laser scan</b> · reference');
+const endCapR = el('t cap', `<b>Reconstruction</b> · from ${cfg.photos} photograph, scale fitted`);
+const metric = el('t', cfg.metricHtml); metric.id = 'metric';
+const credit = el('t cap', cfg.credit);
+const fade = document.getElementById('fade');
+const steps = [...document.querySelectorAll('#steps i')];
+for (const d of [viewDeg, ...cellDeg]) ui.appendChild(d); // above the panels
+
+const P = cfg.phases; // {b, c, d, end}
+const SEG = (P.d - P.c) / 4;
+function yawAt(t) {
+  if (t < P.c) return { yaw: 0, seg: 0, dwell: true };
+  const i = Math.min(3, Math.floor((t - P.c) / SEG));
+  const u = (t - P.c - i * SEG) / SEG;
+  const dw = 0.45;
+  return { yaw: i * 90 + ease((u - dw) / (1 - dw)) * 90, seg: i, dwell: u < dw + 0.03 };
+}
+
+window.frame = (t) => {
+  document.body.classList.remove('notext');
+  const kB = span(t, P.b, P.b + 0.7), kC = span(t, P.c - 0.75, P.c - 0.1), kD = span(t, P.d, P.d + 0.35);
+  // Photograph
+  let pr = lerpR(L.photoA, L.photoB, kB); pr = lerpR(pr, L.photoC, kC);
+  const pOp = span(t, 0.15, 0.85) * (1 - kD);
+  setR(photo, pr, pOp);
+  const long = t < P.b + 0.35;
+  photoCap.innerHTML = long ? '<b>Museum photograph</b> · SMK, public domain' : '<b>Input</b> · 1 photograph';
+  setR(photoCap, { x: pr.x, y: pr.y + pr.h + 6 }, pOp * (long ? 1 - span(t, P.b, P.b + 0.3) : span(t, P.b + 0.4, P.b + 0.8)));
+  // Four viewpoints of the scan
+  const g = lerpR(L.gridB, L.gridC, kC);
+  const cs = cells(g);
+  const ya = yawAt(t);
+  ANG.forEach((a, i) => {
+    const op = span(t, P.b + 0.25 + i * 0.22, P.b + 0.6 + i * 0.22) * (1 - kD);
+    gridPanels[i].draw(sScan, cs[i], op, a);
+    const hl = t >= P.c + 0.25 && t < P.d && ya.seg === i && ya.dwell;
+    gridPanels[i].div.classList.toggle('hl', hl);
+    cellDeg[i].classList.toggle('hl', hl);
+    setR(cellDeg[i], { x: cs[i].x + 8, y: cs[i].y + 6 }, op);
+  });
+  setR(gridCap, { x: g.x, y: g.y + g.h + 6 }, span(t, P.b + 0.9, P.b + 1.3) * (1 - kD));
+  // Reconstruction, built up while it turns through the four viewpoints
+  const vOp = span(t, P.c, P.c + 0.45) * (1 - kD);
+  const zr = (k) => (k - 0.5) * modelH * 1.06 + 0.001; // height fraction -> world y
+  const kP = span(t, P.c + 0.05, P.c + SEG * 0.95);
+  const kW = span(t, P.c + SEG * 0.85, P.c + SEG * 1.85);
+  const kS = span(t, P.c + SEG * 1.85, P.c + SEG * 2.85);
+  ptsHi.constant = zr(kP); ptsLo.constant = -zr(kW);
+  ptsMat.opacity = 0.6 * (1 - span(t, P.c + SEG * 1.9, P.c + SEG * 2.5));
+  ptsObj.visible = kP > 0 && ptsMat.opacity > 0.01;
+  wireHi.constant = zr(kW); wireLo.constant = -zr(kS);
+  wireMat.opacity = 0.5 * (1 - span(t, P.c + SEG * 2.9, P.c + SEG * 3.3));
+  wireMesh.visible = kW > 0 && wireMat.opacity > 0.01;
+  clipShaded.constant = zr(kS);
+  reconMesh.visible = kS > 0;
+  view.draw(sRecon, L.view, vOp, ya.yaw);
+  viewDeg.textContent = (Math.round(ya.yaw) % 360) + '°';
+  viewDeg.classList.toggle('hl', ya.dwell && t >= P.c + 0.25);
+  setR(viewDeg, { x: L.view.x + 8, y: L.view.y + 6 }, vOp);
+  setR(viewCap, { x: L.view.x, y: L.view.y + L.view.h + 6 }, vOp);
+  // End card: scan and reconstruction turning together, with the measured distance
+  const eOp = span(t, P.d + 0.3, P.d + 0.8);
+  reconMesh.visible = true; wireMesh.visible = false; ptsObj.visible = false; clipShaded.constant = 1e4;
+  const az = -30 + (t - P.d) * 22;
+  endL.draw(sScan, L.endL, eOp, az);
+  endR.draw(sRecon, L.endR, eOp, az);
+  setR(endCapL, { x: L.endL.x, y: L.endL.y + L.endL.h + 6 }, eOp);
+  setR(endCapR, { x: L.endR.x, y: L.endR.y + L.endR.h + 6 }, eOp);
+  setR(metric, { x: L.endL.x, y: 412 }, span(t, P.d + 0.6, P.d + 1.1));
+  setR(credit, { x: L.endL.x, y: 433 }, span(t, P.d + 0.6, P.d + 1.1));
+  const s = t < P.b ? 0 : t < P.c ? 1 : t < P.d ? 2 : 3;
+  steps.forEach((e, i) => e.classList.toggle('on', i === s));
+  fade.style.opacity = String(Math.max(1 - span(t, 0, 0.3), span(t, P.end - 0.35, P.end)));
+};
+await photo.decode().catch(() => {});
+window.ready = true;
+</script>
+</body>
+</html>

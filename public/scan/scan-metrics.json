@@ -1,0 +1,15 @@
+{
+  "photos": 40,
+  "aligned": 31,
+  "seconds": 196.7,
+  "faces": 300000,
+  "watertight": true,
+  "heightMm": 150,
+  "widthMm": 105.4,
+  "depthMm": 103.5,
+  "volumeCm3": 828.5,
+  "quality": "standard",
+  "gpu": "RTX 4070 Ti SUPER",
+  "engine": "AliceVision (Meshroom 2025.1.0)",
+  "credit": "Photos: Buddha dataset, AliceVision, CC BY 4.0"
+}
