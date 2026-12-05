@@ -153,7 +153,7 @@
       <p>
         Les outils « Image en 3D », « Figurine cadeau » et « Texte en 3D » utilisent des modèles d'intelligence artificielle exécutés sur notre serveur à Vienne : TRELLIS.2 (licence MIT), Z-Image-Turbo (licence Apache 2.0) et, en secours, Stable Diffusion XL
         (licence CreativeML OpenRAIL++-M). Le relief photo utilise Depth Anything V2 Small (licence Apache 2.0), exécuté dans votre navigateur et servi par notre propre site ; son option payante « Profondeur HD » utilise Depth Anything 3 Mono Large (licence Apache 2.0) sur notre serveur à Vienne. Les résultats sont produits automatiquement : ils peuvent varier d'une
-        génération à l'autre et s'écarter de l'image ou de la description fournie. Si une génération échoue, les crédits utilisés vous sont rendus automatiquement ; pour une génération payée par carte, écrivez-nous et
+        génération à l'autre et s'écarter de l'image ou de la description fournie. Si le service est momentanément en pause, une génération payée attend dans la file et démarre dès la reprise ; nous vous écrivons quand elle est prête. Si elle n'a pas pu démarrer dans les 24 heures, elle est annulée. Si une génération échoue ou est annulée, les crédits utilisés vous sont rendus automatiquement ; pour une génération payée par carte, écrivez-nous et
         nous vous remboursons.
       </p>
       <p>
@@ -232,6 +232,7 @@
           <b>Scan par photos.</b> Les photos sont supprimées dès la fin du calcul, qu’il réussisse ou non ; le modèle produit est conservé 7 jours pour que vous puissiez le télécharger. Base : art. 6, par. 1, b,
           RGPD.
         </li>
+        <li><b>E-mail de fin de calcul</b> (image en 3D, figurine cadeau, texte en 3D, scan par photos). Si vous avez quitté la page avant la fin, ou si votre génération a dû attendre parce que le service était en pause, nous envoyons un seul e-mail à l’adresse vérifiée de votre compte pour dire que le résultat est prêt (ou n’a pas pu être calculé), avec un lien vers la page ; il ne contient ni vos fichiers, ni vos images, ni votre description. Envoi par Resend (voir plus bas). Base : art. 6, par. 1, b, RGPD.</li>
         <li><b>Profondeur HD du relief photo, conversion STEP.</b> Le fichier envoyé (pour la profondeur HD : une copie réduite de la photo, sans métadonnées EXIF) est supprimé dès la fin du calcul, qu’il réussisse ou non ; le résultat et votre identifiant de compte sont supprimés automatiquement 7 jours après l’envoi. Base : art. 6, par. 1, b, RGPD.</li>
         <li><b>Agrandissement de photo, évidement résine, pièces paramétriques.</b> Le fichier envoyé (ou les réglages), le résultat et votre identifiant de compte sont supprimés automatiquement 7 jours après l’envoi. Base : art. 6, par. 1, b, RGPD.</li>
         <li>
@@ -295,7 +296,7 @@
           cadre UE-États-Unis (Cloudflare est certifiée).
         </li>
         <li><b>Proton AG</b> (Genève, Suisse) : notre messagerie e-mail, pour vous répondre. La Suisse bénéficie d’une décision d’adéquation de la Commission européenne.</li>
-        <li><b>Resend, Inc.</b> (États-Unis) : envoie à l’exploitant les alertes techniques du serveur ; ces e-mails ne contiennent aucune donnée de visiteur.</li>
+        <li><b>Resend</b> (Plus Five Five, Inc., États-Unis) : envoie les e-mails de fin de calcul (votre adresse e-mail et un lien, voir plus haut) et, à l’exploitant, les alertes techniques du serveur. Sous-traitant. Transferts : cadre UE-États-Unis (Resend est certifiée) et clauses contractuelles types.</li>
       </ul>
       <p>Aucune autre entreprise ne reçoit vos données. Nous ne les vendons pas et ne les utilisons ni pour de la publicité ni pour du profilage.</p>
 
@@ -367,7 +368,7 @@
         <p>
           The “Image to 3D”, “Gift figurine” and “Text to 3D” tools use artificial intelligence models run on our server in Vienna: TRELLIS.2 (MIT licence), Z-Image-Turbo (Apache 2.0 licence) and, as a fallback, Stable Diffusion XL (CreativeML OpenRAIL++-M licence).
           The photo relief uses Depth Anything V2 Small (Apache 2.0 licence), run in your browser and served by our own website; its paid "HD depth" option uses Depth Anything 3 Mono Large (Apache 2.0 licence) on our server in Vienna. Results are generated automatically: they can vary from one generation to the next and may differ from the image or
-          description you provide. If a generation fails, the credits used are given back automatically; for a generation paid by card, email us and we will refund you.
+          description you provide. If the service is paused for a while, a paid generation waits in the queue and starts as soon as it is back; we e-mail you when it is ready. If it could not start within 24 hours, it is cancelled. If a generation fails or is cancelled, the credits used are given back automatically; for a generation paid by card, email us and we will refund you.
         </p>
         <p>
           You may use and sell the generated models and their prints. You are responsible for your inputs: you must hold the rights to the photos you upload and have the consent of the people shown in them. As
@@ -438,6 +439,7 @@
             after the upload if unpaid, 14 days after the upload once paid. Legal basis: Art. 6(1)(b) GDPR.
           </li>
           <li><b>Photo scan.</b> The photos are deleted as soon as the computation ends, whether it succeeds or not; the model produced is kept 7 days so you can download it. Legal basis: Art. 6(1)(b) GDPR.</li>
+          <li><b>End-of-job e-mail</b> (image to 3D, gift figurine, text to 3D, photo scan). If you left the page before the end, or if your generation had to wait because the service was paused, we send one e-mail to the verified address of your account saying the result is ready (or could not be made), with a link to the page; it contains none of your files, pictures or descriptions. Sent through Resend (see below). Legal basis: Art. 6(1)(b) GDPR.</li>
           <li><b>Photo relief HD depth, STEP conversion.</b> The file you send (for HD depth: a reduced copy of the photo, without EXIF metadata) is deleted as soon as the computation ends, whether it succeeds or not; the result and your user ID are deleted automatically 7 days after the upload. Legal basis: Art. 6(1)(b) GDPR.</li>
           <li><b>Photo upscaling, resin hollowing, parametric parts.</b> The file you send (or the settings), the result and your user ID are deleted automatically 7 days after the upload. Legal basis: Art. 6(1)(b) GDPR.</li>
           <li>
@@ -498,7 +500,7 @@
             Data Privacy Framework (Cloudflare is certified).
           </li>
           <li><b>Proton AG</b> (Geneva, Switzerland): our email service, to answer you. Switzerland has an adequacy decision of the European Commission.</li>
-          <li><b>Resend, Inc.</b> (USA): sends the server’s technical alerts to the operator; these emails contain no visitor data.</li>
+          <li><b>Resend</b> (Plus Five Five, Inc., USA): sends the end-of-job e-mails (your e-mail address and a link, see above) and the server’s technical alerts to the operator. Processor. Transfers: EU-U.S. Data Privacy Framework (Resend is certified) and standard contractual clauses.</li>
         </ul>
         <p>No other company receives your data. We do not sell it and do not use it for advertising or profiling.</p>
 
@@ -572,7 +574,7 @@
         <p>
           Die Werkzeuge „Bild zu 3D“, „Geschenkfigur“ und „Text zu 3D“ verwenden Modelle der künstlichen Intelligenz, die auf unserem Server in Wien ausgeführt werden: TRELLIS.2 (MIT-Lizenz), Z-Image-Turbo (Lizenz Apache 2.0) und ersatzweise Stable Diffusion XL
           (Lizenz CreativeML OpenRAIL++-M). Das Foto-Relief verwendet Depth Anything V2 Small (Lizenz Apache 2.0), das in Ihrem Browser ausgeführt und von unserer eigenen Website geladen wird; die kostenpflichtige Option „HD-Tiefe“ verwendet Depth Anything 3 Mono Large (Lizenz Apache 2.0) auf unserem Server in Wien. Die Ergebnisse werden automatisch erzeugt: Sie können von
-          Generierung zu Generierung variieren und vom bereitgestellten Bild oder von der Beschreibung abweichen. Schlägt eine Generierung fehl, werden die verwendeten Credits automatisch wieder gutgeschrieben; bei
+          Generierung zu Generierung variieren und vom bereitgestellten Bild oder von der Beschreibung abweichen. Ist der Dienst vorübergehend pausiert, wartet eine bezahlte Generierung in der Warteschlange und startet, sobald er wieder läuft; wir schreiben Ihnen, wenn sie fertig ist. Konnte sie nicht innerhalb von 24 Stunden starten, wird sie storniert. Schlägt eine Generierung fehl oder wird sie storniert, werden die verwendeten Credits automatisch wieder gutgeschrieben; bei
           Zahlung per Karte schreiben Sie uns, und wir erstatten Ihnen den Betrag.
         </p>
         <p>
@@ -652,6 +654,7 @@
             <b>Foto-Scan.</b> Die Fotos werden gelöscht, sobald die Berechnung endet, ob sie gelingt oder nicht; das erzeugte Modell wird 7 Tage aufbewahrt, damit Sie es herunterladen können. Rechtsgrundlage: Art. 6
             Abs. 1 lit. b DSGVO.
           </li>
+          <li><b>E-Mail am Ende der Berechnung</b> (Bild zu 3D, Geschenkfigur, Text zu 3D, Foto-Scan). Wenn Sie die Seite vor dem Ende verlassen haben oder Ihre Generierung warten musste, weil der Dienst pausiert war, senden wir eine einzige E-Mail an die bestätigte Adresse Ihres Kontos, dass das Ergebnis fertig ist (oder nicht berechnet werden konnte), mit einem Link zur Seite; sie enthält weder Ihre Dateien noch Bilder noch Ihre Beschreibung. Versand über Resend (siehe unten). Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.</li>
           <li><b>HD-Tiefe für das Foto-Relief, STEP-Konvertierung.</b> Die gesendete Datei (bei der HD-Tiefe: eine verkleinerte Kopie des Fotos ohne EXIF-Metadaten) wird gelöscht, sobald die Berechnung endet, ob sie gelingt oder nicht; das Ergebnis und Ihre Benutzerkennung werden 7 Tage nach dem Upload automatisch gelöscht. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.</li>
           <li>
             <b>Foto-Vergrößerung, Harz-Aushöhlung, parametrische Teile.</b> Die gesendete Datei (bzw. die Einstellungen), das Ergebnis und Ihre Benutzerkennung werden 7 Tage nach dem Upload automatisch gelöscht.
@@ -724,7 +727,7 @@
             Übermittlungen: EU-US Data Privacy Framework (Cloudflare ist zertifiziert).
           </li>
           <li><b>Proton AG</b> (Genf, Schweiz): unser E-Mail-Dienst, um Ihnen zu antworten. Für die Schweiz besteht ein Angemessenheitsbeschluss der Europäischen Kommission.</li>
-          <li><b>Resend, Inc.</b> (USA): versendet technische Warnungen des Servers an den Betreiber; diese E-Mails enthalten keine Daten von Besuchern.</li>
+          <li><b>Resend</b> (Plus Five Five, Inc., USA): versendet die E-Mails am Ende einer Berechnung (Ihre E-Mail-Adresse und ein Link, siehe oben) und technische Warnungen des Servers an den Betreiber. Auftragsverarbeiter. Übermittlung: EU-US-Datenschutzrahmen (Resend ist zertifiziert) und Standardvertragsklauseln.</li>
         </ul>
         <p>Kein anderes Unternehmen erhält Ihre Daten. Wir verkaufen sie nicht und verwenden sie weder für Werbung noch für Profiling.</p>
 

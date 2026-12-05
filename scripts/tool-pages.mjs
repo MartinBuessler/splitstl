@@ -107,9 +107,9 @@ const PAGES = [
       ${RESULT}
       ${HISTORY}</div>
       <div class="tool-stage" id="stage"><div class="stage-badge" id="badge" hidden></div>
-        <figure class="i3d-example"><img src="/showcase/text-dragon.webp" alt="" width="160" height="160" /><figcaption data-i18n="tx.exampleCap"></figcaption></figure></div></section>
+        <figure class="i3d-example"><img src="/showcase/text-example.webp" alt="" width="160" height="160" /><figcaption data-i18n="tx.exampleCap"></figcaption></figure></div></section>
       <section class="i3d-showcase"><h2 data-i18n="tx.showTitle"></h2><p data-i18n="tx.showText"></p>
-        <div class="i3d-steps"><div><blockquote class="i3d-quote" data-i18n="tx.quote"></blockquote><span data-i18n="tx.step1"></span></div><div><img src="/showcase/text-dragon.webp" alt="" loading="lazy" width="220" height="220" /><span data-i18n="tx.step2"></span></div><div><img src="/showcase/text-dragon-3d.webp" alt="" loading="lazy" width="220" height="220" /><span data-i18n="tx.step3"></span></div></div>
+        <div class="i3d-steps"><div><blockquote class="i3d-quote" data-i18n="tx.quote"></blockquote><span data-i18n="tx.step1"></span></div><div><img src="/showcase/text-example.webp" alt="" loading="lazy" width="220" height="220" /><span data-i18n="tx.step2"></span></div><div><img src="/showcase/text-example-3d.webp" alt="" loading="lazy" width="220" height="220" /><span data-i18n="tx.step3"></span></div></div>
         <button class="btn" id="dl-sample" type="button" data-i18n="tx.sample"></button></section>`,
   },
   {

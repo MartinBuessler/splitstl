@@ -11,13 +11,14 @@ import {
   cancelSubscription, createCheckout, createCreditsCheckout, createImage3dCheckout, createPassCheckout, createPortalSession, createSubscriptionCheckout, parseWebhook,
   retrieveSubscription, verifyCreditsSession, verifyImage3dSession, verifyPassSession, verifySession, verifySubscriptionSession, type SubInfo,
 } from './payments';
-import { engineAvailable, Image3dStore, isPremium, type Image3dJob, type Image3dMode } from './image3d';
+import { engineAvailable, engineState, Image3dStore, isPremium, type Image3dJob, type Image3dMode } from './image3d';
+import { endMail, mailCustomer, pickLang, type Notifiable, type Work } from './notify';
 import { LaunchCounter, UserStore, type UserRecord } from './users';
 import { SplitPool, type WorkerMessage } from './pool';
 import { gpuInfo, probeGpu, repairMesh, repairQueue } from './repair';
 import { cpuQueue, gpuQueue } from './tasks';
 import { ToolJobStore, type ToolJob } from './toolJobs';
-import { checkStripeKey, startHeartbeat, stripeFailed } from './alerts';
+import { alertOwner, checkStripeKey, startHeartbeat, stripeFailed } from './alerts';
 import { attachUser } from './auth';
 import { loadPlugins, pluginRouter, pluginWebhook } from './plugins';
 import { depthAvailable, depthConfig, dropDepthPhoto, mountDepth } from './depth';
@@ -31,7 +32,10 @@ const users = new UserStore();
 const launch = new LaunchCounter();
 const stats = new Stats();
 const image3d = new Image3dStore(
-  (job) => log(`[image3d ${job.id}] done: ${job.result?.faces} faces, ${job.result?.seconds} s`),
+  (job) => {
+    log(`[image3d ${job.id}] done: ${job.result?.faces} faces, ${job.result?.seconds} s`);
+    notifyEnd('ready', job, job.mode ?? 'figure', image3d.unseenFor(job.id), config.paidTtlDays, () => image3d.update(job, {}));
+  },
   (job) => {
     // A failed figure paid with credits gives them back.
     if (job.paidVia === 'credits' && job.credits) {
@@ -39,9 +43,51 @@ const image3d = new Image3dStore(
       image3d.update(job, { credits: undefined });
       log(`[image3d ${job.id}] credits refunded`);
     }
+    if (job.paidVia === 'stripe') refundToDo(`image → 3D ${job.id}`, job.email, job.priceCents, job.error);
+    notifyEnd('failed', job, job.mode ?? 'figure', image3d.unseenFor(job.id), config.paidTtlDays, () => image3d.update(job, {}));
   },
 );
 image3d.priority = (job) => users.isBusiness(users.get(job.uid));
+// The owner hears when ComfyUI stops answering: always, unless it was paused on purpose (IMAGE3D_ENABLED=false) and
+// nobody waits. Paid jobs meanwhile wait for it (IMAGE3D_HOLD_HOURS).
+image3d.onEngineDown = (held, minutes) => {
+  if (held === 0 && process.env.IMAGE3D_ENABLED === 'false') return;
+  const who = held === 0 ? '' : held === 1 ? ' : 1 génération payée attend' : ` : ${held} générations payées attendent`;
+  void alertOwner(
+    held ? 'engine-down-held' : 'engine-down',
+    `Image → 3D en panne depuis ${minutes} min${who}`,
+    `ComfyUI (${config.comfyHealthUrl}) ne répond plus depuis ${minutes} minutes : image → 3D, figurine cadeau et texte → 3D attendent.\n\n` +
+      (held
+        ? `${held === 1 ? 'Une génération payée attend' : `${held} générations payées attendent`} dans la file. Elles partent toutes seules dès que ComfyUI répond ; ` +
+          `après ${config.image3dHoldHours} h elles échouent, les crédits sont rendus et les clients reçoivent un e-mail.\n\n`
+        : 'Personne n’attend pour l’instant : les clients peuvent quand même commander, leur génération attend la reprise.\n\n') +
+      `À faire : relancer ComfyUI (start-backend.cmd relance tout, voir docs/OPERATIONS.md). Si c’est une pause voulue, IMAGE3D_ENABLED=false dans .env : ` +
+      `tu ne reçois alors cet e-mail que si des clients attendent.\nProchaine alerte de ce type au plus tôt dans 6 h.`,
+    log,
+  );
+};
+
+/** A card payment for work that failed: the owner refunds it in Stripe (the terms promise it). */
+function refundToDo(what: string, email: string | undefined, cents: number, error: string | undefined) {
+  void alertOwner(
+    'refund:' + what,
+    `Remboursement à faire : ${what}`,
+    `Un calcul payé par carte a échoué (${error ?? 'erreur'}) : ${what}, ${(cents / 100).toFixed(2)} €, client ${email ?? 'inconnu'}.\n\n` +
+      `Les conditions promettent le remboursement : Stripe → Paiements → retrouver le paiement → Rembourser. Le client a reçu un e-mail qui lui dit de nous écrire.`,
+    log,
+  );
+}
+
+/**
+ * E-mails the customer at the end of a GPU job when the page is not open any more (no poll for 90 s) or when the job
+ * had to wait for the service. Only to a verified address, once per job.
+ */
+function notifyEnd(kind: 'ready' | 'failed', job: Notifiable, work: Work, unseenMs: number, keepDays: number, save: () => void) {
+  const m = endMail(kind, job, work, unseenMs, keepDays);
+  if (!m) return;
+  save();
+  void mailCustomer(m.to, m, log);
+}
 const startedAt = Date.now();
 const pricingNow = () => ({
   ...config.pricing,
@@ -90,6 +136,11 @@ const toolJobs = new ToolJobStore(
   },
   log,
 );
+
+toolJobs.onFinish = (job) => {
+  if (job.tool !== 'scan') return;
+  notifyEnd(job.status === 'done' ? 'ready' : 'failed', job, 'scan', toolJobs.unseenFor(job.id), 7, () => toolJobs.save(job));
+};
 
 // ---------- pool ----------
 const pool = new SplitPool(config.workers, (m: WorkerMessage) => {
@@ -337,7 +388,8 @@ app.post('/api/stripe/webhook', express.raw({ type: '*/*', limit: '1mb' }), (req
 // ---------- API ----------
 app.get('/api/health', async (_req, res) => {
   const gpu = gpuInfo();
-  const image3dUp = await engineAvailable();
+  const image3dState = await engineState();
+  const image3dUp = image3dState === 'up';
   res.json({
     ok: true,
     version: VERSION,
@@ -350,7 +402,7 @@ app.get('/api/health', async (_req, res) => {
     gpu: gpu.device,
     queue: pool.pending,
     repairQueue: repairQueue(),
-    image3d: { available: image3dUp, queue: image3d.pending() },
+    image3d: { available: image3dUp, state: image3dState === 'down' ? 'paused' : image3dState, queue: image3d.pending(), held: image3d.heldCount() },
     scan: { available: scanAvailable() },
     reliefHd: { available: depthAvailable() },
     step: { available: stepAvailable(), freeTriangles: stepConfig.freeTriangles, proTriangles: stepConfig.proTriangles, maxStepMB: stepConfig.maxStepMb },
@@ -691,9 +743,10 @@ function imageSize(b: Buffer, ext: 'png' | 'jpg' | 'webp'): [number, number] | n
 app.post('/api/image3d/jobs', express.raw({ type: '*/*', limit: '20mb' }), async (req, res) => {
   const who = image3dUser(req);
   if (!who) return fail(res, 401, 'login_required');
-  if (!(await engineAvailable())) return fail(res, 503, 'engine_offline');
+  // ComfyUI down (paused, restarting): the job is still taken and waits for it; only a missing engine refuses.
+  if ((await engineState()) === 'off') return fail(res, 503, 'engine_offline');
   if (rateLimited('i3d:' + who.uid + req.ip, 20)) return fail(res, 429, 'rate_limited');
-  let p: { size?: number; quality?: string; mode?: string; colors?: number; prompt?: string } = {};
+  let p: { size?: number; quality?: string; mode?: string; colors?: number; prompt?: string; lang?: string } = {};
   try {
     p = JSON.parse(Buffer.from(String(req.headers['x-params'] || 'e30'), 'base64url').toString('utf8'));
   } catch {
@@ -723,7 +776,7 @@ app.post('/api/image3d/jobs', express.raw({ type: '*/*', limit: '20mb' }), async
   const premium = isPremium({ mode, colors });
   const job = image3d.create(
     {
-      uid: who.uid, email: who.email, name, ext, sizeMm, quality, mode, colors, prompt, status: 'awaiting_payment', stage: 'awaiting_payment', fraction: 0, paid: false,
+      uid: who.uid, email: who.email, emailOk: req.user?.emailVerified === true, lang: pickLang(p.lang), name, ext, sizeMm, quality, mode, colors, prompt, status: 'awaiting_payment', stage: 'awaiting_payment', fraction: 0, paid: false,
       priceCents: config.paymentMode === 'stripe' ? (premium ? pricingNow().premiumPrice : pricingNow().figurePrice) : 0,
     },
     mode === 'text' ? null : body,
@@ -791,6 +844,7 @@ app.post('/api/image3d/jobs/:id/confirm', express.json(), async (req, res) => {
 app.get('/api/image3d/jobs/:id', async (req, res) => {
   const job = requireImage3d(req, res);
   if (!job) return;
+  image3d.seen(job.id);
   await reconcileImage3d(job);
   res.json(image3d.publicView(job));
 });
@@ -1495,7 +1549,7 @@ app.post('/api/tools/scan/jobs', express.raw({ type: () => true, limit: config.m
       paidVia = 'credits';
     }
   }
-  const job = toolJobs.create('scan', who, 'gpu', { quality, sizeMm, axis, keepGround, photos: photos.length });
+  const job = toolJobs.create('scan', { ...who, emailOk: req.user?.emailVerified === true, lang: pickLang(p.lang) }, 'gpu', { quality, sizeMm, axis, keepGround, photos: photos.length });
   const dir = toolJobs.folder(job.id);
   mkdirSync(join(dir, 'images'), { recursive: true });
   for (const n of photos) writeFileSync(join(dir, 'images', n), files[n]);
@@ -1523,6 +1577,7 @@ app.post('/api/tools/scan/jobs', express.raw({ type: () => true, limit: config.m
 
 app.get('/api/tools/jobs/:id', (req, res) => {
   const job = requireToolJob(req, res);
+  if (job) toolJobs.seen(job.id);
   if (job) res.json(toolJobs.publicView(job));
 });
 

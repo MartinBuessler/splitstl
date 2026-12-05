@@ -113,6 +113,14 @@ export const config = {
   image3dPassPer30: Number(env.IMAGE3D_PASS_PER_30 || 20),
   image3dMaxQueue: Number(env.IMAGE3D_MAX_QUEUE || 6),
   image3dTimeoutMin: Number(env.IMAGE3D_TIMEOUT_MIN || 25),
+  /** While ComfyUI is down (paused at night, crashed), paid jobs wait this long before they fail and give credits back. */
+  image3dHoldHours: Number(env.IMAGE3D_HOLD_HOURS || 24),
+  /** Jobs that may wait for the service at most (all accounts). */
+  image3dMaxHeld: Number(env.IMAGE3D_MAX_HELD || 20),
+  /** How often the engine is checked (ms): health answers and the release of waiting jobs. */
+  image3dCheckMs: Number(env.IMAGE3D_CHECK_MS || 30_000),
+  /** The owner is e-mailed when the engine has been down this long (minutes). */
+  image3dDownAlertMin: Number(env.IMAGE3D_DOWN_ALERT_MIN || 5),
   /** Shared GPU queue (every GPU tool): tasks waiting at most, per account, VRAM guard. */
   gpuMaxWaiting: Number(env.GPU_MAX_WAITING || 20),
   gpuPerUser: Number(env.GPU_PER_USER || 2),

@@ -9,7 +9,7 @@ import { followJob, jobLine } from './jobs';
 import { readCamera, type CameraInfo } from './exif';
 import { api, ApiError, type Health, type Me, type ToolJobView } from '../api';
 import { buyCredits, isSignedIn, loadMe, onAuthChange, openProDialog, requireSignIn } from '../account';
-import { locale } from '../i18n';
+import { getLang, locale } from '../i18n';
 import { formatPrice } from '../../shared/pricing';
 import { parseSTL } from '../../shared/stl';
 import { gunzip } from '../loaders';
@@ -217,7 +217,7 @@ async function generate() {
     const { zip, count, small } = await pack((i) => progress((0.5 * i) / photos.length, t('sc.preparing', { i: i + 1, n: photos.length })));
     if (count < MIN_PHOTOS) throw new ApiError(small ? 'photos_too_small' : 'too_few_images');
     if (health && zip.size > health.maxUploadMB * 1048576) throw new ApiError('file_too_large');
-    const params = { quality, sizeMm: Math.max(0, num('size', 0)), axis: ($('axis') as HTMLSelectElement).value, keepGround: ($('keep-ground') as HTMLInputElement).checked };
+    const params = { quality, sizeMm: Math.max(0, num('size', 0)), axis: ($('axis') as HTMLSelectElement).value, keepGround: ($('keep-ground') as HTMLInputElement).checked, lang: getLang() };
     trackUse('scan');
     progress(0.5, t('sc.uploading', { pct: 0, mb: fmt(zip.size / 1e6, 0) }));
     const created = await api.toolJobUpload('scan', zip, params, (f) => progress(0.5 + 0.5 * f, t('sc.uploading', { pct: Math.round(f * 100), mb: fmt(zip.size / 1e6, 0) })));

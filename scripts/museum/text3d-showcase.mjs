@@ -2,9 +2,9 @@
 //   1. The run (GPU, once, 5 Dec 2026): gpu/image3d.py --prompt-file (the sentence in tx.quote) --seed 7 --draw-only
 //      drew the figure with Z-Image-Turbo; gpu/image3d.py on that drawing (--quality standard --size 120 --seed 42, the
 //      same steps a text job runs after drawing) wrote preview.stl. The drawing was resized to
-//      public/showcase/text-dragon.webp (440 px, WEBP q86).
-//   2. This script: gzips preview.stl to public/showcase/text-dragon-preview.stl.gz (the page's viewer and free STL)
-//      and renders the model in the STL viewer tool to public/showcase/text-dragon-3d.webp.
+//      public/showcase/text-example.webp (440 px, WEBP q86).
+//   2. This script: gzips preview.stl to public/showcase/text-example-preview.stl.gz (the page's viewer and free STL)
+//      and renders the model in the STL viewer tool to public/showcase/text-example-3d.webp.
 //   Serve the build first (never the production API): node scripts/static-serve.mjs dist 8795
 //   node scripts/museum/text3d-showcase.mjs <run dir with preview.stl> [baseUrl]
 import { chromium } from 'playwright';
@@ -17,8 +17,8 @@ const base = process.argv[3] || 'http://127.0.0.1:8795';
 if (!run) throw new Error('usage: text3d-showcase.mjs <run dir> [baseUrl]');
 const stl = join(run, 'preview.stl');
 const gz = gzipSync(readFileSync(stl), { level: 9 });
-writeFileSync('public/showcase/text-dragon-preview.stl.gz', gz);
-console.log('wrote public/showcase/text-dragon-preview.stl.gz', Math.round(gz.length / 1024), 'KB');
+writeFileSync('public/showcase/text-example-preview.stl.gz', gz);
+console.log('wrote public/showcase/text-example-preview.stl.gz', Math.round(gz.length / 1024), 'KB');
 
 const args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 // Playwright's own Chromium if it is installed, else the Edge of this PC (no download).
@@ -43,6 +43,6 @@ const data = await page.evaluate(
   },
   { b64: png.toString('base64'), size: 440 },
 );
-writeFileSync('public/showcase/text-dragon-3d.webp', Buffer.from(data, 'base64'));
-console.log('wrote public/showcase/text-dragon-3d.webp', Math.round(Buffer.from(data, 'base64').length / 1024), 'KB');
+writeFileSync('public/showcase/text-example-3d.webp', Buffer.from(data, 'base64'));
+console.log('wrote public/showcase/text-example-3d.webp', Math.round(Buffer.from(data, 'base64').length / 1024), 'KB');
 await browser.close();

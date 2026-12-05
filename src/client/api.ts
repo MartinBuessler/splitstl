@@ -13,7 +13,8 @@ export interface Health {
   gpu: string | null;
   queue: number;
   maxUploadMB: number;
-  image3d?: { available: boolean; queue: number };
+  /** state: up · paused (ComfyUI down: jobs are taken and wait for it) · off (image → 3D can't run). */
+  image3d?: { available: boolean; state?: 'up' | 'paused' | 'off'; queue: number; held?: number };
   /** Photo scan (photogrammetry engine present). */
   scan?: { available: boolean };
   /** HD depth of the photo relief (Depth Anything 3 on the GPU, server/depth.ts). */
@@ -105,6 +106,11 @@ export interface Image3dJob {
   result?: { sizeMm: number[]; faces: number; volumeCm3: number | null; watertight: boolean; seconds: number; palette?: string[] };
   error?: string;
   position: number;
+  etaSec?: number;
+  /** The service is paused: the job waits for it in the queue. */
+  waitingEngine?: boolean;
+  /** The account's address is verified: an e-mail goes out at the end if the page is closed. */
+  emailNotify?: boolean;
   expiresAt: number;
 }
 
@@ -253,7 +259,7 @@ export const api = {
   },
   // ---------- image → 3D ----------
   /** `image` is null in text mode (the description goes in params.prompt). */
-  image3dCreate: async (image: Blob | null, params: { size: number; quality: string; mode?: string; colors?: number; prompt?: string }, name: string) => {
+  image3dCreate: async (image: Blob | null, params: { size: number; quality: string; mode?: string; colors?: number; prompt?: string; lang?: string }, name: string) => {
     let r: Response;
     try {
       r = await fetch(base + '/api/image3d/jobs', {

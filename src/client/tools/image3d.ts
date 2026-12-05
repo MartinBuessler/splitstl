@@ -26,10 +26,10 @@ let me: Me | null = null;
 let polling = 0;
 const $opt = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
-/** The example of each page: text to 3D shows its own dragon (a French sentence → Z-Image → TRELLIS.2). */
+/** The example of each page: text to 3D shows its own bust (a French sentence → Z-Image → TRELLIS.2). */
 const SAMPLE =
   MODE === 'text'
-    ? { url: '/showcase/text-dragon-preview.stl.gz', name: 'Dragon_text_SplitSTL.stl', badge: 'tx.exampleBadge' }
+    ? { url: '/showcase/text-example-preview.stl.gz', name: 'Roman_bust_text_SplitSTL.stl', badge: 'tx.exampleBadge' }
     : { url: '/showcase/david-preview.stl.gz', name: 'David_SMK_reconstruction_SplitSTL.stl', badge: MODE === 'gift' ? 'tg.exampleBadge' : 'ti.exampleBadge' };
 
 async function showExample() {
@@ -76,8 +76,13 @@ function render() {
   });
   $('go-pro').hidden = !!me?.pro;
   $('go-pro').textContent = t('ti.goPro');
-  const available = !!health?.image3d?.available;
-  $('offline').hidden = available || !health;
+  // paused: ComfyUI is down, but a paid generation waits for it in the queue (and the customer gets an e-mail).
+  const state = health?.image3d?.state ?? (health?.image3d?.available ? 'up' : 'off');
+  const available = state === 'up' || state === 'paused';
+  const off = $('offline');
+  off.hidden = state === 'up' || !health;
+  off.dataset.i18n = state === 'paused' ? 'ti.paused' : 'ti.offline';
+  off.textContent = t(off.dataset.i18n);
   ($('generate') as HTMLButtonElement).disabled = !ready() || !available;
   $('generate').textContent =
     !isSignedIn() && health?.authEnabled
@@ -105,15 +110,27 @@ function setProgress(job: Image3dJob) {
     job.status === 'awaiting_payment'
       ? t('ti.awaitingPayment')
       : job.status === 'queued'
-        ? job.position > 0
-          ? t('ti.queued', { n: job.position })
-          : t('ti.starting')
+        ? job.waitingEngine
+          ? t('ti.waitingEngine') + (job.position > 0 ? ' ' + t('ti.ahead', { n: job.position }) : '')
+          : job.position > 0
+            ? t('ti.queued', { n: job.position })
+            : t('ti.starting')
         : job.status === 'running'
           ? t('ti.stage.' + (['drawing', 'generating', 'cleaning', 'solidifying', 'exporting'].includes(job.stage) ? job.stage : 'generating'), { pct: Math.round(f * 100) })
           : job.status === 'done'
             ? t('ti.done')
             : t('ti.failed');
   $('progress-text').textContent = text;
+  // Long waits: say that the page may be closed (an e-mail follows when the address is verified).
+  let mail = $opt('progress-mail');
+  if (!mail) {
+    mail = document.createElement('p');
+    mail.id = 'progress-mail';
+    mail.className = 'hint';
+    $('progress-text').after(mail);
+  }
+  mail.hidden = !(job.emailNotify && (job.status === 'queued' || job.status === 'running'));
+  mail.textContent = t('ti.emailNote');
 }
 
 function swatches(palette: string[]) {
@@ -211,7 +228,7 @@ function follow(id: string) {
         notice($('msg'), t(job.error === 'engine_offline' ? 'ti.offline' : 'ti.failed'));
         return;
       }
-      polling = window.setTimeout(tick, job.status === 'running' ? 2500 : 4000);
+      polling = window.setTimeout(tick, job.status === 'running' ? 2500 : job.waitingEngine ? 15000 : 4000);
     } catch (e) {
       if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return;
       polling = window.setTimeout(tick, 6000);
@@ -231,7 +248,7 @@ async function generate() {
   btn.disabled = true;
   try {
     trackUse(PAGE);
-    const params = { size: Math.max(30, Math.min(400, num('size', 120))), quality, mode: MODE, colors: colors(), ...(MODE === 'text' ? { prompt: prompt() } : {}) };
+    const params = { size: Math.max(30, Math.min(400, num('size', 120))), quality, mode: MODE, colors: colors(), lang: getLang(), ...(MODE === 'text' ? { prompt: prompt() } : {}) };
     const job = await api.image3dCreate(MODE === 'text' ? null : image, params, MODE === 'text' ? 'text' : baseName(image!.name));
     const r = await api.image3dStart(job.id, { origin: location.origin, locale: getLang(), acceptWaiver: ($('waiver') as HTMLInputElement).checked });
     if (r.url) {

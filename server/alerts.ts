@@ -10,28 +10,41 @@ type Log = (...a: unknown[]) => void;
 const QUIET_MS = 6 * 3600_000;
 const lastSent = new Map<string, number>();
 
-export async function alertOwner(topic: string, subject: string, text: string, log: Log): Promise<boolean> {
-  const now = Date.now();
-  if (now - (lastSent.get(topic) ?? 0) < QUIET_MS) return false;
-  lastSent.set(topic, now);
-  if (!config.splitstlResendKey || !config.alertEmail) {
-    log(`[alert] (no SPLITSTL_RESEND_API_KEY) ${subject}`);
+/** Test hook: replaces the Resend call (scripts/test-hold.ts records the e-mails instead of sending them). */
+export const mailHook: { send?: (to: string, subject: string, text: string) => Promise<boolean> } = {};
+
+/** One plain-text e-mail through SplitSTL's own Resend key; false (and logged) without a key or on error. */
+export async function sendMail(to: string, subject: string, text: string, log: Log, tag = 'mail'): Promise<boolean> {
+  if (mailHook.send) return mailHook.send(to, subject, text);
+  if (!config.splitstlResendKey || !to) {
+    log(`[${tag}] (no SPLITSTL_RESEND_API_KEY) ${subject}`);
     return false;
   }
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${config.splitstlResendKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: config.splitstlMailFrom, to: [config.alertEmail], subject: `[SplitSTL] ${subject}`, text }),
+      body: JSON.stringify({ from: config.splitstlMailFrom, to: [to], subject, text }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!r.ok) throw new Error(`resend ${r.status} ${(await r.text()).slice(0, 200)}`);
-    log(`[alert] e-mail sent: ${subject}`);
+    log(`[${tag}] e-mail sent: ${subject}`);
     return true;
   } catch (e) {
-    log('[alert] e-mail error', e instanceof Error ? e.message : e);
+    log(`[${tag}] e-mail error`, e instanceof Error ? e.message : e);
     return false;
   }
+}
+
+export async function alertOwner(topic: string, subject: string, text: string, log: Log): Promise<boolean> {
+  const now = Date.now();
+  if (now - (lastSent.get(topic) ?? 0) < QUIET_MS) return false;
+  lastSent.set(topic, now);
+  if (!config.alertEmail) {
+    log(`[alert] (no ALERT_EMAIL) ${subject}`);
+    return false;
+  }
+  return sendMail(config.alertEmail, `[SplitSTL] ${subject}`, text, log, 'alert');
 }
 
 /** A visitor could not open Stripe (checkout or customer portal): logged as before, and the owner is told. */

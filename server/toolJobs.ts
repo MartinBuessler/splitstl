@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { config } from './config';
+import type { Lang } from './notify';
 import { runTool, type TaskQueue, type ToolResult } from './tasks';
 
 export type ToolJobStatus = 'queued' | 'running' | 'done' | 'error';
@@ -30,6 +31,10 @@ export interface ToolJob {
   /** Credits spent (given back when the job fails). */
   credits?: { included: number; purchased: number };
   paidVia?: string;
+  /** E-mail at the end (server/notify.ts): page language, verified address, sent once. */
+  lang?: Lang;
+  emailOk?: boolean;
+  notified?: boolean;
 }
 
 export interface ToolRun {
@@ -50,6 +55,10 @@ const KEEP_DAYS = 7;
 
 export class ToolJobStore {
   private jobs = new Map<string, ToolJob>();
+  /** Last time the page asked about a job (the end-of-job e-mail only goes to people who left). */
+  private seenAt = new Map<string, number>();
+  /** Called when a started job ends, done or failed (after onFail). */
+  onFinish: (job: ToolJob) => void = () => {};
 
   constructor(
     private queues: { gpu: TaskQueue; cpu: TaskQueue },
@@ -78,9 +87,12 @@ export class ToolJobStore {
     return join(root(), id);
   }
 
-  create(tool: string, who: { uid?: string; email?: string }, queue: 'gpu' | 'cpu', params: Record<string, unknown>, inputs: Record<string, Buffer> = {}): ToolJob {
+  create(tool: string, who: { uid?: string; email?: string; emailOk?: boolean; lang?: Lang }, queue: 'gpu' | 'cpu', params: Record<string, unknown>, inputs: Record<string, Buffer> = {}): ToolJob {
     const now = Date.now();
-    const job: ToolJob = { id: randomBytes(12).toString('base64url'), tool, uid: who.uid, email: who.email, createdAt: now, updatedAt: now, status: 'queued', stage: 'queued', fraction: 0, queue, params, files: [] };
+    const job: ToolJob = {
+      id: randomBytes(12).toString('base64url'), tool, uid: who.uid, email: who.email, createdAt: now, updatedAt: now, status: 'queued', stage: 'queued', fraction: 0, queue, params, files: [],
+      ...(who.emailOk ? { emailOk: true } : {}), ...(who.lang ? { lang: who.lang } : {}),
+    };
     mkdirSync(this.folder(job.id), { recursive: true });
     for (const [name, buf] of Object.entries(inputs)) writeFileSync(join(this.folder(job.id), name), buf);
     this.save(job);
@@ -106,6 +118,7 @@ export class ToolJobStore {
         const files = run.outputs.filter((f) => existsSync(join(dir, f)));
         this.update(job, { status: 'done', stage: 'done', fraction: 1, finishedAt: Date.now(), files, result: out });
         onDone(job, out);
+        this.onFinish(job);
       })
       .catch((e: Error & { detail?: string }) => {
         const code = /^[a-z_]+/.exec(e.message)?.[0] ?? 'tool_failed';
@@ -113,7 +126,19 @@ export class ToolJobStore {
         this.log(`[tool ${job.tool} ${job.id}] failed: ${e.message.slice(0, 200)} ${String(e.detail ?? '').slice(-300)}`);
         this.onFail(job);
         this.save(job);
+        this.onFinish(job);
       });
+  }
+
+  /** The page asked about this job just now. */
+  seen(id: string) {
+    this.seenAt.set(id, Date.now());
+  }
+
+  /** Milliseconds since the page last asked about the job (Infinity: never since the server started). */
+  unseenFor(id: string) {
+    const t = this.seenAt.get(id);
+    return t === undefined ? Infinity : Date.now() - t;
   }
 
   get(id: string) {
