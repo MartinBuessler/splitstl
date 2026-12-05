@@ -26,16 +26,22 @@ let me: Me | null = null;
 let polling = 0;
 const $opt = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
+/** The example of each page: text to 3D shows its own dragon (a French sentence → Z-Image → TRELLIS.2). */
+const SAMPLE =
+  MODE === 'text'
+    ? { url: '/showcase/text-dragon-preview.stl.gz', name: 'Dragon_text_SplitSTL.stl', badge: 'tx.exampleBadge' }
+    : { url: '/showcase/david-preview.stl.gz', name: 'David_SMK_reconstruction_SplitSTL.stl', badge: MODE === 'gift' ? 'tg.exampleBadge' : 'ti.exampleBadge' };
+
 async function showExample() {
   try {
-    const r = await fetch('/showcase/david-preview.stl.gz');
+    const r = await fetch(SAMPLE.url);
     const soup = parseSTL(await gunzip(await r.arrayBuffer()));
     if (MODE === 'gift') {
       exampleFigure = soup;
       await recompose(true);
     } else viewer.show([{ soup, color: '#b9ab8f' }], true);
     $('badge').hidden = false;
-    $('badge').textContent = t(MODE === 'gift' ? 'tg.exampleBadge' : 'ti.exampleBadge');
+    $('badge').textContent = t(SAMPLE.badge);
   } catch {
     /* the example is decoration */
   }
@@ -470,8 +476,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-credits]').forEach((b) =>
 $('go-pro').addEventListener('click', () => openProDialog(t('pro.why.image3d')));
 $('generate').addEventListener('click', () => generate());
 $opt('dl-sample')?.addEventListener('click', async () => {
-  const r = await fetch('/showcase/david-preview.stl.gz');
-  download(await gunzip(await r.arrayBuffer()), 'David_SMK_reconstruction_SplitSTL.stl', 'model/stl');
+  const r = await fetch(SAMPLE.url);
+  download(await gunzip(await r.arrayBuffer()), SAMPLE.name, 'model/stl');
 });
 onAuthChange(() => refreshMe());
 initToolPage(PAGE, render);

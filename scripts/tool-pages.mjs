@@ -95,7 +95,7 @@ const PAGES = [
       <div class="tool-stage" id="stage"><div class="stage-badge" id="badge" hidden></div>${EXAMPLE('tg.exampleCap')}</div></section>`,
   },
   {
-    file: 'text-to-3d.html', path: 'tools/text-to-3d.html', p: 'tx', script: 'image3d', kind: 'paid', name: 'Text to 3D model (STL) generator',
+    file: 'text-to-3d.html', path: 'tools/text-to-3d.html', p: 'tx', script: 'image3d', kind: 'paid', faq: 4, name: 'Text to 3D model (STL) generator',
     body: `<section class="tool-layout" data-i3d="text"><div class="tool-panel">
       <label class="field"><span data-i18n="tx.prompt"></span><textarea id="prompt" rows="3" maxlength="300" data-i18n-placeholder="tx.placeholder"></textarea></label>
       <div class="chips"><span data-i18n="tx.try"></span><button type="button" class="chip" data-prompt="a marble bust of a Roman emperor wearing a laurel wreath">Roman bust</button><button type="button" class="chip" data-prompt="a small bronze statue of a dancing satyr, ancient Greek style">Bronze satyr</button><button type="button" class="chip" data-prompt="an ancient Egyptian statue of the cat goddess Bastet, seated">Bastet</button><button type="button" class="chip" data-prompt="a medieval stone gargoyle from a Gothic cathedral">Gargoyle</button></div>
@@ -106,7 +106,11 @@ const PAGES = [
       ${RUN('tx.generate')}
       ${RESULT}
       ${HISTORY}</div>
-      <div class="tool-stage" id="stage"><div class="stage-badge" id="badge" hidden></div>${EXAMPLE('tx.exampleCap')}</div></section>`,
+      <div class="tool-stage" id="stage"><div class="stage-badge" id="badge" hidden></div>
+        <figure class="i3d-example"><img src="/showcase/text-dragon.webp" alt="" width="160" height="160" /><figcaption data-i18n="tx.exampleCap"></figcaption></figure></div></section>
+      <section class="i3d-showcase"><h2 data-i18n="tx.showTitle"></h2><p data-i18n="tx.showText"></p>
+        <div class="i3d-steps"><div><blockquote class="i3d-quote" data-i18n="tx.quote"></blockquote><span data-i18n="tx.step1"></span></div><div><img src="/showcase/text-dragon.webp" alt="" loading="lazy" width="220" height="220" /><span data-i18n="tx.step2"></span></div><div><img src="/showcase/text-dragon-3d.webp" alt="" loading="lazy" width="220" height="220" /><span data-i18n="tx.step3"></span></div></div>
+        <button class="btn" id="dl-sample" type="button" data-i18n="tx.sample"></button></section>`,
   },
   {
     file: 'photo-scan.html', path: 'tools/photo-scan.html', p: 'tsc', script: 'scan', kind: 'paid', faq: 6, name: 'Photo scan: photogrammetry from photos to a printable STL',

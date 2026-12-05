@@ -614,9 +614,28 @@ a.tool-card:hover {
   border-radius: 10px;
   background: var(--viewer-bg);
 }
+/* Text to 3D: the sentence takes the place of the first picture. */
+.i3d-steps .i3d-quote {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 8px;
+  padding: 18px;
+  border-radius: 10px;
+  background: var(--viewer-bg);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--text);
+}
 @media (max-width: 860px) {
   .i3d-steps {
     grid-template-columns: 1fr;
+  }
+  .i3d-steps .i3d-quote {
+    aspect-ratio: auto;
   }
   .i3d-example {
     width: 96px;

@@ -43,7 +43,7 @@ export const ABOUT = {
 <p>Sous licence d’usage avec conditions :</p>
 <ul>
 <li>Encodeur d’image de TRELLIS.2 : <strong>DINOv3</strong> de Meta, licence propriétaire de Meta. L’usage commercial est accordé, avec des conditions : indemnisation de Meta, respect des contrôles à l’export, aucun usage militaire.</li>
-<li>Texte en 3D : <strong>Stable Diffusion XL</strong> (Stability AI, licence CreativeML OpenRAIL++-M) pour l’image de départ. Ses restrictions d’usage sont reprises dans nos <a href="/legal.html">conditions de vente</a>.</li>
+<li>Texte en 3D : <strong>Z-Image-Turbo</strong> (Tongyi-MAI, licence Apache 2.0) pour l’image de départ, et <strong>Stable Diffusion XL</strong> (Stability AI, licence CreativeML OpenRAIL++-M) en secours. Les restrictions d’usage de SDXL sont reprises dans nos <a href="/legal.html">conditions de vente</a>.</li>
 </ul>`,
       },
       {
@@ -96,7 +96,7 @@ export const ABOUT = {
 <p>Under use licences with conditions:</p>
 <ul>
 <li>TRELLIS.2 image encoder: Meta’s <strong>DINOv3</strong>, under Meta’s own licence. Commercial use is granted, with conditions: indemnifying Meta, complying with export controls, no military use.</li>
-<li>Text to 3D: <strong>Stable Diffusion XL</strong> (Stability AI, CreativeML OpenRAIL++-M licence) for the starting image. Its use restrictions are part of our <a href="/legal.html">terms of sale</a>.</li>
+<li>Text to 3D: <strong>Z-Image-Turbo</strong> (Tongyi-MAI, Apache 2.0 licence) for the starting image, with <strong>Stable Diffusion XL</strong> (Stability AI, CreativeML OpenRAIL++-M licence) as a fallback. The use restrictions of SDXL are part of our <a href="/legal.html">terms of sale</a>.</li>
 </ul>`,
       },
       {
@@ -149,7 +149,7 @@ export const ABOUT = {
 <p>Unter Nutzungslizenzen mit Bedingungen:</p>
 <ul>
 <li>Bild-Encoder von TRELLIS.2: <strong>DINOv3</strong> von Meta, unter Metas eigener Lizenz. Die kommerzielle Nutzung ist erlaubt, mit Bedingungen: Freistellung von Meta, Einhaltung der Exportkontrollen, keine militärische Nutzung.</li>
-<li>Text zu 3D: <strong>Stable Diffusion XL</strong> (Stability AI, Lizenz CreativeML OpenRAIL++-M) für das Ausgangsbild. Ihre Nutzungsbeschränkungen sind Teil unserer <a href="/legal.html">Verkaufsbedingungen</a>.</li>
+<li>Text zu 3D: <strong>Z-Image-Turbo</strong> (Tongyi-MAI, Lizenz Apache 2.0) für das Ausgangsbild, ersatzweise <strong>Stable Diffusion XL</strong> (Stability AI, Lizenz CreativeML OpenRAIL++-M). Die Nutzungsbeschränkungen von SDXL sind Teil unserer <a href="/legal.html">Verkaufsbedingungen</a>.</li>
 </ul>`,
       },
       {

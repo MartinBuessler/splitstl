@@ -144,7 +144,7 @@ export class Image3dStore {
   enqueue(job: Image3dJob, force = true) {
     if (this.tasks.has(job.id)) return;
     this.update(job, { status: 'queued', stage: 'queued', fraction: 0 });
-    const estimate = (job.mode === 'gift' ? 330 : job.quality === 'quick' ? 130 : 220) + (job.mode === 'text' ? 40 : 0) + (job.colors ? 190 : 0);
+    const estimate = (job.mode === 'gift' ? 330 : job.quality === 'quick' ? 130 : 220) + (job.mode === 'text' ? 70 : 0) + (job.colors ? 190 : 0);
     const { id, done } = gpuQueue.submit({
       kind: 'image3d', uid: job.uid, label: job.mode ?? 'figure', priority: this.priority(job), estimateSec: estimate, force,
       minFreeMb: config.image3dMinFreeMb, timeoutMs: config.image3dTimeoutMin * 60_000,

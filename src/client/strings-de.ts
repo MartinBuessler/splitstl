@@ -455,7 +455,7 @@ export const deMain: Dict = {
   'home.studio.ams.title': 'AMS-Farben',
   'home.studio.ams.text': 'Die Figur bemalt in 4, 6 oder 8 Filamenten, für Bambu Studio, OrcaSlicer und PrusaSlicer.',
   'home.studio.relief.text': 'Ein Foto als Flachrelief: Platte, Medaillon oder Oval. Die Tiefen-KI läuft in Ihrem Browser, und ein zu kleines Foto wird auf unserer GPU ×4 vergrößert.',
-  'home.studio.foot': 'Modelle mit geprüfter kommerzieller Lizenz (TRELLIS.2, Stable Diffusion XL, Depth Anything V2). Ihre Dateien werden nie zum Training einer KI verwendet.',
+  'home.studio.foot': 'Modelle mit geprüfter kommerzieller Lizenz (TRELLIS.2, Z-Image-Turbo, Depth Anything V2). Ihre Dateien werden nie zum Training einer KI verwendet.',
   'home.studio.licences': 'Software und Lizenzen',
   'home.free.kicker': 'Kostenlose Tools',
   'home.free.title': 'Der Rest der Werkstatt, kostenlos.',

@@ -7,10 +7,11 @@ remesh) to get one watertight solid. Run with the engine's Python (E:\\PortraitC
 Modes:
   figure (default)  the photo as it is
   gift              same, "high" quality (the base and the name are added in the browser)
-  text              --prompt-file: Stable Diffusion XL first draws the figure, then TRELLIS.2 sculpts it
+  text              --prompt-file: Z-Image-Turbo (or Stable Diffusion XL) first draws the figure, then TRELLIS.2 sculpts it
   --colors N        also a multicolour 3MF for AMS / MMU (N filaments), colours read from TRELLIS.2's voxels
 
 usage: image3d.py IMAGE OUT_DIR [--quality quick|standard|high] [--size MM] [--seed N] [--colors N] [--prompt-file F]
+                  [--draw-only]   (text mode: save the drawing as IMAGE and stop; for tests)
 stdout: "PROGRESS <0..1> <stage>" lines, then one JSON line {"ok": true, ...} or {"ok": false, "error": ...}.
 """
 from __future__ import annotations
@@ -122,6 +123,19 @@ PROMPT_STYLE = ("{p}, a single collectible figurine painted in vivid colours, fu
                 "plain light grey background, soft studio light, clean silhouette, sharp details, product photo")
 NEGATIVE = "multiple objects, text, watermark, frame, cropped, cut off, background scenery, blurry, low quality, nsfw, nude"
 
+# Text -> image: Z-Image-Turbo (Tongyi-MAI, Apache 2.0, with the Qwen3-4B text encoder, Apache 2.0), 8 steps without
+# guidance, when its files are in MODELS_DIR (gpu/download_models.py zimage); else, or if it fails, SDXL as before
+# (CreativeML OpenRAIL++-M, whose use restrictions the terms of sale pass on). IMAGE3D_TEXT_MODEL=sdxl forces SDXL.
+ZIMAGE_DIR = MODELS_DIR / "z-image-turbo"
+ZIMAGE_WEIGHTS = ZIMAGE_DIR / "split_files" / "diffusion_models" / "z_image_turbo_bf16.safetensors"
+TEXT_MODEL = os.environ.get("IMAGE3D_TEXT_MODEL") or (
+    "zimage" if ZIMAGE_WEIGHTS.exists() and (ZIMAGE_DIR / "model_index.json").exists() else "sdxl")
+# Z-Image follows long instructions and has no negative prompt at guidance 0: the exclusions are said in the prompt.
+ZIMAGE_STYLE = ("{p}. A single collectible figurine painted in vivid colours, full body, centered, standing on the ground, "
+                "plain light grey background, soft studio light, clean silhouette, sharp details, product photo. "
+                "Only this one object: no text, no frame, no scenery, nothing cropped.")
+ZIMAGE_STEPS = 9  # Tongyi's setting for Turbo: 9 scheduler steps = 8 model evaluations
+
 
 _last = {"f": 0.0}
 
@@ -156,14 +170,73 @@ def free_vram() -> None:
         pass
 
 
-def text_to_image(prompt: str, out_png: Path, seed: int | None) -> None:
-    """Stable Diffusion XL (CreativeML OpenRAIL++-M) draws the figure on a white background, then leaves the GPU."""
+def text_to_image(prompt: str, out_png: Path, seed: int | None) -> str:
+    """Draws the figure on a plain background, then leaves the GPU. Returns the model that drew it."""
+    # TRELLIS may still sit in ComfyUI's VRAM: unload it first.
+    free_vram()
+    if TEXT_MODEL == "zimage":
+        try:
+            return _zimage(prompt, out_png, seed)
+        except Exception as exc:  # noqa: BLE001 - SDXL still draws the figure
+            print(f"Z-Image failed, SDXL instead: {type(exc).__name__}: {str(exc)[:300]}", file=sys.stderr, flush=True)
+            _release()
+    _sdxl(prompt, out_png, seed)
+    return "sdxl"
+
+
+def _release() -> None:
+    import torch
+
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def _zimage(prompt: str, out_png: Path, seed: int | None) -> str:
+    """Z-Image-Turbo. The bf16 transformer (12.3 GB) and text encoder (8 GB) don't fit next to other programs, so with
+    less than 15 GB free the weights stay in RAM and stream to the GPU layer by layer, overlapped with the compute
+    (diffusers group offloading); with more, each model moves to the GPU in turn."""
+    import torch
+
+    os.environ["HF_HUB_OFFLINE"] = "1"  # everything is local; never reach the Hub from a job
+    from diffusers import ZImagePipeline, ZImageTransformer2DModel
+    from diffusers.hooks import apply_group_offloading
+
+    transformer = ZImageTransformer2DModel.from_single_file(str(ZIMAGE_WEIGHTS), config=str(ZIMAGE_DIR),
+                                                            subfolder="transformer", torch_dtype=torch.bfloat16)
+    pipe = ZImagePipeline.from_pretrained(ZIMAGE_DIR, transformer=transformer, torch_dtype=torch.bfloat16)
+    free_bytes, _ = torch.cuda.mem_get_info()
+    cuda, cpu = torch.device("cuda"), torch.device("cpu")
+    if free_bytes > 15 * 1024**3:
+        pipe.enable_model_cpu_offload()
+        how = "model offload"
+    else:
+        pipe.transformer.enable_group_offload(onload_device=cuda, offload_device=cpu, offload_type="leaf_level",
+                                              use_stream=True)
+        apply_group_offloading(pipe.text_encoder, onload_device=cuda, offload_device=cpu, offload_type="leaf_level",
+                               use_stream=True)
+        pipe.vae.to(cuda)
+        how = "group offload"
+    debug_info["zimage"] = {"offload": how, "free_mb": round(free_bytes / 2**20)}
+    gen = torch.Generator("cuda").manual_seed(seed) if seed is not None else None
+    image = pipe(prompt=ZIMAGE_STYLE.format(p=prompt), num_inference_steps=ZIMAGE_STEPS, guidance_scale=0.0,
+                 width=1024, height=1024, generator=gen,
+                 callback_on_step_end=lambda p, i, t, kw: (progress(0.02 + 0.13 * (i + 1) / ZIMAGE_STEPS, "drawing"), kw)[1]
+                 ).images[0]
+    image.save(out_png)
+    del pipe, transformer
+    _release()
+    return "z-image-turbo"
+
+
+debug_info: dict = {}
+
+
+def _sdxl(prompt: str, out_png: Path, seed: int | None) -> None:
+    """Stable Diffusion XL (CreativeML OpenRAIL++-M). Other programs can hold memory too, so with less than 10 GB free
+    the pipeline keeps only the active part on the GPU (slower, same result)."""
     import torch
     from diffusers import AutoencoderKL, StableDiffusionXLPipeline
 
-    # TRELLIS may still sit in ComfyUI's VRAM: unload it first. Other programs can hold memory too, so with less than
-    # 10 GB free the pipeline keeps only the active part on the GPU (slower, same result).
-    free_vram()
     vae = AutoencoderKL.from_pretrained(MODELS_DIR / "sdxl-vae-fp16-fix", torch_dtype=torch.float16)
     pipe = StableDiffusionXLPipeline.from_pretrained(MODELS_DIR / "sdxl-base-1.0", vae=vae, torch_dtype=torch.float16,
                                                      variant="fp16", use_safetensors=True)
@@ -292,6 +365,7 @@ def main() -> int:
     ap.add_argument("--colors", type=int, default=0, help="filaments for the multicolour 3MF (0 = none)")
     ap.add_argument("--prompt-file", default="", help="text mode: the description of the figure")
     ap.add_argument("--from-glb", default="", help="skip the generation and post-process this GLB (debugging, no GPU generation)")
+    ap.add_argument("--draw-only", action="store_true", help="text mode: save the drawing as IMAGE and stop (tests)")
     args = ap.parse_args()
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -300,6 +374,7 @@ def main() -> int:
     colors = max(0, min(8, args.colors))
     t0 = time.time()
     timings: dict[str, float] = {}
+    drawn_by = None
     try:
         if not args.from_glb and not engine.is_up():
             raise engine.EngineError("engine_offline")
@@ -307,9 +382,13 @@ def main() -> int:
         lo = 0.03
         if args.prompt_file and not args.from_glb:
             prompt = Path(args.prompt_file).read_text(encoding="utf-8").strip()[:300]
-            text_to_image(prompt, Path(args.image), seed)
+            drawn_by = text_to_image(prompt, Path(args.image), seed)
             timings["draw"] = round(time.time() - t0, 1)
             lo = 0.16
+            if args.draw_only:
+                print(json.dumps({"ok": True, "image": str(args.image), "drawn_by": drawn_by, "timings": timings,
+                                  **debug_info}), flush=True)
+                return 0
         source = Path(args.image)
         if not args.from_glb:
             progress(lo, "preparing")
@@ -391,6 +470,7 @@ def main() -> int:
             "palette": palette,
             "note": note,
             "cutout": _cutout["model"] or "node default",
+            **({"drawn_by": drawn_by} if drawn_by else {}),
             "timings": {**timings, "total": round(time.time() - t0, 1)},
         }), flush=True)
         return 0
