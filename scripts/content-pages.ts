@@ -374,8 +374,9 @@ const TOOL_NAME: Record<string, Record<Lang, string>> = {
   split: { fr: 'Découpeur', en: 'Splitter', de: 'Zerleger' },
   texture: { fr: 'Texture de surface', en: 'Surface texture', de: 'Oberflächentextur' },
   gridfinity: { fr: 'Gridfinity', en: 'Gridfinity', de: 'Gridfinity' },
+  scan: { fr: 'Scan par photos', en: 'Photo scan', de: 'Foto-Scan' },
 };
-const TOOL_HREF: Record<string, string> = { image3d: '/tools/image-to-3d.html', text3d: '/tools/text-to-3d.html', relief: '/tools/photo-relief.html', lithophane: '/tools/lithophane-maker.html', repair: '/app.html', split: '/app.html', texture: '/tools/stl-surface-texture.html', gridfinity: '/tools/gridfinity-generator.html' };
+const TOOL_HREF: Record<string, string> = { image3d: '/tools/image-to-3d.html', text3d: '/tools/text-to-3d.html', relief: '/tools/photo-relief.html', lithophane: '/tools/lithophane-maker.html', repair: '/app.html', split: '/app.html', texture: '/tools/stl-surface-texture.html', gridfinity: '/tools/gridfinity-generator.html', scan: '/tools/photo-scan.html' };
 for (const l of LANGS) {
   const t = T[l], r = RESEARCH[l];
   let n = 0;

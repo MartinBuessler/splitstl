@@ -2,15 +2,19 @@
 
 Photogrammetry by AliceVision 3.3.0 (Meshroom 2025.1.0 Windows release, MPL-2.0, unmodified binaries, see
 docs/LICENSES.md): the executables of Meshroom's default "photogrammetry" graph are run one by one, headless, on
-downscaled photos and depth maps, without texturing. Then the clean-up here: the table / ground plane is found
-(RANSAC, checked against the camera positions) and cut away, floating debris dropped, the object kept, turned upright
-(ground normal = +Z), scaled, made watertight (ray-parity occupancy like gpu/image3d.py's solidify, voting only with
-upward rays so the open bottom left by the cut can't leak), decimated.
+downscaled photos and depth maps, without texturing. Meanwhile the object is segmented in up to 12 placed photos
+(BiRefNet lite through rembg, CPU). Then the clean-up here: the table / ground plane is found (RANSAC, checked against the camera
+positions) and cut away, the surface kept is the one inside the object's silhouettes in most photos (clutter and table
+edges touching the object go; masks that don't match what the cameras circled are ignored), floating debris dropped,
+the object kept, turned upright (ground normal = +Z), scaled, made watertight (ray-parity occupancy like
+gpu/image3d.py's solidify, voting only with upward rays so the open bottom left by the cut can't leak), decimated.
 
-Run with the engine's Python (E:\\PortraitChessCNC\\venv311: trimesh, open3d, scipy, scikit-image, pymeshlab, Pillow).
+Run with the engine's Python (E:\\PortraitChessCNC\\venv311: trimesh, open3d, scipy, scikit-image, pymeshlab, Pillow,
+rembg + onnxruntime).
 
 usage: scan.py --images DIR --out DIR [--quality fast|standard] [--size-mm 120 --axis longest|x|y|z] [--keep-ground]
-               [--timeout S] [--work-root DIR] [--keep-work]
+               [--masks auto|off] [--timeout S] [--work-root DIR] [--keep-work] [--from-mesh WORK_DIR]
+  --masks off    geometry only (the object = the piece the cameras look at, plus the pieces touching it).
   --size-mm      real size of the object along --axis (after it is turned upright, z = height). Without it the
                  model keeps the reconstruction's arbitrary units ("units": "arbitrary" in the result).
   --keep-ground  keep the support surface as a round plinth under the object instead of cutting it away (objects
@@ -64,6 +68,22 @@ PREVIEW_FACES = 60_000
 RANSAC_ITERS = 4096
 # Windows priority class of the AliceVision processes: below normal keeps the API and the desktop responsive.
 PRIORITY = {"below_normal": 0x00004000, "normal": 0x00000020}.get(os.environ.get("SCAN_PRIORITY", "below_normal"), 0x00004000)
+
+# Object masks (silhouettes): BiRefNet lite (Zheng et al. 2024, MIT; the ONNX export of rembg's release, md5-checked by
+# rembg, the same file as gpu/image3d.py's cut-out; see docs/LICENSES.md) on the CPU, ~7 s a photo at its fixed 1024 x
+# 1024 input, so only MASK_MAX_VIEWS photos spread over the turn, computed while AliceVision builds the depth maps.
+# ISNet would take 0.9 s a photo but its weights have no stated licence. The photogrammetry itself still sees the whole
+# photos (the table and the room help to place the cameras and to turn the object upright); the masks only decide which
+# surface is the object, as in a visual hull (Laurentini 1994): a point of the object falls inside its silhouette in
+# every photo, clutter and the table around it don't.
+MASK_MODEL = os.environ.get("SCAN_MASK_MODEL", "birefnet-general-lite")
+MASK_ALLOWED = {"birefnet-general-lite", "birefnet-general", "u2net"}
+MASK_MAX_VIEWS = int(os.environ.get("SCAN_MASK_VIEWS", "12"))  # photos segmented, evenly spread over the placed ones
+MASK_EDGE = 1024      # long edge of the masks (the models work at 1024 anyway)
+MASK_DILATE = 0.012   # tolerance around a silhouette, share of the long edge (calibration and mask-edge errors)
+MASK_AGREE = 0.8      # a surface point is the object when it is inside the silhouette in this share of the photos seeing it
+MASK_MIN_VIEWS = 8    # fewer usable masks: not used
+MASK_MIN_COVER = 0.6  # the kept object must cover this share of the silhouettes (median over the photos)
 
 _last = {"f": 0.0}
 
@@ -299,7 +319,176 @@ def read_cameras(sfm: Path) -> tuple[int, list[tuple[np.ndarray, np.ndarray]]]:
     return len(views), cams
 
 
-def photogrammetry(img_dir: Path, work: Path, q: dict, n_images: int, deadline: float, timings: dict) -> tuple[Path, Path]:
+def read_views(sfm: Path) -> list[dict]:
+    """Placed photos with their pinhole camera: file name, R (world->camera), centre, focal and principal point in
+    pixels, radial distortion (k1, k2, k3). AliceVision 3 stores the focal length in mm with the sensor width, and the
+    principal point as an offset from the image centre."""
+    data = json.loads(sfm.read_text(encoding="utf-8", errors="ignore"))
+    intr = {str(i.get("intrinsicId")): i for i in data.get("intrinsics", [])}
+    poses = {}
+    for p in data.get("poses", []):
+        tr = p["pose"]["transform"]
+        poses[str(p["poseId"])] = (np.array([float(v) for v in tr["rotation"]]).reshape(3, 3, order="F"),
+                                   np.array([float(v) for v in tr["center"]]))
+    out = []
+    for v in data.get("views", []):
+        ii = intr.get(str(v.get("intrinsicId")))
+        pose = poses.get(str(v.get("poseId")))
+        if ii is None or pose is None:
+            continue
+        w, h = float(ii["width"]), float(ii["height"])
+        if ii.get("focalLength") and float(ii.get("sensorWidth") or 0) > 0:
+            # sensorWidth is the sensor's long side, also for portrait photos
+            f = float(ii["focalLength"]) / float(ii["sensorWidth"]) * max(w, h)
+        elif ii.get("pxFocalLength"):
+            pf = ii["pxFocalLength"]
+            f = float(pf[0] if isinstance(pf, list) else pf)
+        else:
+            continue
+        pp = [float(x) for x in ii.get("principalPoint", [0, 0])]
+        k = [float(x) for x in ii.get("distortionParams", [])] if ii.get("distortionType") == "radialk3" else []
+        out.append({"name": Path(v.get("path", "")).name, "R": pose[0], "C": pose[1], "f": f, "cx": w / 2 + pp[0],
+                    "cy": h / 2 + pp[1], "w": w, "h": h, "k": k[:3]})
+    return out
+
+
+class Masks:
+    """Object silhouettes of up to MASK_MAX_VIEWS placed photos, in a thread (ONNX Runtime releases the GIL) so they
+    are ready when the mesh is. Cached as PNG in the work folder (one folder per model), so a --from-mesh run reuses
+    them; the photos without a mask simply don't vote."""
+
+    def __init__(self, photos: list[Path], out_dir: Path):
+        photos = sorted(photos)
+        if len(photos) > MASK_MAX_VIEWS:
+            photos = [photos[i] for i in np.round(np.linspace(0, len(photos) - 1, MASK_MAX_VIEWS)).astype(int)]
+        self.masks: dict[str, np.ndarray] = {}  # dilated by MASK_DILATE: what the votes use
+        self.raw: dict[str, np.ndarray] = {}    # as segmented: what the coverage check uses
+        self.rejected = 0
+        self.error = ""
+        self.seconds = 0.0
+        self._t = threading.Thread(target=self._run, args=(photos, out_dir), daemon=True)
+        self._t.start()
+
+    def _run(self, photos: list[Path], out_dir: Path) -> None:
+        t0 = time.time()
+        try:
+            if MASK_MODEL not in MASK_ALLOWED:
+                raise ValueError(f"mask model {MASK_MODEL} is not on the licence allowlist")
+            from PIL import Image
+            from scipy import ndimage
+
+            out_dir.mkdir(parents=True, exist_ok=True)
+            session = None
+            for p in photos:
+                f = out_dir / f"{p.stem}.png"
+                if f.exists():
+                    with Image.open(f) as im:
+                        m = np.asarray(im.convert("L")) > 127
+                else:
+                    if session is None:
+                        from rembg import new_session
+
+                        session = new_session(MASK_MODEL)
+                    from rembg import remove
+
+                    with Image.open(p) as im:
+                        im = im.convert("RGB")
+                        s = MASK_EDGE / max(im.size)
+                        if s < 1:
+                            im = im.resize((round(im.width * s), round(im.height * s)), Image.BILINEAR)
+                        mi = remove(im, session=session, only_mask=True)
+                    mi.save(f)
+                    m = np.asarray(mi) > 127
+                cover = float(m.mean())
+                if not 0.003 < cover < 0.9:  # nothing found, or the whole picture: this photo doesn't vote
+                    self.rejected += 1
+                    continue
+                r = MASK_DILATE * max(m.shape)
+                self.raw[p.name] = m
+                self.masks[p.name] = ndimage.distance_transform_edt(~m) <= r
+        except Exception as exc:  # noqa: BLE001 - masks are an improvement, never a reason to fail the scan
+            self.error = f"{type(exc).__name__}: {str(exc)[:200]}"
+        self.seconds = round(time.time() - t0, 1)
+
+    def wait(self, timeout: float) -> bool:
+        self._t.join(max(0.0, timeout))
+        return not self._t.is_alive()
+
+
+def silhouette_votes(pts: np.ndarray, views: list[dict], masks: dict[str, np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+    """For points in the mesh's frame: (photos whose silhouette contains the point, photos that see it in frame)."""
+    X = pts * np.array([1.0, -1.0, -1.0])  # mesh frame -> SfM frame (see camera_frame)
+    inside = np.zeros(len(X), np.int32)
+    seen = np.zeros(len(X), np.int32)
+    for v in views:
+        m = masks.get(v["name"])
+        if m is None:
+            continue
+        ui, vi, ok = _project(X, v, m.shape)
+        seen += ok
+        inside[ok] += m[vi[ok], ui[ok]]
+    return inside, seen
+
+
+def _project(X: np.ndarray, v: dict, shape: tuple) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Pixel (column, row) of SfM-frame points in a mask of the given shape, and whether they are in front, in frame."""
+    xc = (X - v["C"]) @ v["R"].T
+    z = xc[:, 2]
+    front = z > 1e-9
+    zs = np.where(front, z, 1.0)
+    # Far outside the field of view anyway: clipped so the distortion polynomial can't overflow.
+    x, y = np.clip(xc[:, 0] / zs, -4, 4), np.clip(xc[:, 1] / zs, -4, 4)
+    if len(v["k"]) == 3:
+        r2 = x * x + y * y
+        d = 1 + r2 * (v["k"][0] + r2 * (v["k"][1] + r2 * v["k"][2]))
+        x, y = x * d, y * d
+    s = shape[1] / v["w"]
+    ui = np.floor((v["f"] * x + v["cx"]) * s).astype(np.int64)
+    vi = np.floor((v["f"] * y + v["cy"]) * s).astype(np.int64)
+    ok = front & (ui >= 0) & (ui < shape[1]) & (vi >= 0) & (vi < shape[0])
+    return ui, vi, ok
+
+
+def mask_faces(mesh, views: list[dict], masks: "Masks", deadline: float, info: dict):
+    """Faces of the object according to the silhouettes (mesh in its OBJ frame), or None when the masks can't be used
+    (info["skipped"] says why)."""
+    if not masks.wait(deadline - time.time() - 120):
+        info["skipped"] = "not ready in time"
+        return None
+    info.update(model=MASK_MODEL, views=len(masks.masks), rejected=masks.rejected, seconds=masks.seconds)
+    if masks.error:
+        info["skipped"] = masks.error
+        return None
+    if len(masks.masks) < MASK_MIN_VIEWS:
+        info["skipped"] = f"only {len(masks.masks)} usable masks"
+        return None
+    inside, seen = silhouette_votes(np.asarray(mesh.vertices), views, masks.masks)
+    vpass = (seen >= 3) & (inside >= MASK_AGREE * seen)
+    debug(f"masks: {len(masks.masks)} views, {vpass.mean():.2f} of the vertices inside the silhouettes")
+    return vpass[mesh.faces].sum(1) >= 2
+
+
+def mask_coverage(pts: np.ndarray, views: list[dict], masks: "Masks") -> float:
+    """Median share of each silhouette covered by the projection of the kept object (points in the OBJ frame): low when
+    the masks found something else than what the cameras circled (a person behind, a poster, the wrong object)."""
+    from scipy import ndimage
+
+    X = pts * np.array([1.0, -1.0, -1.0])
+    cov = []
+    for v in views:
+        m = masks.raw.get(v["name"])
+        if m is None:
+            continue
+        ui, vi, ok = _project(X, v, m.shape)
+        hit = np.zeros(m.shape, bool)
+        hit[vi[ok], ui[ok]] = True
+        hit = ndimage.binary_closing(ndimage.binary_dilation(hit, iterations=2), iterations=3)
+        cov.append(float((hit & m).sum()) / max(1, int(m.sum())))
+    return float(np.median(cov)) if cov else 0.0
+
+
+def photogrammetry(img_dir: Path, work: Path, q: dict, n_images: int, deadline: float, timings: dict,
+                   use_masks: bool = False) -> tuple[Path, Path, "Masks | None"]:
     env = av_env(work)
     log = work / "aliceVision.log"
     sensor_db = AV_SHARE / "cameraSensors.db"
@@ -367,6 +556,10 @@ def photogrammetry(img_dir: Path, work: Path, q: dict, n_images: int, deadline: 
     if len(cams) < max(10, 0.4 * n_views):
         raise ScanError("reconstruction_failed", f"only {len(cams)} of {n_views} photos could be placed: "
                                                  "more overlap between photos, more texture, less shine")
+    masks = None
+    if use_masks:
+        placed = sorted({v["name"] for v in read_views(cameras)})
+        masks = Masks([img_dir / n for n in placed], work / f"masks-{MASK_MODEL}")
     run_step("PrepareDenseScene", "aliceVision_prepareDenseScene",
              ["--input", sfm_abc, "--outputFileType", "exr", "--output", d["dense"]] + common,
              env, log, deadline, *slice_("PrepareDenseScene"), "depth", timings)
@@ -390,7 +583,7 @@ def photogrammetry(img_dir: Path, work: Path, q: dict, n_images: int, deadline: 
              env, log, deadline, *slice_("MeshFiltering"), "meshing", timings)
     if not filtered.exists() or filtered.stat().st_size < 1000:
         raise ScanError("reconstruction_failed", "empty mesh")
-    return filtered, cameras
+    return filtered, cameras, masks
 
 
 # --------------------------------------------------------------------------------------------- geometry
@@ -683,7 +876,7 @@ def decimate(mesh, target: int):
 
 
 def postprocess(mesh_path: Path, cameras: Path, q: dict, keep_ground: bool, size_mm: float | None, axis: str,
-                timings: dict) -> tuple:
+                timings: dict, masks: "Masks | None" = None, deadline: float = float("inf")) -> tuple:
     import trimesh
 
     t0 = time.time()
@@ -691,9 +884,16 @@ def postprocess(mesh_path: Path, cameras: Path, q: dict, keep_ground: bool, size
     _, cams = read_cameras(cameras)
     sample = mesh.vertices[np.random.default_rng(0).choice(len(mesh.vertices), min(2000, len(mesh.vertices)), replace=False)]
     up, look, Cs, dist = camera_frame(cams, sample)
+    notes = []
+    mask_info: dict = {}
+    fpass = None
+    views = []
+    if masks is not None:
+        progress(0.85, "cleaning")
+        views = read_views(cameras)
+        fpass = mask_faces(mesh, views, masks, deadline, mask_info)
     progress(0.86, "cleaning")
     ground = find_ground(mesh, up, look, Cs, dist)
-    notes = []
     if ground is not None:
         n, dd, cut = ground
         R = rotation_to_z(n)
@@ -711,18 +911,43 @@ def postprocess(mesh_path: Path, cameras: Path, q: dict, keep_ground: bool, size
         mesh.apply_translation([0, 0, -z0])
         look[2] -= z0
         Cs[:, 2] -= z0
+        T[2, 3] -= z0
     # Crop to a generous sphere around the aim point first: background (walls, furniture) out.
     near = np.linalg.norm(mesh.vertices - look, axis=1) < 0.9 * dist
     fkeep = near[mesh.faces].all(1)
     mesh = trimesh.Trimesh(mesh.vertices, mesh.faces[fkeep], process=False)
     mesh.remove_unreferenced_vertices()
+    if fpass is not None:
+        fpass = fpass[fkeep]
+
+    def pick(z_min):
+        """The object: the piece the cameras look at, among the faces inside the silhouettes when the masks agree with
+        what was photographed, else among all faces."""
+        full = keep_object(mesh, look[:2], dist, z_min)
+        if fpass is None:
+            return full
+        try:
+            obj = keep_object(trimesh.Trimesh(mesh.vertices, mesh.faces[fpass], process=False), look[:2], dist, z_min)
+        except ScanError as exc:
+            mask_info["skipped"] = f"nothing inside the silhouettes ({exc.detail})"
+            return full
+        back = trimesh.transform_points(np.asarray(obj.sample(100_000)), np.linalg.inv(T))
+        cov = mask_coverage(back, views, masks)
+        mask_info.update(coverage=round(cov, 2), area_share=round(float(obj.area / max(full.area, 1e-12)), 2))
+        debug(f"masks: coverage {cov:.2f}, object area {obj.area / max(full.area, 1e-12):.2f} of the unmasked one")
+        if cov < MASK_MIN_COVER:
+            mask_info["skipped"] = f"the silhouettes show something else (coverage {cov:.2f})"
+            return full
+        mask_info["used"] = True
+        return obj
+
     if ground is not None and not keep_ground:
         # The surface just above the table goes with the table; the solid is rebuilt down to the plane (z = 0) from
         # the upward rays, so the object keeps its full height.
-        obj = keep_object(mesh, look[:2], dist, cut)
+        obj = pick(cut)
         upward, z_floor = True, 0.0
     elif ground is not None:
-        above = keep_object(mesh, look[:2], dist, cut)
+        above = pick(cut)
         c = (above.bounds[0][:2] + above.bounds[1][:2]) / 2
         radius = 0.6 * float(np.linalg.norm(above.bounds[1][:2] - above.bounds[0][:2]))
         base_t = max(0.04 * float(above.extents[2]), 2 * cut)
@@ -732,8 +957,10 @@ def postprocess(mesh_path: Path, cameras: Path, q: dict, keep_ground: bool, size
         obj = trimesh.util.concatenate([above, ground_part])
         upward, z_floor = True, -base_t
     else:
-        obj = keep_object(mesh, look[:2], dist, None)
+        obj = pick(None)
         upward, z_floor = False, None
+    if mask_info.get("skipped"):
+        notes.append(f"masks not used: {mask_info['skipped']}")
     timings["clean"] = round(time.time() - t0, 1)
     # Longest horizontal direction along X (principal axes of the footprint), centred, standing on z = 0.
     xy = obj.vertices[:, :2] - obj.vertices[:, :2].mean(0)
@@ -767,7 +994,7 @@ def postprocess(mesh_path: Path, cameras: Path, q: dict, keep_ground: bool, size
         solid.apply_scale(size_mm / max(got, 1e-9))
         scale *= size_mm / max(got, 1e-9)
     timings["solidify"] = round(time.time() - t1, 1)
-    return solid, scale, notes
+    return solid, scale, notes, mask_info
 
 
 def main() -> int:
@@ -782,6 +1009,8 @@ def main() -> int:
     ap.add_argument("--work-root", default=str(WORK_ROOT))
     ap.add_argument("--keep-work", action="store_true", help="keep the AliceVision cache (debugging)")
     ap.add_argument("--from-mesh", default="", help="skip the photogrammetry: post-process WORK_DIR from a previous --keep-work run")
+    ap.add_argument("--masks", default="auto", choices=["auto", "off"],
+                    help="auto: object silhouettes decide which surface is the object (off: geometry only)")
     args = ap.parse_args()
     q = QUALITY[args.quality]
     out = Path(args.out)
@@ -800,6 +1029,10 @@ def main() -> int:
             cameras = work / "sfm" / "cameras.sfm"
             n_views, cams = read_cameras(cameras)
             used, total = len(cams), n_views
+            masks = None
+            if args.masks == "auto":
+                placed = sorted({v["name"] for v in read_views(cameras)})
+                masks = Masks([work / "images" / n for n in placed], work / f"masks-{MASK_MODEL}")
         else:
             work.mkdir(parents=True, exist_ok=True)
             img_dir = work / "images"
@@ -811,12 +1044,13 @@ def main() -> int:
                                                   f"{sk['too_small']} too small, {sk['duplicate']} duplicates, "
                                                   f"{sk['unreadable']} unreadable)")
             progress(0.03, "preparing")
-            mesh_path, cameras = photogrammetry(img_dir, work, q, n_ok, deadline, timings)
+            mesh_path, cameras, masks = photogrammetry(img_dir, work, q, n_ok, deadline, timings, args.masks == "auto")
             used = int(timings.pop("images_used", 0))
         progress(0.84, "cleaning")
         if time.time() > deadline:
             raise ScanError("timeout", "after the reconstruction")
-        solid, scale, notes = postprocess(mesh_path, cameras, q, args.keep_ground, args.size_mm or None, args.axis, timings)
+        solid, scale, notes, mask_info = postprocess(mesh_path, cameras, q, args.keep_ground, args.size_mm or None,
+                                                     args.axis, timings, masks, deadline)
         progress(0.97, "exporting")
         stl = out / "scan.stl"
         solid.export(stl)
@@ -837,6 +1071,7 @@ def main() -> int:
             "images_used": used,
             "images_total": total,
             "quality": args.quality,
+            "masks": mask_info or None,
             "note": "; ".join(notes),
             "timings": timings,
             "seconds": round(time.time() - t0, 1),

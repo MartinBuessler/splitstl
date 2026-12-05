@@ -14,7 +14,8 @@ non-commercial must not run, and preferably not even load, in the process that s
 | ComfyUI-Trellis2 custom node (visualbruno, commit 438fe4e) | `ComfyUI\custom_nodes\ComfyUI-Trellis2` | MIT | OK, but see imports below |
 | cumesh, flex_gemm, o_voxel (TRELLIS.2 repo) | venv311 site-packages | MIT | OK |
 | DINOv3 ViT-L/16 image encoder (Meta) | `models\facebook\dinov3-vitl16-pretrain-lvd1689m` | DINOv3 License, Meta's own (not open source): commercial use granted with conditions (indemnify Meta, export controls, no ITAR, military or sanctions use) | OK with conditions; shown apart from the open licences on the About page |
-| Background removal (since 5 Dec 2026): **BiRefNet general lite** through rembg 2.0.76, named session in `gpu/image3d.py` (`IMAGE3D_CUTOUT_MODEL`, allowlist birefnet-general-lite / birefnet-general / isnet-general-use / u2net), `~\.u2net\birefnet-general-lite.onnx` (224 MB; `birefnet-general.onnx` 973 MB also there), the ONNX exports of rembg's GitHub release v0.0.0, md5-checked by rembg | CPU, before the workflow (~12 s idle CPU, up to ~30 s under load) | BiRefNet (Zheng et al., github.com/ZhengPeng7/BiRefNet) **MIT**, rembg MIT | OK. Keeps thin parts that U²-Net dropped (a dragon's wings) and has no shadow halo. The workflow's own removal is then switched off (`remove_background` false) |
+| Background removal (since 5 Dec 2026): **BiRefNet general lite** through rembg 2.0.76, named session in `gpu/image3d.py` (`IMAGE3D_CUTOUT_MODEL`, allowlist birefnet-general-lite / birefnet-general / isnet-general-use / u2net), `~\.u2net\birefnet-general-lite.onnx` (224 MB; `birefnet-general.onnx` 973 MB also there), the ONNX exports of rembg's GitHub release v0.0.0, md5-checked by rembg | CPU, before the workflow (~12 s idle CPU, up to ~30 s under load) | BiRefNet (Zheng et al., github.com/ZhengPeng7/BiRefNet) **MIT**, rembg MIT | OK (see the training-data note under "Models to avoid"). Keeps thin parts that U²-Net dropped (a dragon's wings) and has no shadow halo. The workflow's own removal is then switched off (`remove_background` false) |
+| Photo scan object masks (since 5 Dec 2026): the same **BiRefNet general lite** file, named session in `gpu/scan.py` (`SCAN_MASK_MODEL`, allowlist birefnet-general-lite / birefnet-general / u2net), on up to 12 placed photos (`SCAN_MASK_VIEWS`) | CPU, in a thread while AliceVision computes the depth maps (~7 s a photo at its fixed 1024 × 1024 input) | BiRefNet **MIT**, rembg MIT | OK (same note). ISNet (`isnet-general-use`, 0.9 s a photo) was measured and left out: github.com/xuebinqin/DIS licenses its code Apache 2.0 and names no licence for the weights |
 | Background removal, fallback: rembg 2.0.76 default U²-Net (`~\.u2net\u2net.onnx`) inside the node, when the cut-out above fails | CPU, inside the node | rembg MIT, U²-Net Apache 2.0 | OK, **only while rembg's default stays U²-Net** (see below) |
 | Stable Diffusion XL base 1.0 (text → 3D) | `E:\SplitSTL\models\sdxl-base-1.0` (our own folder) | CreativeML OpenRAIL++-M: commercial use allowed, **use restrictions must be passed on to users** (done in the terms of sale) | OK |
 | SDXL VAE fp16 fix (madebyollin) | `E:\SplitSTL\models\sdxl-vae-fp16-fix` | MIT | OK |
@@ -90,6 +91,14 @@ on first real use. A `git pull` of the custom node undoes the patch, so run the 
   birefnet-* (test: `node scripts/run-ts.mjs scripts/test-rembg-guard.ts`). Since 5 Dec 2026 gpu/image3d.py cuts the
   photo out itself with a named BiRefNet session (MIT) and sets `remove_background` false, so the default only runs
   when that cut-out fails.
+- **Training data of the cut-out models (checked 5 Dec 2026).** BiRefNet lite was trained on
+  DIS5K-TR (its Hugging Face card); ISNet too. The DIS5K terms of use (DIS5K-Dataset-Terms-of-Use.pdf in
+  github.com/xuebinqin/DIS) make the **dataset** non-commercial, for research or education only, "even after copying,
+  editing, processing", and say nothing about models trained on it. The BiRefNet authors publish the weights under
+  MIT, which is what we rely on, but whether a dataset's terms reach a model trained on
+  it is not settled. To avoid DIS5K-trained weights entirely: `IMAGE3D_CUTOUT_MODEL=u2net` and
+  `SCAN_MASK_MODEL=u2net` (U²-Net, Apache 2.0, trained on DUTS-TR; its dataset terms not checked yet), at the cost of
+  thin parts in image → 3D and in the scan masks.
 - Candidates for later, commercial-friendly: Hi3DGen (MIT, no NVIDIA libraries), Step1X-3D (Apache 2.0), UniRig (MIT),
   SAM 3 (Meta licence allows commercial use, with export restrictions), Qwen-Image (Apache 2.0), FLUX.1-schnell (Apache 2.0).
 - Replacing SDXL by **Qwen-Image** (Apache 2.0) would remove the OpenRAIL++ obligation to pass use restrictions on to
