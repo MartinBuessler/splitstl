@@ -24,3 +24,5 @@ data-render*/
 __pycache__/
 # self-hosted browser AI models (scripts/fetch-browser-models.mjs downloads them, sha256-pinned; npm run pages runs it)
 public/models/
+# OpenSCAD WebAssembly build and Liberation fonts (scripts/fetch-openscad-wasm.mjs downloads them, sha256-pinned)
+public/openscad/

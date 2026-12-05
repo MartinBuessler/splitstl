@@ -20,7 +20,7 @@ const prefix = (lang: Lang) => (lang === 'fr' ? '' : lang + '/');
 
 /** Free tool pages, prerendered in FR (/tools/…), EN (/en/tools/…) and DE (/de/tools/…). */
 const TODAY = new Date().toISOString().slice(0, 10);
-const TOOL_PAGES = ["index","image-to-3d","gift-figurine","text-to-3d","photo-scan","photo-relief","stl-viewer","stl-converter","split-stl-by-color","lithophane-maker","gridfinity-generator","logo-to-3d","parametric-parts","resin-hollowing","3d-text-generator","tolerance-test","print-quote","3d-print-calculators"].filter((n) =>
+const TOOL_PAGES = ["index","image-to-3d","gift-figurine","text-to-3d","photo-scan","photo-relief","stl-viewer","stl-converter","split-stl-by-color","lithophane-maker","gridfinity-generator","logo-to-3d","parametric-parts","resin-hollowing","3d-text-generator","tolerance-test","print-quote","3d-print-calculators","stl-surface-texture","add-text-to-stl","3d-qr-code-generator","gcode-viewer","openscad-customizer"].filter((n) =>
   existsSync(join(root, 'tools', n + '.html')),
 );
 

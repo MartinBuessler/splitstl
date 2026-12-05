@@ -37,6 +37,8 @@ const CARDS = [
   ['tolerance-test', T('tolerance'), 'Tolerance test', 'Find the right clearance for pins and fits'],
   ['print-quote', T('quote'), '3D print cost & time', 'Real slicing in your browser: time, filament, price'],
   ['3d-print-calculators', T('quote'), '3D print calculators', 'Cost, filament, e-steps, flow'],
+  ['stl-surface-texture', T('texture'), 'Surface texture', 'Knurling, wood, leather, stones or your image on an STL, bed face kept flat'],
+  ['openscad-customizer', T('openscad'), 'OpenSCAD customizer', 'Set the parameters of any .scad model and get the STL, in your browser'],
   ['home-fr', 'duo', 'Découper un STL, scanner un objet', 'Imprimez plus grand que votre plateau, et scannez en 3D avec des photos', 'fr'],
   ['home-en', 'duo', 'Split any STL, scan any object', 'Print bigger than your bed, and scan in 3D from photos', 'en'],
   ['home-de', 'duo', 'STL teilen, Objekte scannen', 'Größer drucken als das Druckbett, und 3D-Scans aus Fotos', 'de'],
@@ -48,6 +50,9 @@ const CARDS = [
   ['guides-de', T('natural'), 'Anleitungen: in Teilen drucken', 'Slicer, Stifte, Magnete, Kleben, Reparatur', 'de'],
   ['research', 'research', 'Methods and references', 'Splitting, photogrammetry and image to 3D, with the papers and code behind them'],
   ...PRINTER_PAGES.map((p) => [`printer-${p.slug}`, T('split'), p.name, `${p.bed.join(' × ')} mm · split any model to fit`]),
+  ['add-text-to-stl', T('surfacetext'), 'Text on a model', 'Emboss or engrave text or a logo, flat or wrapped on a curved surface'],
+  ['3d-qr-code-generator', T('qrcode'), '3D printed QR codes', 'Wi-Fi, link and contact QR codes and signs, as a two-colour 3MF'],
+  ['gcode-viewer', T('gcode'), 'G-code viewer', 'Every layer, speeds, print time and filament, read in your browser'],
 ];
 
 const dataUrl = (file) => {
@@ -95,7 +100,7 @@ p{font-size:23px;line-height:1.38;color:#50555d;margin-top:18px}
 
 const only = process.argv.slice(2);
 mkdirSync('public/og', { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [name, file, title, sub, lang = 'en'] of CARDS) {
   if (only.length && !only.some((o) => name.startsWith(o))) continue;

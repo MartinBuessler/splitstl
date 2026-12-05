@@ -55,7 +55,52 @@ pcfg.ENGINES["splitstl-color"] = {**pcfg.ENGINES["trellis2"], "template": WORKFL
 _submit = engine._submit
 
 
+# Background removal is done here, with a named model, instead of by rembg's default inside the ComfyUI node:
+# - licence: newer rembg releases default to RMBG-2.0 (CC BY-NC); see the guard in scripts/licence-guard.mjs;
+# - quality: U²-Net (the 2.0.76 default) drops thin parts (a dragon's wings) and keeps shadow halos.
+# BiRefNet (Zheng et al. 2024, MIT; ONNX exports from rembg's releases, md5-checked by rembg) on the CPU, ~12 s for
+# the lite version (Swin-T). When it can't run, the node's own removal stays on (guarded default, U²-Net).
+CUTOUT_MODEL = os.environ.get("IMAGE3D_CUTOUT_MODEL", "birefnet-general-lite")
+CUTOUT_ALLOWED = {"birefnet-general-lite", "birefnet-general", "isnet-general-use", "u2net"}
+_cutout = {"done": False, "model": None}
+
+
+def cut_out(src: Path, work: Path) -> Path:
+    """The image the workflow should load: src when it already has its own transparency, else an RGBA PNG cut out
+    with CUTOUT_MODEL. On any failure (or an implausible mask) src, with the node's own removal left on."""
+    from PIL import Image
+
+    try:
+        im = Image.open(src)
+        im.load()
+        if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
+            alpha = np.asarray(im.convert("RGBA"))[:, :, 3]
+            if (alpha < 250).mean() > 0.02:
+                _cutout.update(done=True, model="own alpha")
+                return src
+        if CUTOUT_MODEL not in CUTOUT_ALLOWED:
+            raise ValueError(f"cut-out model {CUTOUT_MODEL} is not on the licence allowlist")
+        from rembg import new_session, remove
+
+        cut = remove(im.convert("RGB"), session=new_session(CUTOUT_MODEL))
+        cover = float((np.asarray(cut)[:, :, 3] > 128).mean())
+        if not 0.01 < cover < 0.98:
+            raise ValueError(f"implausible mask ({cover:.1%} of the picture)")
+        dst = work / "cutout.png"
+        cut.save(dst)
+        _cutout.update(done=True, model=CUTOUT_MODEL)
+        return dst
+    except Exception as exc:  # noqa: BLE001 - the node's own background removal is the fallback
+        print(f"cut-out skipped: {type(exc).__name__}: {str(exc)[:200]}", file=sys.stderr, flush=True)
+        return src
+
+
 def guarded_submit(prompt: dict, client_id: str) -> str:
+    if _cutout["done"]:
+        # The picture is already cut out: the preprocessing node only crops and pads it.
+        for n in prompt.values():
+            if n.get("class_type") == "Trellis2PreProcessImage":
+                n["inputs"]["remove_background"] = False
     extra = sorted({n.get("class_type", "?") for n in prompt.values()} - ALLOWED_NODES)
     # The unwrap node bakes textures with nvdiffrast unless it samples colours on the vertices.
     bakes = [k for k, n in prompt.items() if n.get("class_type") == "Trellis2UnWrapAndRasterizer" and n.get("inputs", {}).get("bake_on_vertices") is not True]
@@ -68,7 +113,8 @@ engine._submit = guarded_submit
 
 QUALITY = {
     # TRELLIS steps / guidance / resolution, and the remesh density
-    "quick": ({"steps": 8, "guidance": 5.0, "resolution": 512}, 220, 120_000),
+    # quick: fewer steps at 1024 (the Trellis2 cascade node only accepts 1024 or 1536 since its December update)
+    "quick": ({"steps": 8, "guidance": 5.0, "resolution": 1024}, 220, 120_000),
     "standard": ({"steps": 12, "guidance": 7.5, "resolution": 1024}, 320, 200_000),
     "high": ({"steps": 25, "guidance": 9.0, "resolution": 1024}, 400, 300_000),
 }
@@ -264,16 +310,24 @@ def main() -> int:
             text_to_image(prompt, Path(args.image), seed)
             timings["draw"] = round(time.time() - t0, 1)
             lo = 0.16
+        source = Path(args.image)
+        if not args.from_glb:
+            progress(lo, "preparing")
+            t_cut = time.time()
+            source = cut_out(source, out)
+            timings["cutout"] = round(time.time() - t_cut, 1)
         expected = {"quick": 130, "standard": 220, "high": 330}[args.quality] + (190 if colors else 0)
         ticker = clock_progress(lo, 0.78, expected)
         glb = args.from_glb or engine.generate_glb(
-            args.image,
+            str(source),
             seed=seed,
             progress_cb=lambda f, s: progress(lo + (0.78 - lo) * f, "generating"),
             engine="splitstl-color" if colors else "splitstl",
             gen_params={**gen, "seed": args.seed},
         )
         ticker.set()
+        if source != Path(args.image):
+            source.unlink(missing_ok=True)  # the cut-out photo is not kept with the job
         timings["generate"] = round(time.time() - t0, 1)
         free_vram()
         progress(0.8, "cleaning")
@@ -336,6 +390,7 @@ def main() -> int:
             "volume_cm3": round(float(abs(solid.volume)) / 1000, 1) if solid.is_watertight else None,
             "palette": palette,
             "note": note,
+            "cutout": _cutout["model"] or "node default",
             "timings": {**timings, "total": round(time.time() - t0, 1)},
         }), flush=True)
         return 0

@@ -56,17 +56,72 @@ export function det3(m: Mat3): number {
   );
 }
 
-/** Rotation matrix for quarter turns followed by a free rotation around Z (degrees). */
-export function modelMatrix(rot: Vec3, yaw = 0): Mat3 {
-  const q = quarterTurnMatrix(rot);
-  if (!yaw) return q;
-  const r = (yaw * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
-  return mul3([c, -s, 0, s, c, 0, 0, 0, 1], q);
+/** True when a tilt of the cut planes is set (either angle not zero). */
+export function hasTilt(tilt?: readonly number[] | null): tilt is [number, number] {
+  return !!tilt && (!!tilt[0] || !!tilt[1]);
+}
+
+/** Rotation of the cut planes in the model's frame: a turn of tilt[0]° around X, then tilt[1]° around Y. */
+export function planesMatrix(tilt: readonly number[]): Mat3 {
+  const a = (tilt[0] * Math.PI) / 180, b = (tilt[1] * Math.PI) / 180;
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+  return mul3([cb, 0, sb, 0, 1, 0, -sb, 0, cb], [1, 0, 0, 0, ca, -sa, 0, sa, ca]);
+}
+
+function transpose3(m: Mat3): Mat3 {
+  return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
+}
+
+/**
+ * Rotation matrix for quarter turns followed by a free rotation around Z (degrees). With a tilt, the model is then
+ * turned into the frame of the tilted cut planes (the inverse of their rotation), where they are axis-aligned.
+ */
+export function modelMatrix(rot: Vec3, yaw = 0, tilt?: readonly number[] | null): Mat3 {
+  let m = quarterTurnMatrix(rot);
+  if (yaw) {
+    const r = (yaw * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+    m = mul3([c, -s, 0, s, c, 0, 0, 0, 1], m);
+  }
+  if (hasTilt(tilt)) m = mul3(transpose3(planesMatrix(tilt)), m);
+  return m;
+}
+
+/**
+ * Frame of tilted cut planes, for the preview: the model's size in that frame (where the engine works and cuts are
+ * given) and the column-major 4x4 matrix taking that frame's coordinates (min corner at the origin) back to the
+ * model as displayed (quarter turns + yaw, min corner at the origin). Null without a tilt.
+ */
+export function tiltFrame(soup: Float32Array, rot: Vec3, scale: number, yaw = 0, tilt?: readonly number[] | null): { size: Vec3; matrix: number[] } | null {
+  if (!hasTilt(tilt) || !soup.length) return null;
+  const d = modelMatrix(rot, yaw);
+  const g = planesMatrix(tilt);
+  const t = transpose3(g);
+  const minD = [Infinity, Infinity, Infinity], minC = [Infinity, Infinity, Infinity], maxC = [-Infinity, -Infinity, -Infinity];
+  const p = [0, 0, 0];
+  for (let i = 0; i < soup.length; i += 3) {
+    const x = soup[i], y = soup[i + 1], z = soup[i + 2];
+    for (let r = 0; r < 3; r++) {
+      p[r] = (d[r * 3] * x + d[r * 3 + 1] * y + d[r * 3 + 2] * z) * scale;
+      if (p[r] < minD[r]) minD[r] = p[r];
+    }
+    for (let r = 0; r < 3; r++) {
+      const v = t[r * 3] * p[0] + t[r * 3 + 1] * p[1] + t[r * 3 + 2] * p[2];
+      if (v < minC[r]) minC[r] = v;
+      if (v > maxC[r]) maxC[r] = v;
+    }
+  }
+  const m = new Array(16).fill(0);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) m[c * 4 + r] = g[r * 3 + c];
+    m[12 + r] = g[r * 3] * minC[0] + g[r * 3 + 1] * minC[1] + g[r * 3 + 2] * minC[2] - minD[r];
+  }
+  m[15] = 1;
+  return { size: [maxC[0] - minC[0], maxC[1] - minC[1], maxC[2] - minC[2]], matrix: m };
 }
 
 /** Rotates and scales a triangle soup, then moves its min corner to the origin. */
-export function transformSoup(soup: Float32Array, rot: Vec3, scale: number, yaw = 0): { positions: Float32Array; size: Vec3 } {
-  const m = modelMatrix(rot, yaw);
+export function transformSoup(soup: Float32Array, rot: Vec3, scale: number, yaw = 0, tilt?: readonly number[] | null): { positions: Float32Array; size: Vec3 } {
+  const m = modelMatrix(rot, yaw, tilt);
   const out = new Float32Array(soup.length);
   const min = [Infinity, Infinity, Infinity];
   for (let i = 0; i < soup.length; i += 3) {

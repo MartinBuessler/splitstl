@@ -114,7 +114,7 @@ if (!(await serverUp())) {
   for (let i = 0; i < 60 && !(await serverUp()); i++) await new Promise(r => setTimeout(r, 500));
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined });
 const errors = [];
 try {
   check(await serverUp(), `dev server on ${BASE}`);
@@ -292,7 +292,8 @@ try {
 
   check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.slice(0, 5).join(' | ') : ''}`);
 } catch (err) {
-  check(false, `unexpected: ${err?.stack || err}`);
+  check(false, `unexpected: ${err?.stack || err}${errors.length ? `
+   page errors: ${errors.slice(0, 5).join(" | ")}` : ""}`);
 } finally {
   await browser.close();
   vite?.kill();

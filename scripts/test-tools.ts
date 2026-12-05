@@ -9,6 +9,10 @@ import { meshHealth, measureSoup, soupToMesh, writeModel } from '../src/shared/w
 import { extrude, polygonPath, roundedRect, textShapes } from '../src/client/tools/text3d';
 import { isClosed, reduceSoup } from '../src/shared/reduce';
 import { weld } from '../src/shared/geometry';
+import { COLOR_EPS, colorLithophane, separate, type ColorOptions, type RGBPicture } from '../src/shared/lithocolor';
+import { arrange, BOX, lightBox, type LightBoxOptions } from '../src/shared/lightbox';
+import { multipart3MF } from '../src/shared/multipart3mf';
+import type { MeshData } from '../src/shared/types';
 
 const wasm = await Module();
 wasm.setup();
@@ -218,4 +222,176 @@ const w0 = weld(torus);
 const okClosed = isClosed(w0.tris, w0.verts.length / 3) && !isClosed(w0.tris.slice(3), w0.verts.length / 3);
 if (!okClosed) failed = true;
 console.log(`${okClosed ? 'PASS' : 'FAIL'} isClosed: torus closed, torus minus one triangle open`);
+// ---- Colour lithophane (CMYW): every body closed, bodies touching without overlapping, thicknesses in range. ----
+{
+  const meshSoup = (m: MeshData) => {
+    const out = new Float32Array(m.indices.length * 3);
+    for (let i = 0; i < m.indices.length; i++) out.set(m.positions.subarray(m.indices[i] * 3, m.indices[i] * 3 + 3), i * 3);
+    return out;
+  };
+  const toM = (m: MeshData) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: m.positions, triVerts: m.indices }));
+  // Hues across, brightness down, a dark band and a white band: every layer goes from absent to full.
+  const rgbPic = (c: number, r: number): RGBPicture => {
+    const rgb = new Float32Array(c * r * 3);
+    for (let y = 0; y < r; y++)
+      for (let x = 0; x < c; x++) {
+        const h = (x / c) * 6, v = y < r * 0.15 ? 1 : y > r * 0.85 ? 0 : 1 - (0.7 * y) / r, s = y < r * 0.15 ? 0 : 1;
+        // HSV to RGB.
+        const k = (n: number) => {
+          const e = (n + h) % 6;
+          return v - v * s * Math.max(0, Math.min(e, 4 - e, 1));
+        };
+        rgb[(y * c + x) * 3] = k(5);
+        rgb[(y * c + x) * 3 + 1] = k(3);
+        rgb[(y * c + x) * 3 + 2] = k(1);
+      }
+    return { cols: c, rows: r, rgb };
+  };
+  const cases: [string, Partial<ColorOptions>][] = [
+    ['flat CMY', { shape: 'flat' }],
+    ['flat CMYK, fine detail', { shape: 'flat', black: true, res: 0.2 }],
+    ['curved 120° CMY', { shape: 'curved', arcDeg: 120 }],
+    ['cylinder CMYK', { shape: 'cylinder', W: 120, black: true }],
+    ['cylinder lamp, recess base', { shape: 'cylinder', W: 150, base: { mode: 'recess', light: 40 }, res: 0.4 }],
+    ['cylinder lamp, hole base', { shape: 'cylinder', W: 150, base: { mode: 'hole', light: 40 }, res: 0.4 }],
+  ];
+  for (const [label, extra] of cases) {
+    const o: ColorOptions = { shape: 'flat', W: 60, arcDeg: 120, tmin: 0.8, tmax: 2.8, layer: 0.6, black: false, border: 2, res: 0.25, maxSamples: 120_000, aspect: 4 / 3, picture: rgbPic, ...extra };
+    const r = colorLithophane(o);
+    const expectKeys = ['white', 'cyan', 'magenta', 'yellow', ...(o.black ? ['black'] : []), ...(o.base ? ['base'] : [])];
+    expect(`colour ${label}: bodies`, r.bodies.map((b) => b.key).join() === expectKeys.join(), `${r.bodies.map((b) => `${b.name} (slot ${b.slot})`).join(', ')}, grid ${r.grid.cols}×${r.grid.rows} / colour ${r.grid.ccols}×${r.grid.crows} (f=${r.grid.f})`);
+    for (const b of r.bodies) solid(`colour ${label}: ${b.name}`, meshSoup(b.mesh), 1, b.key === 'base' && o.base?.mode === 'hole' ? 1 : o.shape === 'cylinder' && b.key !== 'base' ? 1 : 0);
+    // Thickness ranges: white between tmin and tmax, each colour layer between 0 and the layer max, all reached.
+    let wMin = Infinity, wMax = -Infinity;
+    for (const t of r.white) {
+      wMin = Math.min(wMin, t);
+      wMax = Math.max(wMax, t);
+    }
+    const ranges = r.layers.map((l) => {
+      let lo = Infinity, hi = -Infinity;
+      for (const t of l.thick) {
+        lo = Math.min(lo, t);
+        hi = Math.max(hi, t);
+      }
+      return [lo, hi];
+    });
+    expect(`colour ${label}: thickness ranges`, Math.abs(wMin - o.tmin) < 0.05 && Math.abs(wMax - o.tmax) < 1e-4 && ranges.every(([lo, hi]) => lo === 0 && hi <= o.layer + 1e-6 && hi > 0.95 * o.layer),
+      `white ${wMin.toFixed(2)}–${wMax.toFixed(2)} mm, ${r.layers.map((l, i) => `${l.key} ${ranges[i][0].toFixed(2)}–${ranges[i][1].toFixed(2)}`).join(', ')} (max ${o.layer})`);
+    // Geometric thickness of each body along the stack (flat: z extent of the colour layers; curved: radial).
+    if (o.shape === 'flat') {
+      const zs = r.bodies.map((b) => measureSoup(meshSoup(b.mesh)));
+      const nCol = r.layers.length;
+      expect(`colour ${label}: stack heights`, zs[1].min[2] === 0 && zs.slice(1).every((z) => z.max[2] <= nCol * (o.layer + COLOR_EPS) + 1e-4) && Math.abs(zs[0].max[2] - zs[0].min[2]) <= o.tmax + nCol * (o.layer + COLOR_EPS) + 1e-3,
+        `colour layers up to z=${Math.max(...zs.slice(1).map((z) => z.max[2])).toFixed(2)} mm (≤ ${(nCol * (o.layer + COLOR_EPS)).toFixed(2)}), white top at ${zs[0].max[2].toFixed(2)} mm`);
+    }
+    // No overlap: the intersection of every pair has no volume; together they make one solid (they touch).
+    const ms = r.bodies.map((b) => toM(b.mesh));
+    let worst = 0, pairs = 0;
+    for (let i = 0; i < ms.length; i++)
+      for (let j = i + 1; j < ms.length; j++) {
+        const x = ms[i].intersect(ms[j]);
+        worst = Math.max(worst, x.volume());
+        x.delete();
+        pairs++;
+      }
+    const all = wasm.Manifold.union(ms);
+    const sum = ms.reduce((s, m) => s + m.volume(), 0);
+    const parts = all.decompose();
+    expect(`colour ${label}: no overlap, one object`, worst < 1e-3 && Math.abs(all.volume() - sum) < 1e-3 * sum && parts.length === 1,
+      `${pairs} pairs, largest intersection ${worst.toExponential(1)} mm3, union ${(all.volume() / 1000).toFixed(3)} vs sum ${(sum / 1000).toFixed(3)} cm3, ${parts.length} piece(s) together, size ${r.size.map((v) => v.toFixed(1)).join(' × ')} mm`);
+    for (const m of [...ms, all, ...parts]) m.delete();
+    // The 3MF: one parent object with a component per body, names, colours and filament slots for the slicers.
+    if (label === 'flat CMYK, fine detail' || label === 'cylinder lamp, recess base') {
+      const files = unzipSync(multipart3MF(r.bodies, 'Colour lithophane', 'test'));
+      const model = strFromU8(files['3D/3dmodel.model']);
+      const meshes = [...model.matchAll(/<object id="(\d+)" type="model" name="([^"]+)" pid="1" pindex="(\d+)"><mesh>([\s\S]*?)<\/mesh>/g)];
+      const comps = [...model.matchAll(/<component objectid="(\d+)"\/>/g)].map((m) => m[1]);
+      const bambu = strFromU8(files['Metadata/model_settings.config']);
+      const prusa = strFromU8(files['Metadata/Slic3r_PE_model.config']);
+      const closed = meshes.every((m) => {
+        const v = [...m[4].matchAll(/<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"\/>/g)].map((x) => [+x[1], +x[2], +x[3]]);
+        const t = [...m[4].matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"\/>/g)].map((x) => [+x[1], +x[2], +x[3]]);
+        const soup = new Float32Array(t.length * 9);
+        t.forEach((tr, i) => tr.forEach((k, j) => soup.set(v[k], i * 9 + j * 3)));
+        return meshHealth(soup).watertight;
+      });
+      const slots = [...bambu.matchAll(/<part id="(\d+)" subtype="normal_part">\s*<metadata key="name" value="([^"]+)"\/>\s*<metadata key="extruder" value="(\d+)"\/>/g)].map((m) => `${m[2]}:${m[3]}`);
+      expect(`colour ${label}: 3MF`, meshes.length === r.bodies.length && comps.length === r.bodies.length && closed && slots.length === r.bodies.length && (prusa.match(/<volume /g) ?? []).length === r.bodies.length && /<base name="Cyan" displaycolor="#00AEEFFF"\/>/.test(model),
+        `${meshes.length} mesh objects (${meshes.map((m) => m[2]).join(', ')}), parent with ${comps.length} components, all closed: ${closed}, slots ${slots.join(' ')}`);
+    }
+  }
+  // Separation: white keeps its brightness (HSV value), the colour layers its hue; grey has no colour.
+  const red = separate(1, 0, 0, true), grey = separate(0.5, 0.5, 0.5, true), dark = separate(0.02, 0.01, 0.01, true);
+  expect('colour separation', red.value === 1 && red.c === 0 && red.m === 1 && red.y === 1 && red.k === 0 && grey.c === 0 && grey.m === 0 && grey.y === 0 && dark.k > 0.8 && dark.c === 0,
+    `red → C${red.c} M${red.m} Y${red.y} K${red.k}, grey → C${grey.c} M${grey.m} Y${grey.y}, near black → K${dark.k.toFixed(2)} C${dark.c.toFixed(2)}`);
+}
+
+// ---- Framed flat lithophanes without a loop: heart, rounded frame, circle. ----
+for (const outline of ['heart', 'rect', 'circle'] as const) {
+  const r = ornamentMesh(wasm, { ...base, outline, W: 90, loop: false });
+  const s = solid(`flat lithophane, ${outline} outline (no loop)`, r.soup, 1, 0);
+  expect(`flat ${outline}: size`, Math.abs(s.size[0] - 90) < 0.5 && (outline !== 'rect' || Math.abs(s.size[1] - 90 * 0.75) < 0.5) && s.size[1] < 95,
+    `${s.size.map((v) => v.toFixed(1)).join(' × ')} mm`);
+}
+
+// ---- Light box: frame, panels and lid closed; the panels fit their grooves with the clearance. ----
+{
+  for (const [label, opts] of [
+    ['100 mm, 4 photos', { W: 100, H: 100, panels: 4 }],
+    ['80 mm, 1 photo, tight clearance, big light', { W: 80, H: 60, panels: 1, clearance: 0.15, light: 90 }],
+  ] as const) {
+    const photos = [0, 1, 2, 3].map((k) => (k < opts.panels ? picture : null));
+    const o: LightBoxOptions = { tmin: 0.8, tmax: 3, clearance: 0.3, baseH: 20, light: 40, border: 2, res: 0.5, maxSamples: 60_000, photos, ...opts };
+    const box = lightBox(wasm, o);
+    const D = box.dims;
+    for (const p of box.parts) solid(`light box ${label}: ${p.name}`, p.soup, 1);
+    const frame = box.parts.find((p) => p.kind === 'frame')!, lid = box.parts.find((p) => p.kind === 'lid')!;
+    const fM = new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: soupToMesh(frame.placed).positions, triVerts: soupToMesh(frame.placed).indices }));
+    const lM = new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: soupToMesh(lid.placed).positions, triVerts: soupToMesh(lid.placed).indices }));
+    let worst = 0, gapHit = 0, ok = true;
+    const notes: string[] = [];
+    box.parts
+      .filter((p) => p.kind === 'panel')
+      .forEach((p, k) => {
+        const pm = soupToMesh(p.placed);
+        const m = new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: pm.positions, triVerts: pm.indices }));
+        for (const other of [fM, lM]) {
+          const x = m.intersect(other);
+          worst = Math.max(worst, x.volume());
+          x.delete();
+        }
+        // The panel's box grown by the clearance (less 0.02 mm) on every side but its bottom (it rests in the groove).
+        const b = m.boundingBox();
+        const e = D.cl - 0.02;
+        const grown = wasm.Manifold.cube([b.max[0] - b.min[0] + 2 * e, b.max[1] - b.min[1] + 2 * e, b.max[2] - b.min[2] + e]).translate([b.min[0] - e, b.min[1] - e, b.min[2]]);
+        for (const other of [fM, lM]) {
+          const x = grown.intersect(other);
+          gapHit = Math.max(gapHit, x.volume());
+          x.delete();
+        }
+        const ext = measureSoup(p.soup);
+        const thick = ext.size[2], inGroove = D.post - (BOX.groove - D.cl);
+        ok &&= thick <= D.groove - 2 * D.cl + 1e-4 && Math.abs(ext.size[0] - D.Wp) < 1e-3 && Math.abs(ext.size[1] - D.Hp) < 1e-3 && inGroove > 0 && BOX.groove - D.cl >= 1;
+        if (k === 0) notes.push(`panel ${ext.size.map((v) => v.toFixed(1)).join(' × ')} mm (groove ${D.groove.toFixed(2)} mm wide, ${BOX.groove} mm deep), visible ${(D.win.x1 - D.win.x0).toFixed(1)} × ${(D.win.y1 - D.win.y0).toFixed(1)} mm`);
+        m.delete();
+        grown.delete();
+      });
+    expect(`light box ${label}: panels fit with ${D.cl} mm clearance`, ok && worst < 1e-6 && gapHit < 1e-6, `${notes.join('')}; overlap ${worst.toExponential(1)} mm3, inside the clearance ${gapHit.toExponential(1)} mm3`);
+    // Light cavity (clamped to the inside of the box), floor under it, cable notch through the back.
+    const cavity = D.light <= D.lightMax && D.light <= o.light;
+    const fs = measureSoup(frame.soup), ls = measureSoup(lid.soup);
+    expect(`light box ${label}: sizes`, cavity && Math.abs(fs.size[0] - D.W) < 1e-3 && Math.abs(fs.size[2] - (D.hb + D.H)) < 1e-3 && Math.abs(ls.size[2] - D.lidT) < 1e-3 && ls.min[2] === 0 && box.light.length === opts.panels,
+      `frame ${fs.size.map((v) => v.toFixed(1)).join(' × ')}, lid ${ls.size.map((v) => v.toFixed(1)).join(' × ')} mm, light Ø${D.light.toFixed(1)} (asked ${o.light}, max ${D.lightMax.toFixed(1)}), ${box.light.length} photo panel(s)`);
+    fM.delete();
+    lM.delete();
+    // Parts laid out for printing do not overlap.
+    const laid = arrange(box.parts);
+    const boxes = laid.map((s) => measureSoup(s));
+    let overlap = false;
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++)
+        if (boxes[i].min[0] < boxes[j].max[0] && boxes[j].min[0] < boxes[i].max[0] && boxes[i].min[1] < boxes[j].max[1] && boxes[j].min[1] < boxes[i].max[1]) overlap = true;
+    expect(`light box ${label}: print layout`, !overlap && boxes.every((b) => Math.abs(b.min[2]) < 1e-4), `${laid.length} parts side by side on z = 0`);
+  }
+}
 process.exit(failed ? 1 : 0);

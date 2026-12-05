@@ -25,7 +25,8 @@ if (!existsSync(stl('KAS434'))) throw new Error('inputs missing: node scripts/mu
 // (same geometry, only the material colour of the preview changes).
 const RECOLOUR = { '#3d7be0': '#3b5f8f', '#e8742f': '#b9ab8f', '#22a06b': '#5f7f6b', '#f25a1d': '#b0894f' };
 
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=WebGPU'] });
+// PW_CHROMIUM: a Chromium already on disk when the one matching this Playwright version is missing.
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=WebGPU'], executablePath: process.env.PW_CHROMIUM || undefined });
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2, locale: 'en-GB' });
 await ctx.addInitScript(() => { try { delete Navigator.prototype.gpu; } catch {} });
 // Keep every API call on the local server (dist/config.json may hold the live tunnel after a deploy build), never
@@ -270,6 +271,71 @@ if (want('tolerance')) {
   await page.click('#shape button[data-value="hex"]');
   await page.waitForTimeout(3000);
   await shot('tolerance');
+}
+
+// --- Surface texture: a turned vase (an amphora-like profile, written here as an STL), knurled all round with the
+// cylindrical projection; bed face and lip kept smooth.
+if (want('texture')) {
+  const vase = `${out}/texture-vase.stl`;
+  const n = 160, rings = 120, H = 100;
+  const r = (z) => 16 + 22 * Math.exp(-(((z - 40) / 28) ** 2)) + 4 * Math.exp(-(((z - H) / 6) ** 2));
+  const p = (i, k) => {
+    const z = (k / rings) * H, a = (2 * Math.PI * i) / n;
+    return [r(z) * Math.cos(a), r(z) * Math.sin(a), z];
+  };
+  const tris = [];
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < rings; k++) tris.push([p(i, k), p(i + 1, k), p(i + 1, k + 1)], [p(i, k), p(i + 1, k + 1), p(i, k + 1)]);
+    tris.push([[0, 0, 0], p(i + 1, 0), p(i, 0)], [[0, 0, H], p(i, rings), p(i + 1, rings)]);
+  }
+  const b = Buffer.alloc(84 + tris.length * 50);
+  b.writeUInt32LE(tris.length, 80);
+  tris.forEach((t, j) => t.flat().forEach((v, q) => b.writeFloatLE(v, 84 + j * 50 + 12 + q * 4)));
+  writeFileSync(vase, b);
+  await tool('stl-surface-texture');
+  await page.setInputFiles('#file', vase);
+  await page.waitForFunction(() => /·/.test(document.querySelector('#badge')?.textContent || ''), null, { timeout: 120000 });
+  await page.selectOption('#projection', 'cylinder');
+  await set('#scale', 6);
+  await set('#depth', 1.2);
+  await page.check('#flat-top');
+  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => /·/.test(document.querySelector('#badge')?.textContent || ''), null, { timeout: 120000 });
+  await shot('texture', 2500);
+}
+
+// --- QR code plate: the page's Wi-Fi plate, code raised in a second colour, caption and Wi-Fi icon below.
+if (want('qrcode')) {
+  await tool('3d-qr-code-generator');
+  await page.waitForFunction(() => !document.querySelector('#download')?.disabled, null, { timeout: 60000 });
+  await set('#wifi-ssid', 'Museum guests', 'input');
+  await page.waitForTimeout(3000);
+  await shot('qrcode');
+}
+
+// --- G-code viewer: the page's own example (an amphora) shown up to its widest layer, coloured by feature.
+if (want('gcode')) {
+  await page.goto(`${base}/en/tools/gcode-viewer.html?nobed`, { waitUntil: 'networkidle' });
+  await page.click('#sample');
+  await page.waitForFunction(() => document.querySelector('#r-layers')?.textContent?.trim() === '160', null, { timeout: 60000 });
+  await page.uncheck('#dim');
+  await page.$eval('#hi', (el) => {
+    el.value = '92';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.waitForTimeout(1500);
+  await orbit(-60, 20);
+  await shot('gcode');
+}
+
+// --- OpenSCAD customizer: the plant pot sample, twisted, with its saucer (works on a static build of the site too).
+if (want('openscad')) {
+  await page.goto(`${base}/en/tools/openscad-customizer.html?sample=pot`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.documentElement.dataset.osState === 'ok', null, { timeout: 180000 });
+  await page.locator('#params input[type=range][data-p="twist"]').fill('60');
+  await page.waitForFunction(() => !document.documentElement.dataset.osPending && document.documentElement.dataset.osState === 'ok', null, { timeout: 180000 });
+  await shot('openscad', 2500);
 }
 
 await browser.close();

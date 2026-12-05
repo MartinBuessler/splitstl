@@ -20,6 +20,16 @@ const SUITES = [
   ['image to 3D', 'node', ['scripts/e2e-image3d.mjs']],
   ['AI tools', 'node', ['scripts/e2e-ai-tools.mjs']],
   ['server tools', 'node', ['scripts/e2e-server-tools.mjs']],
+  ['surface texture', 'node', ['scripts/run-ts.mjs', 'scripts/test-texture.ts']],
+  ['surface text', 'node', ['scripts/run-ts.mjs', 'scripts/test-surface-text.ts']],
+  ['colour lithophane', 'node', ['scripts/e2e-litho-color.mjs', 'http://localhost:8791']],
+  ['gridfinity', 'node', ['scripts/run-ts.mjs', 'scripts/test-gridfinity.ts']],
+  ['gridfinity e2e', 'node', ['scripts/e2e-gridfinity-plus.mjs', 'http://localhost:8791']],
+  ['QR and G-code', 'node', ['scripts/run-ts.mjs', 'scripts/test-qr-gcode.ts']],
+  ['QR and G-code pages', 'node', ['scripts/e2e-qr-gcode.mjs', 'http://localhost:8791']],
+  ['openscad', 'node', ['scripts/run-ts.mjs', 'scripts/test-openscad.ts']],
+  ['mesh repair', 'gpu/.venv/Scripts/python.exe', ['gpu/test_repair.py', '--quick']],
+  ['repair label', 'node', ['scripts/e2e-repair.mjs']],
 ];
 const only = process.argv.slice(2);
 mkdirSync('dist-server/test-logs', { recursive: true });

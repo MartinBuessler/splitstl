@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { DEFAULT_ESTIMATE, estimatePart, estimateTotal, MATERIALS, meshArea, type EstimateSettings } from '../shared/estimate';
-import { quarterTurnMatrix, soupBounds, transformSoup } from '../shared/geometry';
+import { hasTilt, planesMatrix, quarterTurnMatrix, soupBounds, tiltFrame, transformSoup } from '../shared/geometry';
 import { autoGrid, countCells, effectiveBed, evenCuts, PRINTERS, round2, sanitizeCuts, UNITS } from '../shared/plan';
 import { DEFAULT_PRICING, exportPrice, formatPrice, type Pricing } from '../shared/pricing';
 import { parseSTL, soupToSTL } from '../shared/stl';
-import type { ConnectorType, SplitParams, SplitResult, Vec3, Warning, SplitMode } from '../shared/types';
+import type { ConnectorShape, ConnectorType, SplitParams, SplitResult, Vec3, Warning, SplitMode } from '../shared/types';
 import { api, ApiError, initApi, track, type Health, type JobView, type Me } from './api';
 import { initAccount, isSignedIn, onAuthChange, planLine, requireSignIn, setAccountPricing, subscribe } from './account';
 import { EngineCallError, EngineClient } from './engine-client';
@@ -26,7 +26,8 @@ interface ModelState {
 }
 
 type CheckState = 'none' | 'running' | 'ok' | 'repaired' | 'broken' | 'gpu';
-const repairedNames = new Set<string>();
+/** Models repaired on the GPU, with the repair method ('local' keeps the triangles, 'remesh' rebuilds from voxels). */
+const repairedNames = new Map<string, string>();
 
 const state = {
   model: null as ModelState | null,
@@ -36,6 +37,8 @@ const state = {
   rotation: [0, 0, 0] as Vec3,
   /** Free rotation around Z, degrees. */
   yaw: 0,
+  /** Tilt of the cut planes around X, then Y, degrees (grid split only). */
+  tilt: [0, 0] as [number, number],
   printer: 'bambu-p1s',
   bed: [256, 256, 256] as Vec3,
   margin: 5,
@@ -47,7 +50,7 @@ const state = {
   mode: 'grid' as SplitMode,
   orient: true,
   labels: true,
-  connector: { type: 'pins' as ConnectorType, diameter: 6, depth: 10, clearance: 0.15 },
+  connector: { type: 'pins' as ConnectorType, diameter: 6, depth: 10, clearance: 0.15, shape: 'round' as ConnectorShape },
   estimate: { ...DEFAULT_ESTIMATE } as EstimateSettings,
   preview: null as SplitResult | null,
   previewAreas: [] as number[],
@@ -110,15 +113,44 @@ function modelSize(): Vec3 {
   return sizeCache.size;
 }
 
+/** Tilt sent to the engine: grid split only (a natural-joint split chooses its own planes). */
+const activeTilt = (): [number, number] | null => (state.mode === 'grid' && hasTilt(state.tilt) ? state.tilt : null);
+
+let frameCache: { key: string; model: ModelState; frame: ReturnType<typeof tiltFrame> } | null = null;
+/** Frame of the tilted cut planes (null when untilted): the model's size in it and the matrix back to the model. */
+function cutFrame() {
+  const tilt = activeTilt();
+  if (!state.model || !tilt) return null;
+  const key = `${state.rotation.join(',')}|${state.yaw}|${scale()}|${tilt.join(',')}`;
+  if (frameCache?.key !== key || frameCache.model !== state.model)
+    frameCache = { key, model: state.model, frame: tiltFrame(state.model.soup, state.rotation, scale(), state.yaw, tilt) };
+  return frameCache.frame;
+}
+
+/** Size of the model along the cut planes' axes: what the grid and the cut positions are measured on. */
+function cutSize(): Vec3 {
+  return cutFrame()?.size ?? modelSize();
+}
+
+/** Shows the cut planes (and the parts) in the tilted frame, or untilted. */
+function applyFrame() {
+  const f = cutFrame();
+  viewer.setFrame(f?.matrix ?? null, f?.size ?? null);
+}
+
 function params(): SplitParams {
+  const tilt = activeTilt();
+  const { shape, ...connector } = state.connector;
+  const shaped = (connector.type === 'pins' || connector.type === 'pegs') && shape !== 'round';
   return {
     rotation: [...state.rotation] as Vec3,
     yaw: state.yaw,
+    ...(tilt ? { tilt: [...tilt] as [number, number] } : {}),
     scale: scale(),
     bed: [...state.bed] as Vec3,
     margin: state.margin,
     cuts: state.cuts.map((c) => [...c]) as [number[], number[], number[]],
-    connector: { ...state.connector },
+    connector: shaped ? { ...connector, shape } : connector,
     orient: state.orient,
     labels: state.labels,
     mode: state.mode,
@@ -189,7 +221,7 @@ function isFree() {
 // ---------------------------------------------------------------- cuts
 function recomputeCuts() {
   if (!state.model) return;
-  const size = modelSize();
+  const size = cutSize();
   if (state.autoGrid) state.counts = autoGrid(size, effectiveBed(state.bed, state.margin, state.connector), state.orient);
   if (!state.customCuts) state.cuts = [0, 1, 2].map((a) => evenCuts(size[a], state.counts[a])) as [number[], number[], number[]];
   else state.cuts = sanitizeCuts(state.cuts, size);
@@ -238,6 +270,7 @@ async function setModel(name: string, soup: Float32Array, keepTransform = false)
     state.pct = 100;
     state.rotation = [0, 0, 0];
     state.yaw = 0;
+    state.tilt = [0, 0];
   }
   state.customCuts = false;
   state.autoGrid = true;
@@ -286,11 +319,15 @@ async function runCheck() {
 function setCheck(c: CheckState) {
   state.check = c;
   const el = $('check-status');
+  const method = state.model ? repairedNames.get(state.model.name) : undefined;
+  const known = method === 'local' || method === 'remesh';
   const label: Record<CheckState, string> = {
-    none: '–', running: t('check.running'), ok: t('check.ok'), repaired: t('check.repaired'), broken: t('check.broken'), gpu: t('repair.done'),
+    none: '–', running: t('check.running'), ok: t('check.ok'), repaired: t('check.repaired'), broken: t('check.broken'),
+    gpu: t(known ? 'repair.done.' + method : 'repair.done'),
   };
   el.className = 'pill ' + ({ ok: 'ok', repaired: 'ok', gpu: 'ok', broken: 'err', running: '', none: '' } as Record<CheckState, string>)[c];
   el.lastElementChild!.textContent = label[c];
+  el.title = c === 'gpu' && known ? t('repair.method.' + method) : '';
   $('repair-box').hidden = !(c === 'broken' || c === 'repaired');
   $('repair-help').textContent = t(c === 'repaired' ? 'check.repaired.help' : 'check.broken.help');
   $('repair-btn').classList.toggle('btn-primary', c === 'broken');
@@ -313,7 +350,8 @@ async function repairOnGpu() {
     const body = await gzip(soupToSTL(state.model.soup));
     const res = await api.repair(body, Number(($('repair-res') as HTMLSelectElement).value));
     const soup = parseSTL(await gunzip(res.data));
-    repairedNames.add(state.model.name);
+    // The check pill then says how it was repaired: local fix (sharp edges kept) or voxel rebuild.
+    repairedNames.set(state.model.name, String(res.stats.method ?? ''));
     await setModel(state.model.name, soup, true);
   } catch (e) {
     showNotice(e instanceof ApiError && e.code === 'repair_unavailable' ? t('repair.unavailable') : t('repair.failed'));
@@ -330,6 +368,7 @@ function refreshModelView(refit = false) {
   const { positions, size } = transformSoup(state.model.soup, state.rotation, scale(), state.yaw);
   viewer.setModel(positions, size, refit);
   viewer.setBed(state.bed);
+  applyFrame();
   viewer.setCuts(viewerCuts());
   if (refit) viewer.frame();
 }
@@ -340,6 +379,7 @@ function onParamsChanged(opts: { recut?: boolean; remodel?: boolean } = {}) {
   if (opts.remodel) refreshModelView();
   else {
     viewer.setBed(state.bed);
+    applyFrame();
     viewer.setCuts(viewerCuts());
   }
   syncInputs();
@@ -386,7 +426,16 @@ function syncInputs() {
   setVal('conn-clear', state.connector.clearance);
   $('conn-fields').hidden = state.connector.type === 'none';
   const magnets = state.connector.type === 'magnets';
-  for (const [id, key] of [['conn-d-label', magnets ? 'conn.magnetD' : 'conn.diameter'], ['conn-depth-label', magnets ? 'conn.magnetT' : 'conn.depth']]) {
+  const dovetail = state.connector.type === 'dovetail';
+  const shapes = state.connector.type === 'pins' || state.connector.type === 'pegs';
+  // Dovetails are sized from each face: only the clearance is the user's.
+  $('conn-d-field').hidden = dovetail;
+  $('conn-depth-field').hidden = dovetail;
+  $('conn-shape-row').hidden = !shapes;
+  $('conn-shape-help').hidden = !shapes || state.connector.shape === 'round';
+  document.querySelectorAll<HTMLButtonElement>('#conn-shape button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.value === state.connector.shape)));
+  const hex = shapes && state.connector.shape === 'hex';
+  for (const [id, key] of [['conn-d-label', magnets ? 'conn.magnetD' : hex ? 'conn.hexD' : 'conn.diameter'], ['conn-depth-label', magnets ? 'conn.magnetT' : 'conn.depth']]) {
     $(id).dataset.i18n = key;
     $(id).textContent = t(key);
   }
@@ -394,6 +443,11 @@ function syncInputs() {
   depthInput.min = magnets ? '0.5' : '3';
   depthInput.step = magnets ? '0.5' : '1';
   setVal('yaw', state.yaw);
+  (['x', 'y'] as const).forEach((k, i) => {
+    setVal('tilt-' + k, state.tilt[i]);
+    $('tilt-' + k + '-out').textContent = fmtDeg(state.tilt[i]);
+  });
+  $('tilt-reset').hidden = !hasTilt(state.tilt);
   setVal('material', state.estimate.material);
   setVal('infill', state.estimate.infill);
   setVal('price-kg', state.estimate.pricePerKg);
@@ -408,6 +462,10 @@ function setVal(id: string, v: string | number) {
   if (document.activeElement !== el) el.value = String(v);
 }
 
+function fmtDeg(v: number) {
+  return v.toLocaleString(locale(), { maximumFractionDigits: 1 }) + '°';
+}
+
 function fmtLen(mm: number) {
   if (mm >= 1000) return (mm / 1000).toLocaleString(locale(), { maximumFractionDigits: 2 }) + ' m';
   if (mm >= 100) return (mm / 10).toLocaleString(locale(), { maximumFractionDigits: 1 }) + ' cm';
@@ -417,7 +475,7 @@ function fmtLen(mm: number) {
 let sliderSignature = '';
 function renderCutSliders() {
   const host = $('cut-sliders');
-  const size = modelSize();
+  const size = cutSize();
   const sig = state.cuts.map((c) => c.length).join(',') + '|' + size.map((v) => v.toFixed(1)).join(',');
   if (sig === sliderSignature) {
     // Only refresh values.
@@ -509,7 +567,7 @@ function showPreview(res: SplitResult) {
   const type = state.connector.type;
   const pins = type === 'pins' ? res.pins.reduce((n, p) => n + p.count, 0) : type === 'magnets' ? 2 * res.connectors.length : res.connectors.length;
   $('sum-pins').textContent = String(pins);
-  $('sum-pins-label').textContent = t(type === 'pegs' ? 'sum.pegs' : type === 'magnets' ? 'sum.magnets' : 'sum.pins');
+  $('sum-pins-label').textContent = t(type === 'pegs' ? 'sum.pegs' : type === 'magnets' ? 'sum.magnets' : type === 'dovetail' ? 'sum.dovetails' : 'sum.pins', type === 'dovetail' ? { n: pins } : undefined);
   const bad = res.parts.filter((p) => !p.fits).length;
   const fit = $('sum-fit');
   fit.className = 'sum-line ' + (bad ? 'err' : 'ok');
@@ -959,6 +1017,9 @@ function bind() {
     b.addEventListener('click', () => {
       state.mode = b.dataset.value === 'natural' ? 'natural' : 'grid';
       syncCutMode();
+      // The tilt only applies to the grid: the cut positions are measured in another frame.
+      if (hasTilt(state.tilt)) state.customCuts = false;
+      applyFrame();
       viewer.setCuts(viewerCuts());
       onParamsChanged();
     }),
@@ -999,6 +1060,37 @@ function bind() {
     state.autoGrid = false;
     onParamsChanged();
   });
+  // Tilt of the cut planes: the planes follow the slider live, the preview runs once it is let go.
+  let tiltFrameReq = 0;
+  const tiltInput = () => {
+    state.tilt = [num('tilt-x'), num('tilt-y')];
+    $('tilt-x-out').textContent = fmtDeg(state.tilt[0]);
+    $('tilt-y-out').textContent = fmtDeg(state.tilt[1]);
+    if (tiltFrameReq) return;
+    tiltFrameReq = requestAnimationFrame(() => {
+      tiltFrameReq = 0;
+      if (!state.model) return;
+      viewer.clearParts();
+      state.customCuts = false;
+      recomputeCuts();
+      applyFrame();
+      viewer.setCuts(viewerCuts());
+    });
+  };
+  const tiltChange = () => {
+    state.tilt = [num('tilt-x'), num('tilt-y')];
+    state.customCuts = false;
+    onParamsChanged();
+  };
+  for (const k of ['x', 'y']) {
+    $('tilt-' + k).addEventListener('input', tiltInput);
+    $('tilt-' + k).addEventListener('change', tiltChange);
+  }
+  $('tilt-reset').addEventListener('click', () => {
+    state.tilt = [0, 0];
+    state.customCuts = false;
+    onParamsChanged();
+  });
   $('reset-cuts').addEventListener('click', () => {
     state.customCuts = false;
     state.autoGrid = true;
@@ -1023,6 +1115,12 @@ function bind() {
 
   // Magnets and dowels have very different sizes: each kind keeps its own diameter and depth.
   const family = (type: ConnectorType): 'magnet' | 'dowel' => (type === 'magnets' ? 'magnet' : 'dowel');
+  document.querySelectorAll<HTMLButtonElement>('#conn-shape button').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.connector.shape = (b.dataset.value as ConnectorShape) || 'round';
+      onParamsChanged();
+    }),
+  );
   const savedDims = { magnet: { diameter: 6, depth: 3 }, dowel: { diameter: 6, depth: 10 } };
   let dimsFamily = family(state.connector.type);
   document.querySelectorAll<HTMLButtonElement>('#conn-type button').forEach((b) =>
@@ -1141,30 +1239,43 @@ function optimizeYaw() {
   const n = soup.length / 3;
   const stride = Math.max(1, Math.floor(n / 60000));
   const q = quarterTurnMatrix(state.rotation);
-  const xs: number[] = [], ys: number[] = [];
+  const xs: number[] = [], ys: number[] = [], zs: number[] = [];
   let zMin = Infinity, zMax = -Infinity;
   for (let i = 0; i < n; i += stride) {
     const x = soup[i * 3], y = soup[i * 3 + 1], z = soup[i * 3 + 2];
     xs.push(q[0] * x + q[1] * y + q[2] * z);
     ys.push(q[3] * x + q[4] * y + q[5] * z);
     const Z = q[6] * x + q[7] * y + q[8] * z;
+    zs.push(Z);
     if (Z < zMin) zMin = Z;
     if (Z > zMax) zMax = Z;
   }
+  // Tilted cut planes: measure the extents along their axes (the inverse of their rotation).
+  const tilt = activeTilt();
+  const g = tilt ? planesMatrix(tilt) : null;
   const sc = scale();
   const eff = effectiveBed(state.bed, state.margin, state.connector);
   const countAt = (deg: number) => {
     const r = (deg * Math.PI) / 180, c = Math.cos(r), sn = Math.sin(r);
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = zMin, z1 = zMax;
+    if (g) (z0 = Infinity), (z1 = -Infinity);
     for (let k = 0; k < xs.length; k++) {
-      const X = c * xs[k] - sn * ys[k], Y = sn * xs[k] + c * ys[k];
+      let X = c * xs[k] - sn * ys[k], Y = sn * xs[k] + c * ys[k];
+      if (g) {
+        const Z = zs[k];
+        const tx = g[0] * X + g[3] * Y + g[6] * Z, ty = g[1] * X + g[4] * Y + g[7] * Z, tz = g[2] * X + g[5] * Y + g[8] * Z;
+        X = tx;
+        Y = ty;
+        if (tz < z0) z0 = tz;
+        if (tz > z1) z1 = tz;
+      }
       if (X < x0) x0 = X;
       if (X > x1) x1 = X;
       if (Y < y0) y0 = Y;
       if (Y > y1) y1 = Y;
     }
-    const g = autoGrid([(x1 - x0) * sc, (y1 - y0) * sc, (zMax - zMin) * sc], eff, state.orient);
-    return { count: g[0] * g[1] * g[2], area: (x1 - x0) * (y1 - y0) };
+    const grid = autoGrid([(x1 - x0) * sc, (y1 - y0) * sc, (z1 - z0) * sc], eff, state.orient);
+    return { count: grid[0] * grid[1] * grid[2], area: (x1 - x0) * (y1 - y0) };
   };
   const current = countAt(state.yaw);
   let best = { deg: state.yaw, ...current };

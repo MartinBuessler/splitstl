@@ -1,6 +1,8 @@
 export type Vec3 = [number, number, number];
 export type Axis = 0 | 1 | 2;
-export type ConnectorType = 'pins' | 'pegs' | 'magnets' | 'none';
+export type ConnectorType = 'pins' | 'pegs' | 'magnets' | 'dovetail' | 'none';
+/** Cross-section of pins and pegs: round (default), hexagon (across flats = diameter) or D (round with one flat). */
+export type ConnectorShape = 'round' | 'hex' | 'd';
 
 export interface ConnectorOptions {
   type: ConnectorType;
@@ -10,6 +12,8 @@ export interface ConnectorOptions {
   depth: number;
   /** Radial clearance added to holes, in mm. */
   clearance: number;
+  /** Pins and pegs only: hexagon or D-shape so a single connector cannot turn. Default round. */
+  shape?: ConnectorShape;
 }
 
 export interface SplitParams {
@@ -17,6 +21,12 @@ export interface SplitParams {
   rotation: Vec3;
   /** Free rotation around Z in degrees, applied after the quarter turns. */
   yaw?: number;
+  /**
+   * Tilt of the cut planes in degrees: the grid of planes turns around X, then around Y, relative to the model as
+   * placed by `rotation` and `yaw`. The engine works in the planes' frame (the model turned the other way), so cuts,
+   * sizes and parts are expressed in that frame. Default [0, 0].
+   */
+  tilt?: [number, number];
   /** Uniform scale applied after rotation (unit conversion included). */
   scale: number;
   /** Printer build volume in mm. */
@@ -53,6 +63,14 @@ export interface Connector {
   depthPos: number;
   lo: Vec3;
   hi: Vec3;
+  /** Pins and pegs: cross-section shape (absent = round). */
+  shape?: ConnectorShape;
+  /**
+   * Dovetail only: the tongue sits on the `lo` part and slides along the plane at `angle` degrees from the u axis.
+   * (u, v) is the middle of the tongue, `diameter` its root width and `depthPos` its height. The groove is open towards
+   * -angle (`open` -1) or +angle (+1): the tongue slides in from that side.
+   */
+  dovetail?: { angle: number; width: number; top: number; height: number; length: number; open: 1 | -1 };
 }
 
 export interface PartResult {
@@ -77,6 +95,8 @@ export interface PinGroup {
   diameter: number;
   length: number;
   count: number;
+  /** Absent = round. */
+  shape?: ConnectorShape;
   mesh?: MeshData;
 }
 

@@ -29,7 +29,12 @@ export function validateParams(raw: unknown): SplitParams {
   if (countCells(cleanCuts) > MAX_CELLS) throw new BadRequest('too many parts');
   const c = p.connector || {};
   const type = c.type;
-  if (type !== 'pins' && type !== 'pegs' && type !== 'magnets' && type !== 'none') throw new BadRequest('invalid connector type');
+  if (type !== 'pins' && type !== 'pegs' && type !== 'magnets' && type !== 'dovetail' && type !== 'none') throw new BadRequest('invalid connector type');
+  const shape = c.shape;
+  if (shape !== undefined && shape !== 'round' && shape !== 'hex' && shape !== 'd') throw new BadRequest('invalid connector shape');
+  const tilt = p.tilt;
+  if (tilt !== undefined && (!Array.isArray(tilt) || tilt.length !== 2)) throw new BadRequest('invalid tilt');
+  const cleanTilt = tilt === undefined ? undefined : (tilt.map((v: unknown, i: number) => num(v, -90, 90, `tilt[${i}]`)) as [number, number]);
   return {
     rotation,
     scale: num(p.scale, 1e-5, 1e5, 'scale'),
@@ -41,11 +46,14 @@ export function validateParams(raw: unknown): SplitParams {
       diameter: num(c.diameter, 1.5, 40, 'diameter'),
       depth: num(c.depth, type === 'magnets' ? 0.5 : 2, 80, 'depth'),
       clearance: num(c.clearance, 0, 1.5, 'clearance'),
+      // Shapes only change pins and pegs; round is the default and stays implicit.
+      ...((type === 'pins' || type === 'pegs') && (shape === 'hex' || shape === 'd') ? { shape } : {}),
     },
     orient: Boolean(p.orient),
     labels: Boolean(p.labels),
     mode: p.mode === 'natural' ? 'natural' : 'grid',
     yaw: p.yaw === undefined ? 0 : num(p.yaw, -360, 360, 'yaw'),
+    ...(cleanTilt && (cleanTilt[0] || cleanTilt[1]) ? { tilt: cleanTilt } : {}),
     ...(p.estimate && typeof p.estimate === 'object'
       ? {
           estimate: {

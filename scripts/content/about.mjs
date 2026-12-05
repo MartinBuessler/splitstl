@@ -36,7 +36,7 @@ export const ABOUT = {
 <ul>
 <li>Découpe et booléens : <strong>manifold-3d</strong> (Apache 2.0) ; affichage 3D : <strong>three.js</strong> (MIT).</li>
 <li>Image en 3D et figurines : <strong>TRELLIS.2</strong> de Microsoft (MIT), détourage <strong>U²-Net</strong> via rembg (Apache 2.0 / MIT). Seule la géométrie est générée sur notre serveur ; les couleurs AMS sont lues directement dans le volume généré.</li>
-<li>Relief photo : <strong>Depth Anything V2 Small</strong> (Apache 2.0), exécuté dans votre navigateur et servi par notre propre site ; profondeur HD en option : <strong>Depth Anything 3 Base</strong> (Apache 2.0) sur notre GPU.</li>
+<li>Relief photo : <strong>Depth Anything V2 Small</strong> (Apache 2.0), exécuté dans votre navigateur et servi par notre propre site ; profondeur HD en option : <strong>Depth Anything 3 Mono Large</strong> (Apache 2.0) sur notre GPU.</li>
 <li>Polices des outils texte : Archivo Black, Bebas Neue, Black Ops One, Pacifico, Lobster (SIL Open Font License).</li>
 <li>Polices du site : Inter, Source Serif 4 et IBM Plex Mono (SIL Open Font License), servies depuis notre propre site.</li>
 </ul>
@@ -89,7 +89,7 @@ export const ABOUT = {
 <ul>
 <li>Splitting and booleans: <strong>manifold-3d</strong> (Apache 2.0); 3D display: <strong>three.js</strong> (MIT).</li>
 <li>Image to 3D and figurines: Microsoft <strong>TRELLIS.2</strong> (MIT), <strong>U²-Net</strong> background removal through rembg (Apache 2.0 / MIT). Our server only generates geometry; AMS colours are read straight from the generated volume.</li>
-<li>Photo relief: <strong>Depth Anything V2 Small</strong> (Apache 2.0), run in your browser and served by our own website; optional HD depth: <strong>Depth Anything 3 Base</strong> (Apache 2.0) on our GPU.</li>
+<li>Photo relief: <strong>Depth Anything V2 Small</strong> (Apache 2.0), run in your browser and served by our own website; optional HD depth: <strong>Depth Anything 3 Mono Large</strong> (Apache 2.0) on our GPU.</li>
 <li>Fonts of the text tools: Archivo Black, Bebas Neue, Black Ops One, Pacifico, Lobster (SIL Open Font License).</li>
 <li>Fonts of the site: Inter, Source Serif 4 and IBM Plex Mono (SIL Open Font License), served from our own site.</li>
 </ul>
@@ -142,7 +142,7 @@ export const ABOUT = {
 <ul>
 <li>Schneiden und Boolesche Operationen: <strong>manifold-3d</strong> (Apache 2.0); 3D-Anzeige: <strong>three.js</strong> (MIT).</li>
 <li>Bild zu 3D und Figuren: <strong>TRELLIS.2</strong> von Microsoft (MIT), Freistellen mit <strong>U²-Net</strong> über rembg (Apache 2.0 / MIT). Unser Server erzeugt nur Geometrie; AMS-Farben werden direkt aus dem erzeugten Volumen gelesen.</li>
-<li>Foto-Relief: <strong>Depth Anything V2 Small</strong> (Apache 2.0), läuft in Ihrem Browser und wird von unserer eigenen Website geladen; optionale HD-Tiefe: <strong>Depth Anything 3 Base</strong> (Apache 2.0) auf unserer GPU.</li>
+<li>Foto-Relief: <strong>Depth Anything V2 Small</strong> (Apache 2.0), läuft in Ihrem Browser und wird von unserer eigenen Website geladen; optionale HD-Tiefe: <strong>Depth Anything 3 Mono Large</strong> (Apache 2.0) auf unserer GPU.</li>
 <li>Schriften der Text-Tools: Archivo Black, Bebas Neue, Black Ops One, Pacifico, Lobster (SIL Open Font License).</li>
 <li>Schriften der Website: Inter, Source Serif 4 und IBM Plex Mono (SIL Open Font License), von unserer eigenen Website ausgeliefert.</li>
 </ul>

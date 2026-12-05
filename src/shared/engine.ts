@@ -2,11 +2,12 @@ import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { AXIS_ROTATIONS, dropOpenSheets, fillHoles, fixOrientation, type Mat3, rotatePositions, transformSoup, weld } from './geometry';
 import { cycMat, invCycMat } from './frames';
 import { type CutFace, type NaturalCut, naturalPieces } from './natural';
+import { type DovetailPlan, dovetailKeepOut, dovetailMargin, dovetailZone, dovetailProfile, dovetailSolids, DOVETAIL_TAN, isShaped, planDovetails, shapedPin, shapedPrism, shapeRadius } from './joints';
 import { sanitizeCuts } from './plan';
 
 export { cycMat };
 import type {
-  Axis, Connector, ConnectorOptions, Join, MeshData, PartResult, PinGroup, ProgressFn, SplitParams, SplitResult, Vec3, Warning,
+  Axis, Connector, ConnectorOptions, ConnectorShape, Join, MeshData, PartResult, PinGroup, ProgressFn, SplitParams, SplitResult, Vec3, Warning,
 } from './types';
 
 type Pt = [number, number];
@@ -167,7 +168,7 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
 
   try {
     progress('prepare', 0);
-    const { positions, size } = transformSoup(soup, params.rotation, params.scale, params.yaw ?? 0);
+    const { positions, size } = transformSoup(soup, params.rotation, params.scale, params.yaw ?? 0, params.tilt);
     const model = scope.keep(buildManifold(wasm, positions, warnings));
     const triangles = model.numTri();
     const volume = model.volume();
@@ -179,6 +180,8 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
     let grid: Vec3;
     let connectors: Connector[] = [];
     let joins: Join[] | undefined;
+    /** Room a groove may need along its slide: anything beyond the model. */
+    const reach = Math.hypot(size[0], size[1], size[2]) + 10;
     const raw: { m: Manifold; cell: Vec3; volume: number; faces: CutFace[] }[] = [];
     let dropped = 0;
 
@@ -198,9 +201,13 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
       cuts = [0, 1, 2].map((a) => [...new Set(found.cuts.filter((c) => c.a === a).map((c) => round3(c.at)))].sort((x, y) => x - y)) as [number[], number[], number[]];
       grid = [pieces.length, 1, 1];
       const pairs = naturalPairs(pieces, found.cuts, scope);
+      let dovetails: DovetailPlan[] = [];
       if (conn.type !== 'none' && pairs.length) {
         progress('connectors', 0);
-        connectors = naturalConnectors(model, pairs, conn, warnings, progress);
+        if (conn.type === 'dovetail') {
+          dovetails = naturalDovetails(wasm, model, pieces, pairs, conn, warnings, progress, scope);
+          connectors = dovetails.map((d) => d.conn);
+        } else connectors = naturalConnectors(model, pairs, conn, warnings, progress);
       }
       mark('connectors');
       if ((conn.type === 'pins' || conn.type === 'magnets') && connectors.length) {
@@ -219,6 +226,12 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
         for (const p of pieces) p.m = cells.get(p.cell.join(','))!;
         mark('pegs');
       }
+      if (dovetails.length) {
+        const cells = new Map(pieces.map((p) => [p.cell.join(','), p.m]));
+        connectors = applyDovetails(wasm, cells, dovetails, conn.clearance, reach, scope).map((d) => d.conn);
+        for (const p of pieces) p.m = cells.get(p.cell.join(','))!;
+        mark('dovetails');
+      }
       for (const p of pieces) raw.push({ m: p.m, cell: p.cell, volume: p.m.volume(), faces: p.faces });
       joins = pairs.map((j) => ({ axis: j.a, at: round3(j.at), lo: String(j.lo), hi: String(j.hi), connectors: connectors.filter((c) => sameCell(c.lo, pieces[j.lo].cell) && sameCell(c.hi, pieces[j.hi].cell)).length }));
     } else {
@@ -226,9 +239,13 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
       const bounds = [0, 1, 2].map((a) => [0, ...cuts[a], size[a]]);
       grid = bounds.map((b) => b.length - 1) as Vec3;
 
+      let dovetails: DovetailPlan[] = [];
       if (conn.type !== 'none' && cuts.some((c) => c.length)) {
         progress('connectors', 0);
-        connectors = placeConnectors(wasm, model, bounds, conn, warnings, progress);
+        if (conn.type === 'dovetail') {
+          dovetails = placeDovetails(wasm, model, bounds, conn, warnings, progress, scope);
+          connectors = dovetails.map((d) => d.conn);
+        } else connectors = placeConnectors(wasm, model, bounds, conn, warnings, progress);
       }
       mark('connectors');
 
@@ -245,6 +262,10 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
       if (conn.type === 'pegs' && connectors.length) {
         applyPegs(wasm, cells, connectors, conn, scope);
         mark('pegs');
+      }
+      if (dovetails.length) {
+        connectors = applyDovetails(wasm, cells, dovetails, conn.clearance, reach, scope).map((d) => d.conn);
+        mark('dovetails');
       }
 
       progress('parts', 0);
@@ -266,7 +287,28 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
     }
     if (dropped) warnings.push({ code: 'dropped_slivers', params: { count: dropped } });
     const mergedInto = new Map<number, number>();
-    const merged = mergeFragments(wasm, raw, params, scope, natural, (f, n) => mergedInto.set(f.cell[0], n.cell[0]));
+    // Dovetails slide: no crumb crosses a dovetail joint, and no crumb in the way of a dovetail (its tongue, groove or
+    // the groove's open run) is glued to either of its parts, where it would block the slide.
+    const tails = conn.type === 'dovetail' ? connectors.filter((c) => c.dovetail) : [];
+    const zones = new Map<Connector, Manifold>();
+    const zoneOf = (c: Connector) => zones.get(c) ?? zones.set(c, scope.keep(dovetailZone(wasm, c, conn.clearance, reach))).get(c)!;
+    const locked = tails.length
+      ? (f: { m: Manifold; cell: Vec3 }, into: { cell: Vec3 }) => {
+          if (tails.some((c) => (sameCell(c.lo, f.cell) && sameCell(c.hi, into.cell)) || (sameCell(c.hi, f.cell) && sameCell(c.lo, into.cell)))) return true;
+          const b = f.m.boundingBox();
+          return tails.some((c) => {
+            if (![f.cell, into.cell].some((cell) => sameCell(c.lo, cell) || sameCell(c.hi, cell))) return false;
+            const z = zoneOf(c);
+            const zb = z.boundingBox();
+            if (![0, 1, 2].every((i) => b.min[i] <= zb.max[i] && zb.min[i] <= b.max[i])) return false;
+            const x = z.intersect(f.m);
+            const hit = x.volume() > 0.01;
+            x.delete();
+            return hit;
+          });
+        }
+      : undefined;
+    const merged = mergeFragments(wasm, raw, params, scope, natural, (f, n) => mergedInto.set(f.cell[0], n.cell[0]), locked);
     if (merged) warnings.push({ code: 'merged_fragments', params: { count: merged } });
     mark('fragments');
     if (natural) {
@@ -283,7 +325,7 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
       const id = 'P' + String(i + 1).padStart(pad, '0');
       let labeled: boolean | undefined;
       if (params.labels) {
-        const engraved = engraveLabel(wasm, r.m, id, r.cell, r.faces, connectors, conn.type === 'pegs', scope);
+        const engraved = engraveLabel(wasm, r.m, id, r.cell, r.faces, connectors, conn.type === 'pegs', scope, conn.type === 'dovetail');
         labeled = !!engraved;
         if (engraved) r.m = engraved;
         else unlabeled++;
@@ -323,21 +365,26 @@ export function runSplit(wasm: ManifoldToplevel, soup: Float32Array, params: Spl
       const groups = new Map<string, PinGroup>();
       for (const c of connectors) {
         const length = Math.max(c.diameter, c.depthNeg + c.depthPos - 2 * PIN_END_GAP);
-        const key = c.diameter + '|' + length;
+        const key = c.diameter + '|' + length + (c.shape ? '|' + c.shape : '');
         const g = groups.get(key);
         if (g) g.count++;
-        else groups.set(key, { diameter: c.diameter, length, count: 1 });
+        else groups.set(key, { diameter: c.diameter, length, count: 1, ...(c.shape ? { shape: c.shape } : {}) });
       }
       for (const g of groups.values()) {
-        if (opts.forExport) g.mesh = pinMesh(wasm, g.diameter, g.length, scope);
+        if (opts.forExport) g.mesh = pinMesh(wasm, g.diameter, g.length, scope, g.shape);
         pins.push(g);
       }
       pins.sort((a, b) => b.count - a.count);
     }
     mark('pins');
 
-    const coupon =
-      opts.forExport && (conn.type === 'pins' || conn.type === 'magnets') && connectors.length ? fitCoupon(wasm, conn, connectors[0].diameter, scope) : undefined;
+    const coupon = !opts.forExport || !connectors.length
+      ? undefined
+      : conn.type === 'pins' || conn.type === 'magnets'
+        ? fitCoupon(wasm, conn, connectors[0].diameter, scope)
+        : conn.type === 'dovetail'
+          ? dovetailCoupon(wasm, conn, connectors[0], scope)
+          : undefined;
     if (joins) {
       // Pieces were numbered before sorting: name the joints with the final part IDs.
       const idOf = new Map(raw.map((r, i) => [r.cell[0], parts[i].id]));
@@ -434,6 +481,151 @@ function naturalConnectors(model: Manifold, pairs: NaturalPair[], opt: Connector
   return out;
 }
 
+/** Dovetails on every shared face of a natural split, the tongue on the piece below each plane. */
+function naturalDovetails(
+  wasm: ManifoldToplevel, model: Manifold, pieces: { m: Manifold; cell: Vec3; faces: CutFace[] }[], pairs: NaturalPair[], opt: ConnectorOptions, warnings: Warning[],
+  progress: ProgressFn, scope: Scope,
+): DovetailPlan[] {
+  const { CrossSection } = wasm;
+  const keep = <T extends { delete(): void }>(x: T) => scope.keep(x);
+  const turned = new Map<string, Manifold>();
+  const turnedOf = (i: number, a: Axis) => {
+    const key = i + ':' + a;
+    let t = turned.get(key);
+    if (!t) turned.set(key, (t = scope.keep((i < 0 ? model : pieces[i].m).transform(cycMat(a)))));
+    return t;
+  };
+  const margin = dovetailMargin(opt.clearance);
+  const box = (u0: number, v0: number, u1: number, v1: number) => keep(keep(CrossSection.square([u1 - u0, v1 - v0])).translate([u0, v0]));
+  const out: DovetailPlan[] = [];
+  let skipped = 0;
+  const seen: NaturalPair[] = [];
+  pairs.forEach((p, k) => {
+    // The same plane reached from two branches of the cut tree is listed twice: one dovetail per joint.
+    if (seen.some((q) => q.lo === p.lo && q.hi === p.hi && q.a === p.a && Math.abs(q.at - p.at) < 1e-3)) return;
+    seen.push(p);
+    const slice = (w: number) => turnedOf(w < p.at ? p.lo : p.hi, p.a).slice(w);
+    // Keep clear of the two pieces' other cut planes, where other joints come in.
+    const ua = (p.a + 1) % 3, va = (p.a + 2) % 3;
+    const rb = p.region.bounds();
+    const [u0, v0] = [rb.min[0] - 20, rb.min[1] - 20], [u1, v1] = [rb.max[0] + 20, rb.max[1] + 20];
+    const bands = [...pieces[p.lo].faces, ...pieces[p.hi].faces]
+      .filter((f) => f.a !== p.a)
+      .map((f) => (f.a === ua ? box(f.plane - margin, v0, f.plane + margin, v1) : f.a === va ? box(u0, f.plane - margin, u1, f.plane + margin) : null))
+      .filter((b): b is CrossSection => !!b);
+    const allowed = bands.length ? keep(box(u0, v0, u1, v1).subtract(keep(CrossSection.union(bands)))) : null;
+    // What a groove would cut through: the whole model around the upper piece.
+    const obstacles = (w: number) => {
+      const hb = keep(slice(w)).bounds();
+      return keep(turnedOf(-1, p.a).slice(w)).intersect(box(hb.min[0] - margin, hb.min[1] - margin, hb.max[0] + margin, hb.max[1] + margin));
+    };
+    const plans = planDovetails(wasm, p.region, p.a, p.at, p.loLen, p.hiLen, opt.clearance, slice, [p.lo, 0, 0], [p.hi, 0, 0], keep, { allowed, obstacles });
+    if (plans === null) skipped++;
+    else out.push(...plans);
+    progress('connectors', (k + 1) / pairs.length);
+  });
+  if (skipped) warnings.push({ code: 'dovetail_skipped', params: { count: skipped } });
+  return out;
+}
+
+/** Dovetails on every face of a grid split: one per face region, more when a face falls in separate islands. */
+function placeDovetails(
+  wasm: ManifoldToplevel, model: Manifold, bounds: number[][], opt: ConnectorOptions, warnings: Warning[], progress: ProgressFn, scope: Scope,
+): DovetailPlan[] {
+  const { CrossSection } = wasm;
+  const keep = <T extends { delete(): void }>(x: T) => scope.keep(x);
+  const out: DovetailPlan[] = [];
+  const totalPlanes = bounds.reduce((n, b) => n + b.length - 2, 0);
+  let planesDone = 0;
+  let skipped = 0;
+  const margin = dovetailMargin(opt.clearance);
+  const box = (u0: number, v0: number, u1: number, v1: number) => scope.keep(scope.keep(CrossSection.square([u1 - u0, v1 - v0])).translate([u0, v0]));
+  for (const a of [0, 1, 2] as Axis[]) {
+    const nCuts = bounds[a].length - 2;
+    if (nCuts <= 0) continue;
+    const ua = ((a + 1) % 3) as Axis, va = ((a + 2) % 3) as Axis;
+    const rotated = scope.keep(model.transform(cycMat(a)));
+    const slices = new Map<number, CrossSection>();
+    const sliceAt = (w: number) => {
+      const key = Math.round(w * 1000);
+      let cs = slices.get(key);
+      if (!cs) slices.set(key, (cs = scope.keep(rotated.slice(w))));
+      return cs;
+    };
+    for (let ci = 0; ci < nCuts; ci++) {
+      const at = bounds[a][ci + 1];
+      const loLen = at - bounds[a][ci];
+      const hiLen = bounds[a][ci + 2] - at;
+      const cs = sliceAt(at);
+      if (!cs.isEmpty())
+        for (let iu = 0; iu < bounds[ua].length - 1; iu++)
+          for (let iv = 0; iv < bounds[va].length - 1; iv++) {
+            const u0 = bounds[ua][iu], u1 = bounds[ua][iu + 1], v0 = bounds[va][iv], v1 = bounds[va][iv + 1];
+            const rect = scope.keep(scope.keep(CrossSection.square([u1 - u0, v1 - v0])).translate([u0, v0]));
+            const region = scope.keep(cs.intersect(rect));
+            if (region.isEmpty() || region.area() < 1) continue;
+            const lo = [0, 0, 0] as Vec3;
+            lo[a] = ci;
+            lo[ua] = iu;
+            lo[va] = iv;
+            const hi = [...lo] as Vec3;
+            hi[a] = ci + 1;
+            // Tongues keep clear of the cell's other cut planes (not of the model's outside, where grooves open).
+            const inner = (b: number[], i: number) => [b[i] + (i > 0 ? margin : 0), b[i + 1] - (i + 2 < b.length ? margin : 0)];
+            const [au0, au1] = inner(bounds[ua], iu), [av0, av1] = inner(bounds[va], iv);
+            if (au1 - au0 < 1 || av1 - av0 < 1) {
+              if (region.area() >= 40) skipped++;
+              continue;
+            }
+            const allowed = box(au0, av0, au1, av1);
+            // A groove opening towards a neighbouring cell would cut through it: count that as material in the way.
+            const around = box(u0 - margin, v0 - margin, u1 + margin, v1 + margin);
+            const plans = planDovetails(wasm, region, a, at, loLen, hiLen, opt.clearance, (w) => sliceAt(w).intersect(rect), lo, hi, keep, {
+              allowed,
+              obstacles: (w) => sliceAt(w).intersect(around),
+            });
+            if (plans === null) skipped++;
+            else out.push(...plans);
+          }
+      planesDone++;
+      progress('connectors', planesDone / totalPlanes);
+    }
+  }
+  if (skipped) warnings.push({ code: 'dovetail_skipped', params: { count: skipped } });
+  return out;
+}
+
+/** Adds each tongue to the part below its plane and cuts its groove into the part above. Returns the joints built. */
+function applyDovetails(wasm: ManifoldToplevel, cells: Map<string, Manifold>, plans: DovetailPlan[], clearance: number, reach: number, scope: Scope): DovetailPlan[] {
+  const keep = <T extends { delete(): void }>(x: T) => scope.keep(x);
+  const add = new Map<string, Manifold[]>();
+  const sub = new Map<string, Manifold[]>();
+  const push = (m: Map<string, Manifold[]>, k: string, v: Manifold) => {
+    const l = m.get(k);
+    if (l) l.push(v);
+    else m.set(k, [v]);
+  };
+  const built: DovetailPlan[] = [];
+  for (const p of plans) {
+    const lo = p.conn.lo.join(','), hi = p.conn.hi.join(',');
+    if (!cells.has(lo) || !cells.has(hi)) continue;
+    const { tongue, groove } = dovetailSolids(wasm, p, clearance, reach, keep);
+    if (tongue.isEmpty() || tongue.volume() < 1) continue;
+    push(add, lo, tongue);
+    push(sub, hi, groove);
+    built.push(p);
+  }
+  for (const [key, cell] of cells) {
+    let m = cell;
+    const a = add.get(key);
+    if (a) m = scope.keep(m.add(scope.keep(wasm.Manifold.union(a))));
+    const s = sub.get(key);
+    if (s) m = scope.keep(m.subtract(scope.keep(wasm.Manifold.union(s))));
+    cells.set(key, m);
+  }
+  return built;
+}
+
 function sameCell(a: Vec3, b: Vec3) {
   return a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 }
@@ -511,6 +703,17 @@ function applyPegs(wasm: ManifoldToplevel, cells: Map<string, Manifold>, connect
     const r = c.diameter / 2;
     const ch = Math.min(0.6, r * 0.3);
     const tip = c.at + c.depthPos - PIN_END_GAP;
+    if (isShaped(c.shape)) {
+      // Hexagonal or D-shaped peg: its socket follows the outline with the radial clearance.
+      const shaft = scope.keep(shapedPrism(wasm, c.shape, c.diameter, 0, c.axis, c.u, c.v, c.at - 1, tip - ch));
+      const cone = scope.keep(shapedPrism(wasm, c.shape, c.diameter, 0, c.axis, c.u, c.v, tip - ch, tip, 1, (r - ch) / r));
+      push(add, c.lo.join(','), scope.keep(shaft.add(cone)));
+      const k = (r + conn.clearance + CHAMFER) / (r + conn.clearance);
+      const socket = scope.keep(shapedPrism(wasm, c.shape, c.diameter, conn.clearance, c.axis, c.u, c.v, c.at - 1, c.at + c.depthPos));
+      const mouth = scope.keep(shapedPrism(wasm, c.shape, c.diameter, conn.clearance, c.axis, c.u, c.v, c.at - 0.01, c.at + CHAMFER, k, 1));
+      push(sub, c.hi.join(','), scope.keep(socket.add(mouth)));
+      continue;
+    }
     const shaft = scope.keep(axialCylinder(wasm, c.axis, c.u, c.v, c.at - 1, tip - ch, r));
     const cone = scope.keep(axialCylinder(wasm, c.axis, c.u, c.v, tip - ch, tip, r, r - ch));
     push(add, c.lo.join(','), scope.keep(shaft.add(cone)));
@@ -600,7 +803,9 @@ function connectorsForRegion(
   model: Manifold, region: CrossSection, a: Axis, at: number, loLen: number, hiLen: number,
   d: number, opt: ConnectorOptions, lo: Vec3, hi: Vec3,
 ): Connector[] {
-  const holeR = d / 2 + opt.clearance;
+  const shape: ConnectorShape | undefined = opt.type === 'pins' || opt.type === 'pegs' ? opt.shape : undefined;
+  const shaped = isShaped(shape) ? { shape } : {};
+  const holeR = (isShaped(shape) ? shapeRadius(shape, d) : d / 2) + opt.clearance;
   const wall = Math.max(1.2, 0.3 * d);
   const endWall = Math.max(0.8, 0.2 * d);
   const minDepth = Math.max(2, Math.min(opt.depth, Math.max(d, 0.5 * opt.depth)));
@@ -632,10 +837,10 @@ function connectorsForRegion(
             const depthNeg = ladder(Math.min(wantNeg, probe(model, a, at, u, v, -1, wantNeg + endWall, probeR) - endWall), opt.depth, minDepth);
             const depth = Math.min(depthNeg, depthPos);
             if (depth < minDepth) continue;
-            found.push({ axis: a, at, u, v, diameter: d, depthNeg: depth, depthPos: depth, lo, hi });
+            found.push({ axis: a, at, u, v, diameter: d, depthNeg: depth, depthPos: depth, lo, hi, ...shaped });
           } else {
             if (depthPos < minDepth) continue;
-            found.push({ axis: a, at, u, v, diameter: d, depthNeg: 0, depthPos, lo, hi });
+            found.push({ axis: a, at, u, v, diameter: d, depthNeg: 0, depthPos, lo, hi, ...shaped });
           }
         }
       } finally {
@@ -783,8 +988,8 @@ function choosePlacement(
 ): { rotation: Mat3; dims: Vec3; fits: boolean; downFace: string | null } {
   const { contact, overhang } = orientationScores(mesh);
   const order = DIRS.map((d, k) => {
-    // Integrated pegs stick out of the +side face of the lower cell: never put that face down.
-    const pegged = params.connector.type === 'pegs' && d.side > 0 && connectors.some((c) => c.axis === d.axis && sameCell(c.lo, cell));
+    // Integrated pegs and dovetail tongues stick out of the +side face of the lower cell: never put that face down.
+    const pegged = (params.connector.type === 'pegs' || params.connector.type === 'dovetail') && d.side > 0 && connectors.some((c) => c.axis === d.axis && sameCell(c.lo, cell));
     const keepUp = !params.orient && !(d.axis === 2 && d.side === -1);
     return { d, score: contact[k] - overhang[k] + (k === 0 ? 1e-3 : 0), skip: pegged || keepUp };
   })
@@ -809,7 +1014,8 @@ function choosePlacement(
 }
 
 /** A pin lying along X with a small flat underneath so it prints without supports. */
-function pinMesh(wasm: ManifoldToplevel, d: number, length: number, scope: Scope): MeshData {
+function pinMesh(wasm: ManifoldToplevel, d: number, length: number, scope: Scope, shape?: ConnectorShape): MeshData {
+  if (isShaped(shape)) return extractMesh(shapedPin(wasm, shape, d, length, (x) => scope.keep(x)));
   const { Manifold } = wasm;
   const r = d / 2;
   const ch = Math.min(0.5, r * 0.3);
@@ -826,6 +1032,17 @@ function pinMesh(wasm: ManifoldToplevel, d: number, length: number, scope: Scope
 
 /** Pin hole through both sides of the cut, with a small chamfer at the mouth on each side. */
 function pinHole(wasm: ManifoldToplevel, c: Connector, clearance: number): Manifold {
+  if (isShaped(c.shape)) {
+    const k = (c.diameter / 2 + clearance + CHAMFER) / (c.diameter / 2 + clearance);
+    const parts = [
+      shapedPrism(wasm, c.shape, c.diameter, clearance, c.axis, c.u, c.v, c.at - c.depthNeg, c.at + c.depthPos),
+      shapedPrism(wasm, c.shape, c.diameter, clearance, c.axis, c.u, c.v, c.at - CHAMFER, c.at, 1, k),
+      shapedPrism(wasm, c.shape, c.diameter, clearance, c.axis, c.u, c.v, c.at, c.at + CHAMFER, k, 1),
+    ];
+    const out = wasm.Manifold.union(parts);
+    for (const p of parts) p.delete();
+    return out;
+  }
   const r = c.diameter / 2 + clearance;
   const bore = axialCylinder(wasm, c.axis, c.u, c.v, c.at - c.depthNeg, c.at + c.depthPos, r);
   const lower = axialCylinder(wasm, c.axis, c.u, c.v, c.at - CHAMFER, c.at, r, r + CHAMFER);
@@ -872,8 +1089,12 @@ export function textSection(wasm: ManifoldToplevel, text: string, h: number): { 
  * 90° turn for narrow walls; the text must fit entirely inside the face and clear connector holes.
  */
 function engraveLabel(
-  wasm: ManifoldToplevel, m: Manifold, id: string, cell: Vec3, cutFaces: CutFace[], connectors: Connector[], pegs: boolean, scope: Scope,
+  wasm: ManifoldToplevel, m: Manifold, id: string, cell: Vec3, cutFaces: CutFace[], connectors: Connector[], pegs: boolean, scope: Scope, dovetail = false,
 ): Manifold | null {
+  const keep = <T extends { delete(): void }>(x: T) => scope.keep(x);
+  /** Dovetails on a face (either side): the label keeps clear of their tongue or groove. */
+  const tailsOn = (a: Axis, plane: number, lowerOnly: boolean) =>
+    dovetail ? connectors.filter((c) => c.dovetail && c.axis === a && Math.abs(c.at - plane) < 1e-6 && (sameCell(c.lo, cell) || (!lowerOnly && sameCell(c.hi, cell)))) : [];
   const bb = m.boundingBox();
   const faces: { a: Axis; side: 1 | -1; plane: number; cs: CrossSection; area: number }[] = [];
   for (const { a, side, plane } of cutFaces) {
@@ -892,6 +1113,14 @@ function engraveLabel(
           tt.delete();
         }
       }
+      if (crosses && side > 0 && tailsOn(a, plane, true).length) {
+        // Only the tongues stick out past this face? Then it is still a flat face beside them.
+        const tt = m.transform(cycMat(a));
+        const out = keep(tt.slice(plane + 0.3));
+        tt.delete();
+        const zones = keep(wasm.CrossSection.union(tailsOn(a, plane, true).map((c) => dovetailKeepOut(wasm, c, keep))));
+        crosses = keep(out.subtract(zones)).area() > 0.5;
+      }
       if (!touches || crosses) continue;
       const t = m.transform(cycMat(a));
       const cs = scope.keep(t.slice(plane - side * 0.05));
@@ -905,9 +1134,11 @@ function engraveLabel(
   for (const f of faces) {
     if (cuts.length >= 2) break;
     const holes = connectors
-      .filter((c) => c.axis === f.a && Math.abs(c.at - f.plane) < 1e-6 && (sameCell(c.lo, cell) || sameCell(c.hi, cell)))
-      .map((c) => ({ u: c.u, v: c.v, r: c.diameter / 2 + 1.2 }));
-    const inner = scope.keep(f.cs.offset(-0.8, 'Round', 2, 16));
+      .filter((c) => !c.dovetail && c.axis === f.a && Math.abs(c.at - f.plane) < 1e-6 && (sameCell(c.lo, cell) || sameCell(c.hi, cell)))
+      .map((c) => ({ u: c.u, v: c.v, r: (c.shape === 'hex' ? shapeRadius('hex', c.diameter) : c.diameter / 2) + 1.2 }));
+    let inner = scope.keep(f.cs.offset(-0.8, 'Round', 2, 16));
+    const tails = tailsOn(f.a, f.plane, false);
+    if (tails.length) inner = keep(inner.subtract(keep(wasm.CrossSection.union(tails.map((c) => dovetailKeepOut(wasm, c, keep))))));
     if (inner.isEmpty()) continue;
     const b = f.cs.bounds();
     const span = Math.min(b.max[0] - b.min[0], b.max[1] - b.min[1]);
@@ -968,11 +1199,17 @@ function fitCoupon(wasm: ManifoldToplevel, conn: ConnectorOptions, d: number, sc
   const depth = magnets ? conn.depth + MAGNET_EXTRA : Math.min(conn.depth, 10);
   const side = d + 8;
   const blocks: Manifold[] = [];
+  const shape = !magnets && isShaped(conn.shape) ? conn.shape : undefined;
   [-0.05, 0, 0.05].forEach((delta, i) => {
     const r = d / 2 + Math.max(0, conn.clearance + delta);
     const block = scope.keep(Manifold.cube([side, side, depth + 2]));
-    const hole = scope.keep(Manifold.cylinder(depth + 1, r, r, SEGMENTS).translate([side / 2, side / 2, 1.01]));
-    const mouth = scope.keep(Manifold.cylinder(CHAMFER, r, r + CHAMFER, SEGMENTS).translate([side / 2, side / 2, depth + 2 - CHAMFER + 0.001]));
+    const g = r - d / 2;
+    const hole = shape
+      ? scope.keep(shapedPrism(wasm, shape, d, g, 2, side / 2, side / 2, 1.01, depth + 2.01))
+      : scope.keep(Manifold.cylinder(depth + 1, r, r, SEGMENTS).translate([side / 2, side / 2, 1.01]));
+    const mouth = shape
+      ? scope.keep(shapedPrism(wasm, shape, d, g, 2, side / 2, side / 2, depth + 2 - CHAMFER + 0.001, depth + 2.001, 1, (r + CHAMFER) / r))
+      : scope.keep(Manifold.cylinder(CHAMFER, r, r + CHAMFER, SEGMENTS).translate([side / 2, side / 2, depth + 2 - CHAMFER + 0.001]));
     let b = scope.keep(block.subtract(scope.keep(hole.add(mouth))));
     // Mark the block number on its front face (y = 0).
     const text = textSection(wasm, String(i + 1), Math.min(5, depth));
@@ -983,7 +1220,7 @@ function fitCoupon(wasm: ManifoldToplevel, conn: ConnectorOptions, d: number, sc
   });
   const body = extractMesh(scope.keep(Manifold.union(blocks)));
   if (magnets) return body;
-  const pin = pinMesh(wasm, d, Math.max(d, 2 * depth - 2 * PIN_END_GAP), scope);
+  const pin = pinMesh(wasm, d, Math.max(d, 2 * depth - 2 * PIN_END_GAP), scope, shape);
   const nv = body.positions.length / 3;
   const positions = new Float32Array(body.positions.length + pin.positions.length);
   positions.set(body.positions);
@@ -999,12 +1236,44 @@ function fitCoupon(wasm: ManifoldToplevel, conn: ConnectorOptions, d: number, sc
 }
 
 /**
+ * Dovetail fit test: three blocks with the groove at tighter / chosen / looser clearance (marked 1-2-3), grooves open
+ * on top, and one plate carrying a tongue of the same size, to slide into each.
+ */
+function dovetailCoupon(wasm: ManifoldToplevel, conn: ConnectorOptions, first: Connector, scope: Scope): MeshData {
+  const { Manifold } = wasm;
+  const b = Math.min(first.dovetail?.width ?? 8, 12);
+  const h = Math.min(first.dovetail?.height ?? 4, 6);
+  const bt = b + 2 * h * DOVETAIL_TAN;
+  const L = 16, W = Math.round(bt + 2 * conn.clearance + 12), H = h + conn.clearance + 4;
+  const parts: Manifold[] = [];
+  [-0.05, 0, 0.05].forEach((delta, i) => {
+    const c = Math.max(0, conn.clearance + delta);
+    const block = scope.keep(Manifold.cube([L, W, H]));
+    // Groove along X, open on the top face: local (x, y, z) -> (x, W/2 - y, H - z).
+    const groove = scope.keep(scope.keep(dovetailProfile(wasm, 0, b, h, c, true)).extrude(L + 2));
+    const placed = scope.keep(groove.transform([0, -1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -1, W / 2, H, 1]));
+    let blk = scope.keep(block.subtract(placed));
+    const text = textSection(wasm, String(i + 1), Math.min(5, H - 2));
+    scope.keep(text.cs);
+    const mark = scope.keep(scope.keep(text.cs.extrude(LABEL_DEPTH + 0.05)).rotate([90, 0, 0]).translate([L / 2, LABEL_DEPTH, H / 2]));
+    blk = scope.keep(blk.subtract(mark));
+    parts.push(scope.keep(blk.translate([i * (L + 4), 0, 0])));
+  });
+  // The tongue, on a 3 mm plate: (P, Q, R) -> (R, P + W/2, Q + 3).
+  const base = scope.keep(Manifold.cube([L, W, 3]));
+  const tongue = scope.keep(scope.keep(scope.keep(dovetailProfile(wasm, 0, b, h, 0, false)).extrude(L)).transform([0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, W / 2, 3, 1]));
+  parts.push(scope.keep(scope.keep(base.add(tongue)).translate([0, W + 4, 0])));
+  return extractMesh(scope.keep(Manifold.union(parts)));
+}
+
+/**
  * Re-attaches crumbs that a cut sliced off thin features (spire tips, poles, wall ends) to the
  * neighbouring part they were connected to, when the merged part still fits the printer.
  * Returns how many fragments were merged; `raw` is updated in place.
  */
 function mergeFragments<T extends { m: Manifold; cell: Vec3; volume: number }>(
   wasm: ManifoldToplevel, raw: T[], params: SplitParams, scope: Scope, natural = false, onMerge?: (fragment: T, into: T) => void,
+  locked?: (fragment: T, into: T) => boolean,
 ): number {
   if (raw.length < 2) return 0;
   const avg = raw.reduce((s, r) => s + r.volume, 0) / raw.length;
@@ -1028,7 +1297,7 @@ function mergeFragments<T extends { m: Manifold; cell: Vec3; volume: number }>(
       .filter((r) => r !== f && !absorbed.has(r) && r.volume >= f.volume)
       // Grid: only the next cell over. Natural split: any piece it touches (pieces have no grid position).
       .filter((r) => natural || Math.abs(r.cell[0] - f.cell[0]) + Math.abs(r.cell[1] - f.cell[1]) + Math.abs(r.cell[2] - f.cell[2]) === 1)
-      .filter((r) => touching(fb, box(r.m)))
+      .filter((r) => touching(fb, box(r.m)) && !locked?.(f, r))
       .sort((x, y) => y.volume - x.volume);
     for (const n of neighbours) {
       const u = scope.keep(n.m.add(f.m));

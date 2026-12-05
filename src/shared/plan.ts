@@ -1,3 +1,4 @@
+import { DOVETAIL_MAX_HEIGHT } from './joints';
 import type { ConnectorOptions, Vec3 } from './types';
 
 export interface PrinterPreset {
@@ -35,8 +36,8 @@ export const UNITS: Record<string, number> = { mm: 1, cm: 10, m: 1000, in: 25.4 
 
 /** Effective printable size per bed axis once the safety margin is removed. */
 export function effectiveBed(bed: Vec3, margin: number, connector?: ConnectorOptions): Vec3 {
-  // Integrated pegs stick out of their part, so leave room for them.
-  const extra = connector?.type === 'pegs' ? connector.depth : 0;
+  // Integrated pegs and dovetail tongues stick out of their part, so leave room for them.
+  const extra = connector?.type === 'pegs' ? connector.depth : connector?.type === 'dovetail' ? DOVETAIL_MAX_HEIGHT : 0;
   return bed.map((b) => Math.max(1, b - margin - extra)) as Vec3;
 }
 

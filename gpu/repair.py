@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""SplitSTL GPU mesh repair.
+"""SplitSTL mesh repair (GPU when available).
 
-Rebuilds a broken mesh (holes, flipped or duplicated faces, overlapping shells,
-non-manifold edges) into a watertight solid:
+Two paths, tried in this order:
 
-1. inside/outside voxel classification with signed ray crossings and parity,
-   cast along the three axes with a majority vote (tolerates holes);
-2. narrow-band unsigned distance to the original triangles (sub-voxel accuracy);
-3. marching cubes on the signed distance field;
-4. Manifold simplification, which keeps the result a valid solid.
+1. Local repair (meshfix.local_repair): keeps the original triangles, so sharp edges stay
+   sharp. Welds vertices, drops degenerate and duplicate faces and stray open sheets, fixes
+   the orientation, caps small holes, drops debris, unions overlapping shells and keeps
+   cavities, then checks the result the way the editor reads it (float32 STL, exact weld,
+   manifold3d: valid, volume > 0, no self-intersection).
+2. Voxel remesh, when the local repair is not enough:
+   a. the same clean-up, with every hole capped;
+   b. narrow-band unsigned distance to the triangles (sub-voxel accuracy);
+   c. inside/outside from the generalized winding number (fast_winding.py: w > 0.5),
+      evaluated on a coarse grid and exactly in the coarse cells the surface goes
+      through; or, with --inside parity, from signed ray crossings along the three axes
+      with a majority vote (the previous method);
+   d. marching cubes on the signed distance field;
+   e. Manifold simplification, which keeps the result a valid solid.
+
+stdout: `PROGRESS <0..1> <stage>` lines, then one JSON line with the stats.
 
 Usage:
-  python repair.py --probe
+  python repair.py --probe [--device cpu]
   python repair.py input.stl[.gz] output.stl [--resolution 384] [--max-triangles 400000]
+                   [--method auto|local|remesh] [--inside winding|parity] [--device auto|cpu|cuda]
 """
 import argparse
 import gzip
@@ -25,12 +36,28 @@ import time
 import numpy as np
 import torch
 
+from meshfix import LocalRepairFailed, local_repair, prepare_soup
+
 PAD = 3            # empty voxels around the model
 BAND = 2.5         # distance band, in voxels
+COARSE = 4         # winding numbers: coarse grid stride, in voxels
+WN_SPLIT = 4.0     # winding numbers: longest triangle edge in the octree, in voxels
+WN_LEAF = 16       # winding numbers: most triangles in an octree leaf
+WN_BETA = 2.0      # winding numbers: a cluster is far beyond WN_BETA times its radius (max error ~0.01)
 PAIR_BATCH = 24_000_000
 
 
-def device():
+def progress(fraction, stage):
+    print(f"PROGRESS {fraction:.3f} {stage}", flush=True)
+
+
+def pick_device(name="auto"):
+    if name == "cpu":
+        return torch.device("cpu")
+    if name == "cuda":
+        if not torch.cuda.is_available():
+            raise SystemExit("CUDA is not available")
+        return torch.device("cuda")
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
@@ -65,7 +92,7 @@ def write_stl(path, verts, faces):
 def batches(counts, limit):
     """Yields (start, end) triangle ranges whose pair counts sum to at most `limit`."""
     cum = torch.cumsum(counts, 0)
-    start, total = 0, int(cum[-1].item()) if len(cum) else 0
+    start = 0
     done = 0
     while start < len(counts):
         target = done + limit
@@ -74,7 +101,6 @@ def batches(counts, limit):
         yield start, end
         done = int(cum[end - 1].item())
         start = end
-    return total
 
 
 def expand_pairs(counts_u, counts_v, s, e, dev):
@@ -89,167 +115,9 @@ def expand_pairs(counts_u, counts_v, s, e, dev):
     return tri, local // cv, local % cv
 
 
-def drop_open_sheets(verts, faces, max_area_fraction=0.02):
-    """Removes small open surface pieces (fins, stray faces) that cannot enclose volume.
-
-    Faces are grouped through edges shared by exactly two faces, so a fin glued to an
-    edge (three faces on that edge) becomes its own group. An open group is dropped when
-    it is tiny, or sheet-like: any flat patch has perimeter^2 / area >= 4*pi, whereas a
-    body with a few holes has a much smaller ratio. Groups holding most of the area stay.
-    """
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-
-    F = len(faces)
-    if F == 0:
-        return faces, 0
-    e = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
-    fid = np.tile(np.arange(F), 3)
-    nv = int(faces.max()) + 1
-    key = e[:, 0].astype(np.int64) * nv + e[:, 1]
-    order = np.argsort(key, kind="stable")
-    ks = key[order]
-    uniq, start, counts = np.unique(ks, return_index=True, return_counts=True)
-    pair = start[counts == 2]
-    f1, f2 = fid[order[pair]], fid[order[pair + 1]]
-    g = coo_matrix((np.ones(len(f1)), (f1, f2)), shape=(F, F))
-    ncomp, labels = connected_components(g, directed=False)
-    # Edges not shared by exactly two faces (open or non-manifold) border their groups.
-    group = np.repeat(np.arange(len(uniq)), counts)
-    border = order[(counts != 2)[group]]
-    blabels = labels[fid[border]]
-    bcount = np.bincount(blabels, minlength=ncomp)
-    blen = np.bincount(blabels, weights=np.linalg.norm(verts[e[border, 0]] - verts[e[border, 1]], axis=1), minlength=ncomp)
-    a, b, c = verts[faces[:, 0]], verts[faces[:, 1]], verts[faces[:, 2]]
-    area = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2
-    carea = np.bincount(labels, weights=area, minlength=ncomp)
-    total = max(carea.sum(), 1e-12)
-    sheet_like = blen**2 > 0.9 * 4 * np.pi * np.maximum(carea, 1e-12)
-    drop = (bcount > 0) & ((carea < max_area_fraction * total) | (sheet_like & (carea < 0.3 * total)))
-    if not drop.any():
-        return faces, 0
-    return faces[~drop[labels]], int(drop.sum())
-
-
-def weld_and_fill(raw, tol):
-    """Welds vertices within tol, drops degenerate faces and caps boundary loops with fans."""
-    from collections import defaultdict
-
-    v = raw.reshape(-1, 3).astype(np.float64)
-    q = np.round(v / tol).astype(np.int64)
-    uniq, inv = np.unique(q, axis=0, return_inverse=True)
-    inv = inv.reshape(-1)
-    verts = np.zeros((len(uniq), 3))
-    np.add.at(verts, inv, v)
-    verts /= np.bincount(inv, minlength=len(uniq))[:, None]
-    faces = inv.reshape(-1, 3)
-    ok = (faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 0] != faces[:, 2])
-    faces = faces[ok]
-    faces, sheets = drop_open_sheets(verts, faces)
-    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
-    ue, counts = np.unique(edges, axis=0, return_counts=True)
-    boundary = ue[counts == 1]
-    nonmanifold = int((counts > 2).sum())
-    if len(boundary) == 0:
-        return verts, faces, 0, nonmanifold
-    # Boundary loops are followed through undirected edges: flipped faces never look like holes.
-    adj = defaultdict(list)
-    for a, b in boundary.tolist():
-        adj[a].append(b)
-        adj[b].append(a)
-    used = set()
-    loops = []
-    for a, b in boundary.tolist():
-        if (a, b) in used:
-            continue
-        used.add((a, b))
-        loop, cur = [a], b
-        while cur != a and len(loop) < 200_000:
-            loop.append(cur)
-            nxt = None
-            for n in adj[cur]:
-                k = (min(cur, n), max(cur, n))
-                if k not in used:
-                    used.add(k)
-                    nxt = n
-                    break
-            if nxt is None:
-                break
-            cur = nxt
-        if cur == a and len(loop) >= 3:
-            loops.append(loop)
-    extra_v, extra_f = [], []
-    for loop in loops:
-        ci = len(verts) + len(extra_v)
-        extra_v.append(verts[loop].mean(0))
-        for i in range(len(loop)):
-            extra_f.append([ci, loop[i], loop[(i + 1) % len(loop)]])
-    if extra_v:
-        verts = np.concatenate([verts, np.array(extra_v)])
-        faces = np.concatenate([faces, np.array(extra_f, dtype=faces.dtype)])
-    return verts, faces, len(loops), nonmanifold
-
-
-def orient(verts, faces):
-    """Makes face winding consistent across manifold edges (BFS), then turns inside-out parts outward."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import breadth_first_order, connected_components
-
-    F = len(faces)
-    if F == 0:
-        return faces, 0
-    he = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
-    fid = np.tile(np.arange(F), 3)
-    nv = int(faces.max()) + 1
-    key = np.minimum(he[:, 0], he[:, 1]).astype(np.int64) * nv + np.maximum(he[:, 0], he[:, 1])
-    order = np.argsort(key, kind="stable")
-    ks = key[order]
-    n = len(ks)
-    eq_next = np.zeros(n, bool)
-    eq_next[:-1] = ks[:-1] == ks[1:]
-    eq_prev = np.zeros(n, bool)
-    eq_prev[1:] = ks[1:] == ks[:-1]
-    eq_next2 = np.zeros(n, bool)
-    eq_next2[:-2] = ks[:-2] == ks[2:]
-    first = np.nonzero(eq_next & ~eq_prev & ~eq_next2)[0]  # edges shared by exactly two faces
-    i1, i2 = order[first], order[first + 1]
-    f1, f2 = fid[i1], fid[i2]
-    inconsistent = he[i1, 0] == he[i2, 0]  # both faces walk the edge the same way
-    data = np.where(inconsistent, 2, 1).astype(np.int8)
-    g = coo_matrix((data, (f1, f2)), shape=(F, F)).tocsr()
-    ncomp, labels = connected_components(g, directed=False)
-    roots = np.unique(labels, return_index=True)[1]
-    rows = np.concatenate([f1, f2, np.full(len(roots), F)])
-    cols = np.concatenate([f2, f1, roots])
-    vals = np.concatenate([data, data, np.ones(len(roots), np.int8)])
-    full = coo_matrix((vals, (rows, cols)), shape=(F + 1, F + 1)).tocsr()
-    bfs, pred = breadth_first_order(full, F, directed=True, return_predecessors=True)
-    # Relation between each face and its BFS parent.
-    pk = np.minimum(f1, f2).astype(np.int64) * (F + 1) + np.maximum(f1, f2)
-    po = np.argsort(pk)
-    pk_sorted, pdata = pk[po], data[po]
-    flip = np.zeros(F + 1, bool)
-    nodes = bfs[1:]
-    parents = pred[nodes]
-    qk = np.minimum(nodes, parents).astype(np.int64) * (F + 1) + np.maximum(nodes, parents)
-    pos = np.clip(np.searchsorted(pk_sorted, qk), 0, len(pk_sorted) - 1)
-    rel = np.where((len(pk_sorted) > 0) & (pk_sorted[pos] == qk) & (parents != F), pdata[pos], 1)
-    for node, parent, r in zip(nodes.tolist(), parents.tolist(), (rel == 2).tolist()):
-        flip[node] = flip[parent] ^ r
-    flip = flip[:F]
-    faces = faces.copy()
-    faces[flip] = faces[flip][:, ::-1]
-    # Each connected part should enclose positive volume.
-    a, b, c = verts[faces[:, 0]], verts[faces[:, 1]], verts[faces[:, 2]]
-    vol = np.einsum("ij,ij->i", a, np.cross(b, c)) / 6.0
-    comp_vol = np.bincount(labels, weights=vol, minlength=ncomp)
-    inverted = comp_vol[labels] < 0
-    faces[inverted] = faces[inverted][:, ::-1]
-    return faces, int(flip.sum())
-
-
-def classify_inside(tris, origin, h, dims, dev):
-    """Per axis: winding number != 0 (orientation already repaired); majority vote over the axes."""
+def classify_parity(tris, origin, h, dims, dev):
+    """Previous method: per axis, signed ray crossings != 0 (orientation already repaired);
+    majority vote over the three axes."""
     votes = torch.zeros(dims, dtype=torch.uint8, device=dev)
     for a in range(3):
         ua, va = (a + 1) % 3, (a + 2) % 3
@@ -264,7 +132,6 @@ def classify_inside(tris, origin, h, dims, dev):
         cu = (j1 - j0 + 1).clamp(min=0)
         cv = (k1 - k0 + 1).clamp(min=0)
         wind = torch.zeros(dims, dtype=torch.int32, device=dev)
-        par = torch.zeros(dims, dtype=torch.int32, device=dev)
         strides = [dims[1] * dims[2], dims[2], 1]
         for s, e in batches((cu * cv).long(), PAIR_BATCH):
             pairs = expand_pairs(cu, cv, s, e, dev)
@@ -299,12 +166,57 @@ def classify_inside(tris, origin, h, dims, dev):
             # The ray runs along +a: a face whose normal points along -a is an entry.
             delta = torch.where(area[keep] < 0, 1, -1).to(torch.int32)
             wind.view(-1).index_add_(0, flat, delta)
-            par.view(-1).index_add_(0, flat, torch.ones_like(delta))
         wind = torch.cumsum(wind, dim=a)
-        par = torch.cumsum(par, dim=a)
         votes += (wind != 0).to(torch.uint8)
-        del wind, par
-    return votes >= 2
+        del wind
+    return votes >= 2, {}
+
+
+def classify_winding(tris, origin, h, dims, near, dev, k=COARSE, split=WN_SPLIT):
+    """Inside where the generalized winding number is > 0.5.
+
+    Away from the surface the winding number is smooth (constant for a closed surface), so it
+    is evaluated on a coarse grid (every k voxels) and interpolated, except in the coarse cells
+    the surface goes through (`near`: voxels closer than ~one voxel to a triangle): there every
+    voxel is evaluated. Triangles longer than `split` voxels are halved first: the winding
+    number does not change (a flat triangle subtends the sum of its halves), but a long
+    triangle would make its whole cluster "near" everywhere and defeat the hierarchy."""
+    import torch.nn.functional as F
+
+    from fast_winding import WindingTree
+
+    pieces = subdivide(tris, split * h)
+    tree = WindingTree(pieces, leaf_size=WN_LEAF)
+    nx, ny, nz = dims
+    cx, cy, cz = nx // k, ny // k, nz // k
+    bp = F.pad(near[None, None].float(), (0, 1, 0, 1, 0, 1))
+    refine = F.max_pool3d(bp, k + 1, stride=k)[0, 0] > 0
+    del bp
+    need = F.max_pool3d(F.pad((~refine)[None, None].float(), (1, 1, 1, 1, 1, 1)), 2, stride=1)[0, 0] > 0
+    idx = torch.nonzero(need)
+    wc = torch.zeros((cx + 1, cy + 1, cz + 1), device=dev)
+    if len(idx):
+        wc[idx[:, 0], idx[:, 1], idx[:, 2]] = tree.eval_points(origin + (idx.float() * k + 0.5) * h, beta=WN_BETA)
+    inside = torch.zeros(dims, dtype=torch.bool, device=dev)
+    for a in range(cx):
+        sl = F.interpolate(wc[a:a + 2][None, None], size=(k + 1, ny + 1, nz + 1), mode="trilinear", align_corners=True)
+        inside[a * k:(a + 1) * k] = sl[0, 0, :k, :ny, :nz] > 0.5
+    del wc
+    cells = torch.nonzero(refine)
+    r = torch.arange(k, device=dev)
+    offs = torch.stack(torch.meshgrid(r, r, r, indexing="ij"), -1).reshape(-1, 3)
+    step = 32_768 if dev.type == "cuda" else 4096
+    for s in range(0, len(cells), step):
+        vox = cells[s:s + step, None, :] * k + offs[None]
+        w = tree.eval_blocks(origin + (vox.float() + 0.5) * h, beta=WN_BETA)
+        inside[vox[..., 0], vox[..., 1], vox[..., 2]] = w > 0.5
+    return inside, {
+        "treeTriangles": int(len(pieces)),
+        "coarsePoints": int(len(idx)),
+        "refinedVoxels": int(len(cells)) * k ** 3,
+        "exactPairs": int(tree.stats["exact"]),
+        "dipolePairs": int(tree.stats["dipole"]),
+    }
 
 
 def clean_inside(inside):
@@ -334,21 +246,29 @@ def clean_inside(inside):
 
 
 def subdivide(tris, max_len, cap=30_000_000):
-    """Splits triangles in four until no edge is longer than max_len."""
-    out = []
+    """Halves triangles across their longest edge until no edge is longer than max_len.
+
+    Longest-edge bisection keeps the orientation and grows linearly on long slivers (CAD
+    exports), where splitting in four would grow with the square of their length."""
+    out, kept = [], 0
+    ar = torch.arange(3, device=tris.device)
     while len(tris):
         e = torch.stack([(tris[:, 1] - tris[:, 0]).norm(dim=1), (tris[:, 2] - tris[:, 1]).norm(dim=1), (tris[:, 0] - tris[:, 2]).norm(dim=1)], 1)
-        big = e.max(1).values > max_len
+        longest, li = e.max(1)
+        big = longest > max_len
         out.append(tris[~big])
-        tris = tris[big]
+        kept += int((~big).sum())
+        tris, li = tris[big], li[big]
         if not len(tris):
             break
-        if sum(len(o) for o in out) + len(tris) * 4 > cap:
+        if kept + len(tris) * 2 > cap:
             out.append(tris)
             break
-        a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
-        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
-        tris = torch.cat([torch.stack(t, 1) for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))])
+        # Rotate each triangle so that its longest edge runs from corner 0 to corner 1.
+        t = tris.gather(1, ((li[:, None] + ar[None]) % 3)[:, :, None].expand(-1, -1, 3))
+        a, b, c = t[:, 0], t[:, 1], t[:, 2]
+        m = (a + b) / 2
+        tris = torch.cat([torch.stack((a, m, c), 1), torch.stack((m, b, c), 1)])
     return torch.cat(out) if out else tris
 
 
@@ -418,15 +338,27 @@ def distance_band(tris, origin, h, dims, dev):
     return udf, len(small)
 
 
-def repair(inp, out, resolution, max_tris):
+def roundtrip_ok(man):
+    """True when the mesh stays a valid solid once written as float32 and welded by position."""
+    import manifold3d as m3d
+
+    mm = man.to_mesh()
+    v32 = np.asarray(mm.vert_properties)[:, :3].astype(np.float32)
+    tv = np.asarray(mm.tri_verts)
+    _, inv = np.unique(v32, axis=0, return_inverse=True)
+    t = inv.reshape(-1)[tv]
+    if ((t[:, 0] == t[:, 1]) | (t[:, 1] == t[:, 2]) | (t[:, 0] == t[:, 2])).any():
+        return False
+    test = m3d.Manifold(m3d.Mesh(vert_properties=v32, tri_verts=tv.astype(np.uint32)))
+    return "NoError" in str(test.status())
+
+
+def remesh(raw, out, resolution, max_tris, inside_mode, dev, tol, cleaned=None):
     t0 = time.time()
-    dev = device()
-    raw = load_stl(inp)
-    if len(raw) == 0:
+    progress(0.45, "prepare")
+    wverts, wfaces, prep = prepare_soup(raw, tol, cleaned)
+    if len(wfaces) == 0:
         raise SystemExit("empty mesh")
-    span = float(np.linalg.norm(raw.reshape(-1, 3).max(0) - raw.reshape(-1, 3).min(0)))
-    wverts, wfaces, holes, nonmanifold = weld_and_fill(raw, max(span * 1e-6, 1e-9))
-    wfaces, flipped = orient(wverts, wfaces)
     tris = torch.from_numpy(wverts[wfaces].astype(np.float32)).to(dev)
     t_topo = time.time()
     vmin = tris.reshape(-1, 3).min(0).values
@@ -434,22 +366,30 @@ def repair(inp, out, resolution, max_tris):
     size = (vmax - vmin).cpu().numpy()
     h = float(size.max()) / (resolution - 2 * PAD)
     dims = [int(math.ceil(float(s) / h)) + 2 * PAD for s in size]
+    dims = [d + (-d) % COARSE for d in dims]  # whole coarse cells for the winding numbers
     # A small irrational jitter keeps voxel centres off exact mesh edges.
     jitter = torch.tensor([0.01371, 0.02913, 0.00731], device=dev) * h
     origin = vmin - PAD * h + jitter
 
-    inside = classify_inside(tris, origin, h, dims, dev)
+    progress(0.5, "distance")
+    udf, n_small = distance_band(tris, origin, h, dims, dev)
+    t_dist = time.time()
+    progress(0.6, "classify")
+    if inside_mode == "parity":
+        inside, cstats = classify_parity(tris, origin, h, dims, dev)
+    else:
+        # A surface point inside a coarse cell is within sqrt(3)/2 voxel of one of its voxel centres.
+        inside, cstats = classify_winding(tris, origin, h, dims, udf < 0.9 * h, dev)
     inside, cavities, debris = clean_inside(inside)
     t_inside = time.time()
-    udf, n_small = distance_band(tris, origin, h, dims, dev)
     sdf = torch.where(inside, -udf, udf)
     sdf_np = sdf.cpu().numpy()
     inside_fraction = float(inside.float().mean().item())
     del udf, sdf, inside
     if dev.type == "cuda":
         torch.cuda.empty_cache()
-    t_field = time.time()
 
+    progress(0.8, "surface")
     from skimage.measure import marching_cubes
 
     verts, faces, _, _ = marching_cubes(sdf_np, level=0.0, spacing=(h, h, h), allow_degenerate=False)
@@ -458,6 +398,7 @@ def repair(inp, out, resolution, max_tris):
 
     import manifold3d as m3d
 
+    progress(0.9, "simplify")
     mesh = m3d.Mesh(vert_properties=verts.astype(np.float32), tri_verts=faces.astype(np.uint32))
     mesh.merge()
     solid = m3d.Manifold(mesh)
@@ -467,53 +408,85 @@ def repair(inp, out, resolution, max_tris):
     if solid.volume() < 0:
         faces = faces[:, ::-1]
         solid = m3d.Manifold(m3d.Mesh(vert_properties=verts.astype(np.float32), tri_verts=np.ascontiguousarray(faces).astype(np.uint32)))
-    def roundtrip_ok(man):
-        mm = man.to_mesh()
-        v32 = np.asarray(mm.vert_properties)[:, :3].astype(np.float32)
-        tv = np.asarray(mm.tri_verts)
-        _, inv = np.unique(v32, axis=0, return_inverse=True)
-        t = inv.reshape(-1)[tv]
-        if ((t[:, 0] == t[:, 1]) | (t[:, 1] == t[:, 2]) | (t[:, 0] == t[:, 2])).any():
-            return False
-        test = m3d.Manifold(m3d.Mesh(vert_properties=v32, tri_verts=tv.astype(np.uint32)))
-        return "NoError" in str(test.status())
 
-    tol = 0.2 * h
+    tol_s = 0.2 * h
     simplified = solid
-    while simplified.num_tri() > max_tris and tol < 4 * h:
-        candidate = solid.simplify(tol)
+    while simplified.num_tri() > max_tris and tol_s < 4 * h:
+        candidate = solid.simplify(tol_s)
         if roundtrip_ok(candidate):
             simplified = candidate
-        tol *= 1.6
+        tol_s *= 1.6
     final = simplified.to_mesh()
     fv = np.asarray(final.vert_properties)[:, :3]
     ff = np.asarray(final.tri_verts)
     write_stl(out, fv, ff)
     return {
-        "device": torch.cuda.get_device_name(0) if dev.type == "cuda" else "CPU",
-        "cuda": dev.type == "cuda",
+        **prep,
+        "inside": inside_mode,
         "resolution": resolution,
         "grid": dims,
         "voxel": round(h, 5),
-        "inputTriangles": int(len(raw)),
-        "holesFilled": holes,
-        "facesFlipped": flipped,
-        "nonManifoldEdges": nonmanifold,
         "outputTriangles": int(len(ff)),
         "subTriangles": int(n_small),
         "insideFraction": round(inside_fraction, 4),
         "filledCavityVoxels": cavities,
         "removedDebrisVoxels": debris,
+        **cstats,
         "components": len(simplified.decompose()),
         "volume": round(float(simplified.volume()), 3),
         "ms": {
             "topology": round((t_topo - t0) * 1000),
-            "classify": round((t_inside - t_topo) * 1000),
-            "distance": round((t_field - t_inside) * 1000),
-            "marchingCubes": round((t_mc - t_field) * 1000),
+            "distance": round((t_dist - t_topo) * 1000),
+            "classify": round((t_inside - t_dist) * 1000),
+            "marchingCubes": round((t_mc - t_inside) * 1000),
             "simplify": round((time.time() - t_mc) * 1000),
         },
     }
+
+
+def repair(inp, out, resolution, max_tris, method="auto", inside_mode="winding", dev=None):
+    t0 = time.time()
+    dev = dev or pick_device()
+    progress(0.02, "load")
+    raw = load_stl(inp)
+    raw = raw[np.isfinite(raw).all(axis=(1, 2))]
+    if len(raw) == 0:
+        raise SystemExit("empty mesh")
+    pts = raw.reshape(-1, 3)
+    span = float(np.linalg.norm(pts.max(0) - pts.min(0)))
+    tol = max(span * 1e-6, 1e-9)
+    base = {
+        "device": torch.cuda.get_device_name(dev) if dev.type == "cuda" else "CPU",
+        "cuda": dev.type == "cuda",
+        "inputTriangles": int(len(raw)),
+    }
+    reason, cleaned = None, None
+    if method in ("auto", "local"):
+        progress(0.05, "local")
+        t_local = time.time()
+        try:
+            verts, faces, solid, st = local_repair(raw, dev, tol, progress)
+        except LocalRepairFailed as e:
+            if method == "local":
+                raise SystemExit(f"local repair failed: {e}")
+            reason, cleaned = e.reason, e.cleaned
+        else:
+            progress(0.95, "write")
+            write_stl(out, verts, faces)
+            progress(1, "done")
+            return {
+                **base,
+                "method": "local",
+                **st,
+                "outputTriangles": int(len(faces)),
+                "components": len(solid.decompose()),
+                "volume": round(float(solid.volume()), 3),
+                "ms": {"local": round((time.time() - t_local) * 1000), "total": round((time.time() - t0) * 1000)},
+            }
+    stats = remesh(raw, out, resolution, max_tris, inside_mode, dev, tol, cleaned)
+    stats["ms"]["total"] = round((time.time() - t0) * 1000)
+    progress(1, "done")
+    return {**base, "method": "remesh", **({"localReason": reason} if reason else {}), **stats}
 
 
 def main():
@@ -522,17 +495,23 @@ def main():
     ap.add_argument("output", nargs="?")
     ap.add_argument("--resolution", type=int, default=384)
     ap.add_argument("--max-triangles", type=int, default=400_000)
+    ap.add_argument("--method", choices=["auto", "local", "remesh"], default="auto",
+                    help="auto: local repair, voxel remesh if it fails; local / remesh: force one path")
+    ap.add_argument("--inside", choices=["winding", "parity"], default="winding",
+                    help="remesh inside test: generalized winding number, or ray crossings (previous method)")
+    ap.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     ap.add_argument("--probe", action="store_true")
     args = ap.parse_args()
+    dev = pick_device(args.device)
     if args.probe:
-        cuda = torch.cuda.is_available()
-        print(json.dumps({"device": torch.cuda.get_device_name(0) if cuda else "CPU", "cuda": cuda}))
+        cuda = dev.type == "cuda"
+        print(json.dumps({"device": torch.cuda.get_device_name(dev) if cuda else "CPU", "cuda": cuda}))
         return
     if not args.input or not args.output:
         ap.error("input and output are required")
     res = max(64, min(1024, args.resolution))
     with torch.no_grad():
-        stats = repair(args.input, args.output, res, args.max_triangles)
+        stats = repair(args.input, args.output, res, args.max_triangles, args.method, args.inside, dev)
     print(json.dumps(stats))
 
 

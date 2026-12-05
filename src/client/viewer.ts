@@ -52,6 +52,8 @@ export class Viewer {
   /** Natural-joint split: each part's offset direction (part centre minus model centre), by pseudo cell. */
   private naturalDirs: Map<number, THREE.Vector3> | null = null;
   private naturalLift = 0;
+  /** Tilted cut planes: the model's size in their frame (planes and parts are drawn in it, then turned back). */
+  private cutSize: Vec3 | null = null;
   private showPlanes = true;
   private showBed = true;
   private needsRender = true;
@@ -188,12 +190,34 @@ export class Viewer {
     return !!this.model;
   }
 
+  /**
+   * Frame of tilted cut planes: a column-major 4x4 matrix from the engine's coordinates (planes axis-aligned, min
+   * corner at the origin) to the displayed model's, and the model's size in that frame. Null for untilted planes.
+   */
+  setFrame(matrix: number[] | null, cutSize: Vec3 | null) {
+    this.cutSize = matrix ? cutSize : null;
+    for (const g of [this.planes, this.partsGroup]) {
+      if (matrix) {
+        g.matrixAutoUpdate = false;
+        g.matrix.fromArray(matrix);
+      } else {
+        g.matrixAutoUpdate = true;
+        g.position.set(0, 0, 0);
+        g.rotation.set(0, 0, 0);
+        g.scale.set(1, 1, 1);
+        g.updateMatrix();
+      }
+      g.matrixWorldNeedsUpdate = true;
+    }
+    this.needsRender = true;
+  }
+
   setCuts(cuts: number[][]) {
     for (const c of [...this.planes.children]) {
       this.planes.remove(c);
       disposeObject(c);
     }
-    const [sx, sy, sz] = this.size;
+    const [sx, sy, sz] = this.cutSize ?? this.size;
     const pad = 1.08;
     const accent = new THREE.Color(cssVar('--accent', '#1d3f72'));
     cuts.forEach((list, a) => {
@@ -327,7 +351,8 @@ export class Viewer {
       for (const d of this.naturalDirs.values()) lowest = Math.min(lowest, d.z);
       this.naturalLift = -lowest;
     }
-    this.connectors = connectors;
+    // Dovetails are part of the meshes; only pins, pegs and magnets are drawn on their own.
+    this.connectors = connectors.filter((c) => !c.dovetail);
     parts.forEach((p, i) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(p.mesh.positions, 3));
@@ -340,10 +365,10 @@ export class Viewer {
       this.partsGroup.add(mesh);
       this.parts.push({ id: p.id, cell: p.cell, object: mesh, color });
     });
-    if (connectors.length) {
-      const geo = new THREE.CylinderGeometry(1, 1, 1, 16);
+    if (this.connectors.length) {
+      const geo = new THREE.CylinderGeometry(1, 1, 1, this.connectors[0].shape === 'hex' ? 6 : 16);
       const mat = new THREE.MeshStandardMaterial({ color: 0xffc533, roughness: 0.4 });
-      this.pins = new THREE.InstancedMesh(geo, mat, connectors.length);
+      this.pins = new THREE.InstancedMesh(geo, mat, this.connectors.length);
       this.partsGroup.add(this.pins);
     }
     this.applyExplode();
@@ -380,7 +405,7 @@ export class Viewer {
   }
 
   private gapFor(a: number) {
-    return Math.max(8, (0.45 * this.size[a]) / this.gridDims[a]);
+    return Math.max(8, (0.45 * (this.cutSize ?? this.size)[a]) / this.gridDims[a]);
   }
 
   private offsetFor(cell: Vec3): THREE.Vector3 {
@@ -407,7 +432,8 @@ export class Viewer {
         const dir = new THREE.Vector3(c.axis === 0 ? 1 : 0, c.axis === 1 ? 1 : 0, c.axis === 2 ? 1 : 0);
         q.setFromUnitVectors(yAxis, dir);
         const len = c.depthNeg + c.depthPos;
-        m.compose(new THREE.Vector3(p[0], p[1], p[2]).add(off), q, new THREE.Vector3(c.diameter / 2, len, c.diameter / 2));
+        const r = c.shape === 'hex' ? c.diameter / Math.sqrt(3) : c.diameter / 2;
+        m.compose(new THREE.Vector3(p[0], p[1], p[2]).add(off), q, new THREE.Vector3(r, len, r));
         this.pins!.setMatrixAt(i, m);
       });
       this.pins.instanceMatrix.needsUpdate = true;

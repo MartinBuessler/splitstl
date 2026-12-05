@@ -47,7 +47,10 @@ export const gpuInfo = () => info;
 
 export const repairQueue = () => gpuQueue.size('repair');
 
-/** Voxel-remeshes a broken model on the GPU, through the shared GPU queue. */
+/**
+ * Repairs a broken model through the shared GPU queue: a local fix that keeps the original triangles when it
+ * gives a valid solid, else a voxel remesh (winding numbers on the GPU). `stats.method` says which ('local' | 'remesh').
+ */
 export function repairMesh(input: Buffer, resolution: number, who: { uid?: string; priority?: boolean } = {}): Promise<{ stl: Buffer; stats: Record<string, unknown> }> {
   const { done } = gpuQueue.submit({
     kind: 'repair', uid: who.uid, priority: who.priority, label: 'repair', estimateSec: 25, minFreeMb: config.repairMinFreeMb, timeoutMs: 10 * 60_000,

@@ -102,7 +102,7 @@ if (serve) {
   check(depthAvailable(), `HD depth available with the stub (${depthConfig.script})`);
   console.log(`serving dist/ and the HD route on ${base} (free mode, data in ${DATA}); Ctrl+C to stop`);
 } else {
-  check(config.paymentMode === 'stripe' && depthConfig.credits === 1 && depthConfig.minFreeMb === 2500, `paid mode, ${depthConfig.credits} credit per HD depth, ${depthConfig.minFreeMb} MB VRAM, ${depthConfig.res} px`);
+  check(config.paymentMode === 'stripe' && depthConfig.credits === 1 && depthConfig.minFreeMb === 4000, `paid mode, ${depthConfig.credits} credit per HD depth, ${depthConfig.minFreeMb} MB VRAM, ${depthConfig.res} px`);
   check(depthConfig.firstFree, 'first HD depth of each account free (RELIEF_HD_FIRST_FREE not false)');
   let r = await post(photo);
   check(r.status === 401 && (await r.json()).error === 'login_required', 'no account: 401 login_required');

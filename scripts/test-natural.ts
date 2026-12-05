@@ -8,6 +8,7 @@ import { transformSoup } from '../src/shared/geometry';
 import { autoGrid, effectiveBed, evenCuts, fitsBox } from '../src/shared/plan';
 import { parseSTL } from '../src/shared/stl';
 import type { MeshData, SplitParams, Vec3 } from '../src/shared/types';
+import { dovetailCheck } from './dovetail-check';
 
 const wasm = await Module();
 wasm.setup();
@@ -84,6 +85,22 @@ function run(name: string, soup: Float32Array, scale: number, bed: Vec3, connect
   return out;
 }
 
+/** Natural split with dovetails: every part closed and on the plate, every joint a working dovetail. */
+function dovetails(name: string, soup: Float32Array, scale: number, bed: Vec3) {
+  const dove = { type: 'dovetail' as const, diameter: 6, depth: 10, clearance: 0.2 };
+  const t = performance.now();
+  const res = runSplit(wasm, soup, params(soup, scale, bed, 'natural', dove), { forExport: false });
+  let closed = true;
+  for (const p of res.parts) {
+    const m = new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: p.mesh.positions, triVerts: p.mesh.indices }));
+    if (m.status() !== 'NoError' || m.volume() <= 0) closed = false;
+    m.delete();
+  }
+  const fit = res.parts.every((p) => p.fits);
+  const d = dovetailCheck(wasm, res, dove.clearance);
+  check(closed && fit && d.ok, `${name} with dovetails: ${res.parts.length} parts, closed ${closed}, fit ${fit}; ${d.text} (${Math.round(performance.now() - t)} ms)`);
+}
+
 // 1. Synthetic snowman: cuts must go through the necks.
 const s = snowman();
 (globalThis as any).DEBUG_NATURAL = !!process.env.DEBUG_NATURAL;
@@ -99,6 +116,7 @@ check(res.parts.every((p) => p.labeled), 'snowman parts are numbered on their cu
 check((res.joins?.length ?? 0) === 2 && res.joins!.every((j) => j.connectors > 0 && /^P\d+$/.test(j.lo) && /^P\d+$/.test(j.hi)), 'snowman: 2 joints, named, each with pins');
 check(res.parts.every((p) => !!p.printMesh), 'snowman: export meshes laid on the plate');
 run('snowman', s.soup, 1, [180, 180, 180]);
+dovetails('snowman', s.soup, 1, [180, 180, 180]);
 
 // 2. Real models from the test library, scaled to a big print.
 const models: [string, number, Vec3][] = [
@@ -115,6 +133,7 @@ for (const [file, height, bed] of models) {
   const soup = parseSTL(readFileSync(file).buffer as ArrayBuffer);
   const { size } = transformSoup(soup, [0, 0, 0], 1);
   run(file.split('/').pop()!, soup, height / Math.max(...size), bed);
+  dovetails(file.split('/').pop()!, soup, height / Math.max(...size), bed);
 }
 const dragon = 'public/showcase/dragon-preview.stl.gz';
 if (existsSync(dragon)) {

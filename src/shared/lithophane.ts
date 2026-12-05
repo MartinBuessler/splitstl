@@ -4,7 +4,7 @@
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
 
 export type LithoShape = 'flat' | 'curved' | 'cylinder';
-export type OrnamentOutline = 'circle' | 'heart' | 'star';
+export type OrnamentOutline = 'circle' | 'heart' | 'star' | 'rect';
 
 export interface Heightmap {
   cols: number;
@@ -481,14 +481,17 @@ export interface OrnamentOptions extends ShapeOptions {
   outline: OrnamentOutline;
   /** Width of the outline (without the loop), mm. */
   W: number;
+  /** Hanging loop at the top (default true); without it, a framed flat lithophane (heart, rounded frame, circle). */
+  loop?: boolean;
 }
 
 /** Hanging loop of the ornament: hole radius, ring wall, clearance to the outline, fillet where it joins. */
 export const ORNAMENT_LOOP = { hole: 2.5, wall: 2.5, gap: 0.8, fillet: 1.5 };
 
 /**
- * Christmas ornament: a flat lithophane cut to a circle, heart or star, inside a solid raised frame, with a ring at
- * the top for a ribbon. Prints lying flat, relief up. The photo covers the window (centred, cropped to fit).
+ * Christmas ornament: a flat lithophane cut to a circle, heart, star or rounded rectangle (the photo's proportions),
+ * inside a solid raised frame, with a ring at the top for a ribbon (or without it: a framed flat lithophane).
+ * Prints lying flat, relief up. The photo covers the window (centred, cropped to fit).
  * manifold-3d draws the outlines (2D); the solid is assembled directly: marching squares cut the picture to the
  * window, whose edge becomes the frame's inner wall, and the flat faces are triangulated. No 3D boolean, so the
  * preview stays fast.
@@ -523,6 +526,9 @@ export function ornamentMesh(wasm: ManifoldToplevel, o: OrnamentOptions): ShapeM
         return [r * Math.cos(a), r * Math.sin(a)];
       });
       shape = round(round(k(new CrossSection([pts], 'Positive')), 0.05 * W, true), 0.03 * W, false);
+    } else if (o.outline === 'rect') {
+      const h = W / Math.min(4, Math.max(0.25, o.aspect));
+      shape = round(k(CrossSection.square([W, h], true)), 0.06 * Math.min(W, h), true);
     } else shape = k(CrossSection.circle(W / 2, segs));
     // Centred, and exactly W wide (rounding the star's tips takes some width off).
     const b0 = shape.bounds();
@@ -532,22 +538,26 @@ export function ornamentMesh(wasm: ManifoldToplevel, o: OrnamentOptions): ShapeM
     if (win.isEmpty()) throw new Error('ornament_too_small');
 
     // Loop: the hole clears the outline by `gap`, the ring overlaps it and is filleted in.
-    const { hole, wall, gap, fillet } = ORNAMENT_LOOP;
-    const strip = k(k(CrossSection.square([1, bb.max[1] - bb.min[1] + 2], true)).translate([0, (bb.max[1] + bb.min[1]) / 2]));
-    let yc = k(shape.intersect(strip)).bounds().max[1] + hole + gap;
-    const probe = k(CrossSection.circle(hole + gap, 48));
-    for (let i = 0; i < 200; i++) {
-      const p = probe.translate([0, yc]);
-      const hit = shape.intersect(p);
-      const area = hit.area();
-      hit.delete();
-      p.delete();
-      if (area < 1e-3) break;
-      yc += 0.25;
+    let outline: CrossSection;
+    if (o.loop === false) outline = k(shape.simplify(1e-3));
+    else {
+      const { hole, wall, gap, fillet } = ORNAMENT_LOOP;
+      const strip = k(k(CrossSection.square([1, bb.max[1] - bb.min[1] + 2], true)).translate([0, (bb.max[1] + bb.min[1]) / 2]));
+      let yc = k(shape.intersect(strip)).bounds().max[1] + hole + gap;
+      const probe = k(CrossSection.circle(hole + gap, 48));
+      for (let i = 0; i < 200; i++) {
+        const p = probe.translate([0, yc]);
+        const hit = shape.intersect(p);
+        const area = hit.area();
+        hit.delete();
+        p.delete();
+        if (area < 1e-3) break;
+        yc += 0.25;
+      }
+      const ring = k(k(CrossSection.circle(hole + wall, 64)).translate([0, yc]));
+      const holeCs = k(k(CrossSection.circle(hole, 48)).translate([0, yc]));
+      outline = k(k(round(k(shape.add(ring)), fillet, false).subtract(holeCs)).simplify(1e-3));
     }
-    const ring = k(k(CrossSection.circle(hole + wall, 64)).translate([0, yc]));
-    const holeCs = k(k(CrossSection.circle(hole, 48)).translate([0, yc]));
-    const outline = k(k(round(k(shape.add(ring)), fillet, false).subtract(holeCs)).simplify(1e-3));
     const outerPolys = outline.toPolygons() as [number, number][][];
     const winPolys = win.toPolygons() as [number, number][][];
 

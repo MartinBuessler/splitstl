@@ -405,7 +405,7 @@ app.get('/api/jobs/:id', (req, res) => {
   res.json({ ...store.publicView(job), queuePosition: pool.position(job.id) });
 });
 
-const TOOLS = new Set(['viewer', 'converter', 'lithophane', 'text', 'tolerance', 'calculators', 'image3d', 'gift', 'text3d', 'relief', 'natural', 'gridfinity', 'upscale', 'quote', 'logo', 'parts', 'hollow', 'scan', 'colorsplit']);
+const TOOLS = new Set(['viewer', 'converter', 'lithophane', 'text', 'tolerance', 'calculators', 'image3d', 'gift', 'text3d', 'relief', 'natural', 'gridfinity', 'upscale', 'quote', 'logo', 'parts', 'hollow', 'scan', 'colorsplit', 'texture', 'surfacetext', 'qrcode', 'gcode', 'openscad']);
 
 /** Anonymous usage counters sent by the site (one visit per browser session, one per preview). */
 const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|python|curl|wget|axios|node-fetch|playwright|puppeteer/i;
@@ -1264,7 +1264,7 @@ app.post('/api/tools/upscale/jobs', express.raw({ type: () => true, limit: '25mb
   res.status(201).json(toolJobs.publicView(job));
 });
 
-// HD depth for the photo relief (Depth Anything 3 Base on the GPU, paid with credits): server/depth.ts
+// HD depth for the photo relief (Depth Anything 3 Mono Large on the GPU, paid with credits): server/depth.ts
 mountDepth(app, { log, fail, who: image3dUser, users, toolJobs, imageExt, refreshSub, includedCredits });
 
 const TOOL_JOB_ID = /^[\w-]{16}$/;

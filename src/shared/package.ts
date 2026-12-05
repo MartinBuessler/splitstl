@@ -55,9 +55,10 @@ export function buildPackage(result: SplitResult, params: SplitParams, baseName:
   for (const g of result.pins) {
     if (!g.mesh) continue;
     for (const plate of pinPlateMeshes(g, params.bed)) {
-      const name = `connectors/pins_d${fmt(g.diameter)}mm_L${fmt(g.length)}mm_${plate.count}x${plate.index > 1 ? `_plate${plate.index}` : ''}.stl`;
-      add(name, meshToSTL(plate.mesh, `${BRAND} pins d${g.diameter} L${g.length}`));
-      objects.push(printable(`pins Ø${g.diameter}×${g.length} mm ×${plate.count}`, plate.mesh));
+      const kind = g.shape === 'hex' ? 'hex' : g.shape === 'd' ? 'D' : 'd';
+      const name = `connectors/pins_${kind}${fmt(g.diameter)}mm_L${fmt(g.length)}mm_${plate.count}x${plate.index > 1 ? `_plate${plate.index}` : ''}.stl`;
+      add(name, meshToSTL(plate.mesh, `${BRAND} pins ${kind}${g.diameter} L${g.length}`));
+      objects.push(printable(`pins ${g.shape === 'hex' ? 'hex ' : g.shape === 'd' ? 'D ' : 'Ø'}${g.diameter}×${g.length} mm ×${plate.count}`, plate.mesh));
     }
   }
 
@@ -81,6 +82,7 @@ export function buildPackage(result: SplitResult, params: SplitParams, baseName:
     mode: result.mode,
     ...(result.mode === 'natural' ? { joints: result.joins?.map((j) => ({ axis: 'XYZ'[j.axis], at_mm: r1(j.at), parts: [j.lo, j.hi], connectors: j.connectors })) } : { grid: result.grid, cuts_mm: result.cuts }),
     printer_bed_mm: params.bed,
+    ...(params.tilt && (params.tilt[0] || params.tilt[1]) ? { cutTilt_deg: { aroundX: params.tilt[0], aroundY: params.tilt[1] } } : {}),
     connector: params.connector,
     parts: result.parts.map((p) => ({
       id: p.id, file: `parts/${base}_${p.id}.stl`, ...(result.mode === 'natural' ? {} : { gridCell: p.cell.map((c) => c + 1) }),
@@ -88,12 +90,14 @@ export function buildPackage(result: SplitResult, params: SplitParams, baseName:
     })),
     plates: plates.map((items, i) => ({ file: plateFiles[i], objects: items.map((o) => o.name) })),
     assemblyOrder: assemblyOrder(result).map((s) => stepText(s, 'en')),
-    pins: result.pins.map((g) => ({ diameter_mm: g.diameter, length_mm: g.length, count: g.count })),
+    pins: result.pins.map((g) => ({ diameter_mm: g.diameter, length_mm: g.length, count: g.count, ...(g.shape ? { shape: g.shape } : {}) })),
     ...(params.connector.type === 'magnets'
       ? { magnets: { count: 2 * result.connectors.length, diameter_mm: params.connector.diameter, thickness_mm: params.connector.depth } }
       : {}),
     connectors: result.connectors.map((c) => ({
       axis: 'XYZ'[c.axis], at_mm: r1(c.at), u: r1(c.u), v: r1(c.v), diameter_mm: c.diameter, between: [connectorEnd(result, c.lo), connectorEnd(result, c.hi)],
+      ...(c.shape ? { shape: c.shape } : {}),
+      ...(c.dovetail ? { dovetail: { slideAngle_deg: c.dovetail.angle, width_mm: c.dovetail.width, topWidth_mm: c.dovetail.top, height_mm: c.dovetail.height, length_mm: c.dovetail.length } } : {}),
     })),
   };
   add('assembly.json', strToU8(JSON.stringify(assembly, null, 2)));
@@ -315,6 +319,12 @@ function stepText(s: Step, lang: 'fr' | 'en'): string {
   return lang === 'fr' ? `Empilez les couches ${s.items.join(' → ')} (le long de Z)` : `Stack layers ${s.items.join(' → ')} (along Z)`;
 }
 
+function pinLabel(g: PinGroup, lang: 'fr' | 'en') {
+  if (g.shape === 'hex') return lang === 'fr' ? `hexagonale ${g.diameter} mm sur plats` : `hexagonal ${g.diameter} mm across flats`;
+  if (g.shape === 'd') return lang === 'fr' ? `en D Ø${g.diameter} mm` : `D-shaped Ø${g.diameter} mm`;
+  return `Ø${g.diameter} mm`;
+}
+
 function magnetSpec(params: SplitParams) {
   const c = params.connector;
   return {
@@ -347,7 +357,9 @@ function buildAssemblyHtml(result: SplitResult, params: SplitParams, base: strin
     layers.push(`<div class="layer"><h3>Z${z + 1}</h3><table class="map">${lines.join('')}</table></div>`);
   }
   const c = params.connector;
-  const pins = result.pins.map((g) => `<li>${g.count} × Ø${g.diameter} mm, ${g.length} mm</li>`).join('');
+  const pins = result.pins
+    .map((g) => (g.shape ? `<li>${g.count} × ${pinLabel(g, 'fr')} / ${pinLabel(g, 'en')}, ${g.length} mm</li>` : `<li>${g.count} × Ø${g.diameter} mm, ${g.length} mm</li>`))
+    .join('');
   const plateRows = plates
     .map((items, i) => `<tr><td><b>${i + 1}</b></td><td>${esc(plateFiles[i])}</td><td>${items.map((o) => esc(o.name)).join(', ')}</td></tr>`)
     .join('');
@@ -391,7 +403,7 @@ ${magnets}
 <h2>Étapes / Steps</h2>
 <ol>
 <li>Imprimez les plateaux de <b>plates/</b> (ou les pièces de <b>parts/</b>, déjà orientées) / Print the plates in <b>plates/</b> (or the files in <b>parts/</b>, already oriented).</li>
-${c.type === 'pins' ? '<li>Imprimez les chevilles de <b>connectors/</b> à plat, ou utilisez des tourillons du même diamètre / Print the dowels in <b>connectors/</b> flat, or use dowels of the same diameter.</li>' : ''}
+${c.type === 'pins' ? `<li>Imprimez les chevilles de <b>connectors/</b> à plat${c.shape === 'hex' || c.shape === 'd' ? '' : ', ou utilisez des tourillons du même diamètre'} / Print the dowels in <b>connectors/</b> flat${c.shape === 'hex' || c.shape === 'd' ? '' : ', or use dowels of the same diameter'}.</li>` : ''}${c.type === 'dovetail' && result.connectors.length ? "<li>Imprimez d'abord <b>connectors/fit_test_1-2-3.stl</b> : trois rainures (0,05 mm plus serrée, votre jeu, 0,05 mm plus large) et une languette / Print <b>connectors/fit_test_1-2-3.stl</b> first: three grooves (0.05 mm tighter, your clearance, 0.05 mm looser) and a tongue.</li><li>Queues d'aronde : glissez chaque languette dans sa rainure depuis le côté ouvert, avant d'assembler les joints voisins / Dovetails: slide each tongue into its groove from the open end, before the neighbouring joints.</li>" : ''}
 ${c.type === 'magnets' ? "<li>Imprimez d'abord <b>connectors/fit_test_1-2-3.stl</b> et choisissez le logement où l'aimant tient bien / Print <b>connectors/fit_test_1-2-3.stl</b> first and pick the pocket that holds the magnet well.</li>" : ''}
 <li>Assemblez à blanc dans l'ordre ci-dessus, en suivant les numéros gravés / Dry-fit in the order above, following the engraved numbers.</li>
 <li>${c.type === 'magnets' ? 'Collez les aimants (cyanoacrylate) en respectant la polarité ; les pièces restent démontables / Glue the magnets in (CA glue) with the right polarity; parts stay removable.' : 'Collez (cyanoacrylate pour le PLA/PETG, époxy pour les grandes pièces), puis poncez les jointures / Glue (CA for PLA/PETG, epoxy for large parts), then sand the seams.'}</li>
@@ -408,11 +420,28 @@ function buildReadme(result: SplitResult, params: SplitParams, base: string, pla
   L.push(`Model size / Taille du modèle : ${size} mm`);
   L.push(`Printer / Imprimante : ${params.bed.join(' x ')} mm (margin ${params.margin} mm)`);
   L.push(result.mode === 'natural' ? `Natural-joint split / Découpe aux articulations  ->  ${result.parts.length} parts / pièces` : `Grid / Grille : ${result.grid.join(' x ')}  ->  ${result.parts.length} parts / pièces`);
+  if (params.tilt && (params.tilt[0] || params.tilt[1]))
+    L.push(`Cut planes tilted / Plans de coupe inclinés : ${params.tilt[0]}° around X / autour de X, ${params.tilt[1]}° around Y / autour de Y`);
   if (c.type === 'pins') {
     L.push(`Connectors / Connecteurs : ${result.connectors.length} dowel pins / chevilles`);
-    for (const g of result.pins) L.push(`  - ${g.count} x pin Ø${g.diameter} mm, length ${g.length} mm (holes Ø${(g.diameter + 2 * c.clearance).toFixed(2)} mm)`);
+    for (const g of result.pins)
+      L.push(
+        g.shape === 'hex'
+          ? `  - ${g.count} x hexagonal pin ${g.diameter} mm across flats, length ${g.length} mm (holes ${(g.diameter + 2 * c.clearance).toFixed(2)} mm across flats)`
+          : g.shape === 'd'
+            ? `  - ${g.count} x D-shaped pin Ø${g.diameter} mm, length ${g.length} mm (holes Ø${(g.diameter + 2 * c.clearance).toFixed(2)} mm, same flat)`
+            : `  - ${g.count} x pin Ø${g.diameter} mm, length ${g.length} mm (holes Ø${(g.diameter + 2 * c.clearance).toFixed(2)} mm)`,
+      );
   } else if (c.type === 'pegs') {
-    L.push(`Connectors / Connecteurs : ${result.connectors.length} integrated pegs / tenons intégrés (Ø${c.diameter} mm)`);
+    L.push(
+      `Connectors / Connecteurs : ${result.connectors.length} integrated pegs / tenons intégrés (${c.shape === 'hex' ? `hexagonal / hexagonaux, ${c.diameter} mm across flats / sur plats` : c.shape === 'd' ? `D-shaped / en D, Ø${c.diameter} mm` : `Ø${c.diameter} mm`})`,
+    );
+  } else if (c.type === 'dovetail') {
+    L.push(`Connectors / Connecteurs : ${result.connectors.length} dovetails / queues d'aronde (clearance / jeu ${c.clearance} mm)`);
+    for (const d of result.connectors.slice(0, 12))
+      if (d.dovetail)
+        L.push(`  - ${connectorEnd(result, d.lo)} -> ${connectorEnd(result, d.hi)} : tongue / languette ${d.dovetail.width}-${d.dovetail.top.toFixed(1)} x ${d.dovetail.height} mm, ${d.dovetail.length} mm long`);
+    if (result.connectors.length > 12) L.push(`  - … (${result.connectors.length - 12} more in assembly.json)`);
   } else if (c.type === 'magnets') {
     L.push(`Connectors / Connecteurs : ${result.connectors.length} magnet joints / points aimantés`);
     L.push(`  - ${2 * result.connectors.length} x magnet / aimant ${m.magnet} (pockets / logements ${m.pocket})`);
@@ -468,7 +497,12 @@ function buildReadme(result: SplitResult, params: SplitParams, base: string, pla
   L.push('');
   L.push('ASSEMBLY (EN)');
   L.push('1. Print the plates in plates/ (or every file in parts/). Each part is already oriented with a flat cut face on the bed.');
-  if (c.type === 'pins') L.push('2. Print the pins in connectors/ (lying flat, no supports) or use wooden/metal dowels of the same diameter.');
+  if (c.type === 'pins')
+    L.push(c.shape === 'hex' || c.shape === 'd' ? '2. Print the pins in connectors/ (lying on their flat, no supports).' : '2. Print the pins in connectors/ (lying flat, no supports) or use wooden/metal dowels of the same diameter.');
+  if (c.type === 'dovetail' && result.connectors.length) {
+    L.push('2. Dovetails: the tongue of one part slides into the groove of the other from the open end. Join each dovetail before the');
+    L.push('   joints next to it. Tip: print connectors/fit_test_1-2-3.stl first: groove 2 uses your clearance, 1 is 0.05 mm tighter, 3 is 0.05 mm looser.');
+  }
   if (c.type === 'pins') L.push('   Tip: print connectors/fit_test_1-2-3.stl first. Block 2 uses your clearance, 1 is 0.05 mm tighter, 3 is 0.05 mm looser.');
   if (c.type === 'magnets') {
     L.push(`2. Get ${2 * result.connectors.length} magnets ${m.magnet}. Print connectors/fit_test_1-2-3.stl first: block 2 uses your clearance, 1 is 0.05 mm tighter, 3 is 0.05 mm looser.`);
@@ -485,7 +519,12 @@ function buildReadme(result: SplitResult, params: SplitParams, base: string, pla
   L.push('');
   L.push('ASSEMBLAGE (FR)');
   L.push('1. Imprimez les plateaux de plates/ (ou chaque fichier de parts/). Chaque pièce est déjà orientée avec une face de coupe plane sur le plateau.');
-  if (c.type === 'pins') L.push('2. Imprimez les chevilles de connectors/ (à plat, sans supports) ou utilisez des tourillons bois/métal du même diamètre.');
+  if (c.type === 'pins')
+    L.push(c.shape === 'hex' || c.shape === 'd' ? '2. Imprimez les chevilles de connectors/ (posées sur leur méplat, sans supports).' : '2. Imprimez les chevilles de connectors/ (à plat, sans supports) ou utilisez des tourillons bois/métal du même diamètre.');
+  if (c.type === 'dovetail' && result.connectors.length) {
+    L.push("2. Queues d'aronde : la languette d'une pièce glisse dans la rainure de l'autre depuis le côté ouvert. Assemblez chaque queue d'aronde");
+    L.push("   avant les joints voisins. Astuce : imprimez d'abord connectors/fit_test_1-2-3.stl : la rainure 2 utilise votre jeu, la 1 est 0,05 mm plus serrée, la 3 0,05 mm plus large.");
+  }
   if (c.type === 'pins') L.push("   Astuce : imprimez d'abord connectors/fit_test_1-2-3.stl. Le bloc 2 utilise votre jeu, le 1 est 0,05 mm plus serré, le 3 0,05 mm plus large.");
   if (c.type === 'magnets') {
     L.push(`2. Prévoyez ${2 * result.connectors.length} aimants ${m.magnet}. Imprimez d'abord connectors/fit_test_1-2-3.stl : le bloc 2 utilise votre jeu, le 1 est 0,05 mm plus serré, le 3 0,05 mm plus large.`);

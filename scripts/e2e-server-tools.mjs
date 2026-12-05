@@ -77,7 +77,9 @@ try {
   await page.fill('#fit-w', '460');
   await page.fill('#fit-d', '380');
   await page.dispatchEvent('#fit-d', 'change');
-  await page.waitForFunction(() => /10 × 9/.test(document.querySelector('#gf-info')?.textContent || ''), null, { timeout: 30000 });
+  // One piece (the generator splits to the printer's bed by default: scripts/e2e-gridfinity-plus.mjs tests that).
+  await page.selectOption('#printer', 'none');
+  await page.waitForFunction(() => /10 × 9/.test(document.querySelector('#gf-info')?.textContent || '') && !document.querySelector('#gf-split')?.hidden, null, { timeout: 30000 });
   check(true, `drawer 460×380 → ${await page.textContent('#gf-info')}`);
   check(await page.isVisible('#gf-split'), 'plate larger than a bed offers the splitter');
   await page.selectOption('#format', 'stl');

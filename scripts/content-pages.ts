@@ -372,8 +372,10 @@ const TOOL_NAME: Record<string, Record<Lang, string>> = {
   lithophane: { fr: 'Lithophanie', en: 'Lithophane', de: 'Lithophanie' },
   repair: { fr: 'Réparation GPU', en: 'GPU repair', de: 'GPU-Reparatur' },
   split: { fr: 'Découpeur', en: 'Splitter', de: 'Zerleger' },
+  texture: { fr: 'Texture de surface', en: 'Surface texture', de: 'Oberflächentextur' },
+  gridfinity: { fr: 'Gridfinity', en: 'Gridfinity', de: 'Gridfinity' },
 };
-const TOOL_HREF: Record<string, string> = { image3d: '/tools/image-to-3d.html', text3d: '/tools/text-to-3d.html', relief: '/tools/photo-relief.html', lithophane: '/tools/lithophane-maker.html', repair: '/app.html', split: '/app.html' };
+const TOOL_HREF: Record<string, string> = { image3d: '/tools/image-to-3d.html', text3d: '/tools/text-to-3d.html', relief: '/tools/photo-relief.html', lithophane: '/tools/lithophane-maker.html', repair: '/app.html', split: '/app.html', texture: '/tools/stl-surface-texture.html', gridfinity: '/tools/gridfinity-generator.html' };
 for (const l of LANGS) {
   const t = T[l], r = RESEARCH[l];
   let n = 0;

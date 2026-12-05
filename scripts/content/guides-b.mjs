@@ -986,7 +986,7 @@ export const GUIDES = [
 <tr><td>PrusaSlicer, Bambu Studio, OrcaSlicer</td><td>Slicers</td><td>Gratuits</td><td>Outil de coupe avec tenons, chevilles et queues d’aronde, une coupe à la fois</td></tr>
 <tr><td>3D AI Studio (Hitem3D)</td><td>Web, IA</td><td>Payant en crédits</td><td>Découpe sémantique selon les parties naturelles, assemblages à clipser</td></tr>
 <tr><td>Freelances (par ex. Fiverr)</td><td>Service humain</td><td>Prix par projet</td><td>Quelqu’un fait le travail pour vous</td></tr>
-<tr><td>SplitSTL</td><td>Application web</td><td>Aperçu et premier export gratuits</td><td>Grille automatique selon l’imprimante, chevilles, tenons ou aimants, numéros gravés, plateaux 3MF, guide d’assemblage, réparation GPU, image vers 3D, mode articulations naturelles (Pro)</td></tr>
+<tr><td>SplitSTL</td><td>Application web</td><td>Aperçu et premier export gratuits</td><td>Grille automatique selon l’imprimante, plans de coupe inclinables, chevilles rondes, hexagonales ou en D, tenons, queues d’aronde ou aimants, numéros gravés, plateaux 3MF, guide d’assemblage, réparation GPU, image vers 3D, mode articulations naturelles (Pro)</td></tr>
 </tbody></table>`,
         },
         {
@@ -1052,7 +1052,7 @@ export const GUIDES = [
 <tr><td>PrusaSlicer, Bambu Studio, OrcaSlicer</td><td>Slicers</td><td>Free</td><td>Cut tool with plugs, dowels and dovetails, one cut at a time</td></tr>
 <tr><td>3D AI Studio (Hitem3D)</td><td>Web, AI</td><td>Paid in credits</td><td>Semantic splitting along natural parts, snap joints</td></tr>
 <tr><td>Freelancers (e.g. Fiverr)</td><td>Human service</td><td>Priced per project</td><td>Someone does the work for you</td></tr>
-<tr><td>SplitSTL</td><td>Web app</td><td>Free preview and first export</td><td>Automatic grid sized to the printer, pins, pegs or magnets, engraved numbers, 3MF plates, assembly guide, GPU repair, image to 3D, natural-joint mode (Pro)</td></tr>
+<tr><td>SplitSTL</td><td>Web app</td><td>Free preview and first export</td><td>Automatic grid sized to the printer, tiltable cut planes, round, hexagonal or D-shaped pins, pegs, dovetails or magnets, engraved numbers, 3MF plates, assembly guide, GPU repair, image to 3D, natural-joint mode (Pro)</td></tr>
 </tbody></table>`,
         },
         {
@@ -1118,7 +1118,7 @@ export const GUIDES = [
 <tr><td>PrusaSlicer, Bambu Studio, OrcaSlicer</td><td>Slicer</td><td>Kostenlos</td><td>Schnittwerkzeug mit Zapfen, Dübeln und Schwalbenschwanz, ein Schnitt nach dem anderen</td></tr>
 <tr><td>3D AI Studio (Hitem3D)</td><td>Web, KI</td><td>Bezahlung in Credits</td><td>Semantische Teilung entlang natürlicher Teile, Steckverbindungen</td></tr>
 <tr><td>Freelancer (z. B. Fiverr)</td><td>Dienstleistung</td><td>Preis pro Projekt</td><td>Jemand anderes erledigt die Arbeit</td></tr>
-<tr><td>SplitSTL</td><td>Web-App</td><td>Vorschau und erster Export kostenlos</td><td>Automatisches Raster passend zum Drucker, Passstifte, Zapfen oder Magnete, gravierte Nummern, 3MF-Platten, Montageanleitung, GPU-Reparatur, Bild zu 3D, Modus für natürliche Gelenke (Pro)</td></tr>
+<tr><td>SplitSTL</td><td>Web-App</td><td>Vorschau und erster Export kostenlos</td><td>Automatisches Raster passend zum Drucker, neigbare Schnittebenen, runde, sechskantige oder D-förmige Passstifte, Zapfen, Schwalbenschwänze oder Magnete, gravierte Nummern, 3MF-Platten, Montageanleitung, GPU-Reparatur, Bild zu 3D, Modus für natürliche Gelenke (Pro)</td></tr>
 </tbody></table>`,
         },
         {

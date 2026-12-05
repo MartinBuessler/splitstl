@@ -52,6 +52,8 @@ const STUBS = {
   'ext/jszip-esm.js': 'export class JSZip { constructor() { throw new Error("zip not bundled"); } }',
   'load/png.js': 'export const load = { PNG: { parse() { throw new Error("png not bundled"); } } };',
   'gpu/raster.js': 'export class RasterPath { constructor() { throw new Error("gpu raster not bundled"); } }',
+  // Gerber import (PCB files, since 4.7.x) pulls a Gerber parser and manifold-3d CSG: not FDM estimates.
+  'load/gbr.js': 'export function toMesh() { throw new Error("gerber not bundled"); } export function parse() { throw new Error("gerber not bundled"); }',
   // gcode macro VM (QuickJS, for ";; IF" lines in device gcode) only matters for gcode export,
   // which the quote engine skips; print.ready() still awaits a VM, so hand it an inert one.
   'moto/quickjs.js': [

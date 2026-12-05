@@ -2,12 +2,15 @@
 // (frame, medallion or plaque). Everything that runs in the browser is free. Nothing is uploaded, and no third party is
 // contacted: the model (27 MB, 50 MB for WebGPU) and the ONNX runtime are served by our own site
 // (scripts/fetch-browser-models.mjs) and cached by the browser.
-// Paid option: "HD depth" runs Depth Anything 3 Base on our GPU (server/depth.ts, gpu/depth3.py) and sends back a
+// Paid option: "HD depth" runs Depth Anything 3 Mono Large on our GPU (server/depth.ts, gpu/depth3.py) and sends back a
 // 16-bit depth PNG, from which the same code builds the relief (first try free per account, then a Standard / HD
 // switch to compare). The depth map can be downloaded as a 16-bit PNG. Once the relief is built, a card offers the
 // same photo as a 3D figurine (image to 3D page; the photo goes along in session storage, see handoff.ts).
-// The runtime file Vite emits for onnxruntime-web anyway (hashed, under /assets/): used instead of jsDelivr's copy.
-import ortWasmUrl from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url';
+// The ONNX runtime of transformers.js 4 (onnxruntime-web WebGPU bundle = the "asyncify" build): its factory (.mjs)
+// and binary (.wasm) are emitted by Vite (hashed, under /assets/) and used instead of jsDelivr's copies. Both must
+// be set and come from the same build, or the runtime goes to the CDN or hangs.
+import ortMjsUrl from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs?url';
+import ortWasmUrl from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url';
 import { api, ApiError, type Health, type Me, type ToolJobView } from '../api';
 import { buyCredits, isSignedIn, loadMe, onAuthChange, openProDialog, requireSignIn } from '../account';
 import { locale } from '../i18n';
@@ -51,7 +54,7 @@ function loadModel(onProgress: (f: number) => void): Promise<DepthPipe> {
     tf.env.allowLocalModels = true;
     tf.env.localModelPath = '/models/';
     const wasm = tf.env.backends.onnx.wasm;
-    if (wasm) wasm.wasmPaths = { wasm: new URL(ortWasmUrl, location.href).href };
+    if (wasm) wasm.wasmPaths = { mjs: new URL(ortMjsUrl, location.href).href, wasm: new URL(ortWasmUrl, location.href).href };
     const progress = (p: { status: string; progress?: number }) => {
       if (p.status === 'progress' && typeof p.progress === 'number') onProgress(p.progress / 100);
     };

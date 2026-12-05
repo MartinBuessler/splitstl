@@ -178,7 +178,7 @@ function stopServer() {
 // ---------------------------------------------------------------------------------------------------------------
 // Cases
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined });
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -226,7 +226,7 @@ try {
   check(fav1.layers.length === 1 && allClosed(fav1), 'favicon.svg silhouette', `${summary(fav1)}; ${closedText(fav1)}`);
 
   // Real raster artwork from the site (rendered images with text): stress test, no exact expectation.
-  for (const src of ['/home/text-drawn.webp', '/og/home-fr.jpg']) {
+  for (const src of ['/hero/poster.jpg', '/og/home-fr.jpg']) {
     const r = await run(src, { colors: 4, speckle: 6, smooth: 0.5 });
     check(r.layers.length >= 1 && allClosed(r), `${src} 4 colours`, `${summary(r)}; ${closedText(r)}; ${fmt(r.ms)} ms`);
   }

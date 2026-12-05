@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
-"""SplitSTL HD depth for the photo relief: Depth Anything 3 **Base** on the GPU, written as a 16-bit depth PNG.
+"""SplitSTL HD depth for the photo relief: Depth Anything 3 **Mono Large** on the GPU, written as a 16-bit depth PNG.
 
 The photo relief page estimates depth in the visitor's browser with Depth Anything V2 Small. This paid option runs
-the larger Depth Anything 3 Base on our GPU at a higher resolution; the page then builds the relief from the PNG with
-its usual code (src/client/tools/relief.ts, decoder in src/shared/png16.ts).
+a much larger Depth Anything 3 model on our GPU at a higher resolution; the page then builds the relief from the PNG
+with its usual code (src/client/tools/relief.ts, decoder in src/shared/png16.ts).
 
-Model: depth-anything/DA3-BASE (ByteDance Seed), **Apache 2.0** (model card and the official repository's model table;
-DA3-Large / Giant / Nested are CC BY-NC 4.0 and must never be used, see docs/LICENSES.md). Code: the official
-`depth_anything_3` package (github.com/ByteDance-Seed/Depth-Anything-3, Apache 2.0), installed with --no-deps into
-gpu/.venv; only its network code is used (DinoV2 backbone + DualDPT head, built from the package's da3-base.yaml), so
-torchvision, OpenCV, xformers and the export libraries are not needed. Weights: the official model.safetensors at a
-pinned revision, checked by sha256, in E:\\SplitSTL\\models\\da3-base (SPLITSTL_MODELS overrides the parent folder).
+Models (ByteDance Seed), both **Apache 2.0** (model cards and the official repository's model table; DA3-Large /
+Giant / Nested are CC BY-NC 4.0 and must never be used, see docs/LICENSES.md):
+  da3mono-large (default since 5 Dec 2026): 0.35 B parameters, trained for single-image relative depth, DinoV2-L
+                backbone + DPT head with a sky head (the network itself pushes the sky to the far plane);
+  da3-base      (before): 0.12 B, multi-view model used on one view, DualDPT head. Kept as the fallback.
+--model auto takes the first one whose weights are on disk, in that order. Code: the official `depth_anything_3`
+package (github.com/ByteDance-Seed/Depth-Anything-3, Apache 2.0), installed with --no-deps into gpu/.venv; only its
+network code is used (built from the package's yaml configs), so torchvision, OpenCV, xformers and the export
+libraries are not needed. Weights: the official model.safetensors at a pinned revision, checked by sha256, in
+E:\\SplitSTL\\models\\<model> (SPLITSTL_MODELS overrides the parent folder).
 
 usage:
   python depth3.py --in photo.jpg --out depth.png [--res 1008] [--device auto|cuda|cpu] [--max-pixels 40000000]
-  python depth3.py --probe        # {"cuda": .., "device": .., "weights": true|false, "package": true|false}
-  python depth3.py --download     # fetches the official weight file and checks its sha256
+                   [--model auto|da3mono-large|da3-base]
+  python depth3.py --probe        # {"cuda": .., "device": .., "weights": true|false, "model": .., "package": true|false}
+  python depth3.py --download [--model da3mono-large]   # fetches the official weight file and checks its sha256
 
 stdout: "PROGRESS <0..1> <stage>" lines, then one JSON line
   {"ok": true, "out": .., "in_size": [w, h], "out_size": [w, h], "seconds": s, "device": "cuda", "vram_mb": n, ...}
@@ -42,11 +47,23 @@ from pathlib import Path
 
 T_START = time.perf_counter()
 
-MODELS_DIR = Path(os.environ.get("SPLITSTL_MODELS", r"E:\SplitSTL\models")) / "da3-base"
-REVISION = "f4a6c9b3c95e41c82048423d3493a81ec3fa810e"  # depth-anything/DA3-BASE, 15 Nov 2025
-WEIGHTS = ("model.safetensors", f"https://huggingface.co/depth-anything/DA3-BASE/resolve/{REVISION}/model.safetensors",
-           "e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5", 541_518_028)
-LICENCE = "Apache-2.0 (Depth Anything 3 Base, ByteDance Seed)"
+MODELS_ROOT = Path(os.environ.get("SPLITSTL_MODELS", r"E:\SplitSTL\models"))
+_HF = "https://huggingface.co/depth-anything"
+# Pinned official weights (sha256 = the Hugging Face LFS object id), in order of preference for --model auto.
+MODELS = {
+    "da3mono-large": {
+        "label": "DA3MONO-LARGE", "registry": "da3mono-large", "size": 1_336_734_448,
+        "url": f"{_HF}/DA3MONO-LARGE/resolve/f465978e618db8cc79c83b8bbf24964857db1875/model.safetensors",
+        "sha": "7a799a7f95eb8d4c404c2ca8be3dc3276b350a417ddc4420db72ba850cc0e960",
+        "licence": "Apache-2.0 (Depth Anything 3 Mono Large, ByteDance Seed)",
+    },
+    "da3-base": {
+        "label": "DA3-BASE", "registry": "da3-base", "size": 541_518_028,
+        "url": f"{_HF}/DA3-BASE/resolve/f4a6c9b3c95e41c82048423d3493a81ec3fa810e/model.safetensors",
+        "sha": "e01067dc1659613083d9145a9a2547ccdbe6ccbbf83c4fe7b3e8a4e2bdae78b5",
+        "licence": "Apache-2.0 (Depth Anything 3 Base, ByteDance Seed)",
+    },
+}
 IN_FORMATS = ("JPEG", "PNG", "WEBP", "BMP", "TIFF")
 PATCH = 14
 MIN_SIDE = 32
@@ -136,12 +153,20 @@ def network_size(w: int, h: int, res: int) -> tuple[int, int]:
 
 # ---------------------------------------------------------------- model
 
-def weights_path() -> Path:
-    return MODELS_DIR / WEIGHTS[0]
+def weights_path(name: str) -> Path:
+    return MODELS_ROOT / name / "model.safetensors"
 
 
-def load_model(dev):
-    """DA3-Base network from the package's own config, official weights checked by sha256."""
+def pick_model(choice: str) -> str:
+    """--model auto: the first model whose weights are on disk (else the preferred one, which then reports
+    model_missing)."""
+    if choice != "auto":
+        return choice
+    return next((n for n in MODELS if weights_path(n).is_file()), next(iter(MODELS)))
+
+
+def load_model(dev, name: str):
+    """DA3 network from the package's own config, official weights checked by sha256."""
     import torch
     from safetensors.torch import load as load_safetensors
 
@@ -150,17 +175,18 @@ def load_model(dev):
         from depth_anything_3.registry import MODEL_REGISTRY
     except ImportError as exc:
         raise DepthError("model_missing", f"depth_anything_3 package not installed: {exc}") from None
-    path = weights_path()
+    m = MODELS[name]
+    path = weights_path(name)
     if not path.is_file():
-        raise DepthError("model_missing", f"{path} not found (run depth3.py --download)")
+        raise DepthError("model_missing", f"{path} not found (run depth3.py --download --model {name})")
     data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != WEIGHTS[2]:
+    if hashlib.sha256(data).hexdigest() != m["sha"]:
         raise DepthError("model_mismatch", f"{path.name}: sha256 differs from the official file")
     state = load_safetensors(data)
     del data
     # Saved from the API wrapper (DepthAnything3.model = the network): keys start with "model.".
     state = {k.removeprefix("model."): v for k, v in state.items()}
-    net = create_object(load_config(MODEL_REGISTRY["da3-base"]))
+    net = create_object(load_config(MODEL_REGISTRY[m["registry"]]))
     # The official loader (huggingface_hub's mixin) is not strict: the checkpoint has no weights for three of the
     # auxiliary ray-head outputs, which depth does not use. Anything else missing or unexpected is an error.
     res = net.load_state_dict(state, strict=False)
@@ -171,7 +197,7 @@ def load_model(dev):
     return net.eval().to(dev)
 
 
-def estimate(rgb_img, res: int, dev):
+def estimate(rgb_img, res: int, dev, name: str):
     """Returns (normalised inverse depth float32 HxW in [0, 1], network size, info)."""
     import numpy as np
     import torch
@@ -185,7 +211,7 @@ def estimate(rgb_img, res: int, dev):
     x = x[None, None].to(dev)  # (batch 1, views 1, 3, H, W)
     progress(0.35, "loading")
     t0 = time.perf_counter()
-    net = load_model(dev)
+    net = load_model(dev, name)
     t_load = time.perf_counter() - t0
     progress(0.6, "estimating")
     t1 = time.perf_counter()
@@ -257,25 +283,27 @@ def probe() -> dict:
         package = True
     except ImportError:
         package = False
-    return {"cuda": cuda, "device": torch.cuda.get_device_name(0) if cuda else "CPU", "weights": weights_path().is_file(),
-            "package": package, "dir": str(MODELS_DIR), "licence": LICENCE}
+    name = pick_model("auto")
+    return {"cuda": cuda, "device": torch.cuda.get_device_name(0) if cuda else "CPU", "weights": weights_path(name).is_file(),
+            "model": name, "models": {n: weights_path(n).is_file() for n in MODELS}, "package": package,
+            "dir": str(MODELS_ROOT), "licence": MODELS[name]["licence"]}
 
 
-def download() -> str:
+def download(name: str) -> str:
     import urllib.request
 
-    MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    name, url, sha, size = WEIGHTS
-    dst = MODELS_DIR / name
-    if dst.is_file() and dst.stat().st_size == size and hashlib.sha256(dst.read_bytes()).hexdigest() == sha:
+    m = MODELS[name]
+    dst = weights_path(name)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.is_file() and dst.stat().st_size == m["size"] and hashlib.sha256(dst.read_bytes()).hexdigest() == m["sha"]:
         return "present"
-    tmp = dst.with_name(name + ".part")
+    tmp = dst.with_name(dst.name + ".part")
     h = hashlib.sha256()
-    with urllib.request.urlopen(url, timeout=60) as r, open(tmp, "wb") as f:
+    with urllib.request.urlopen(m["url"], timeout=60) as r, open(tmp, "wb") as f:
         while chunk := r.read(1 << 20):
             h.update(chunk)
             f.write(chunk)
-    if h.hexdigest() != sha:
+    if h.hexdigest() != m["sha"]:
         tmp.unlink()
         raise DepthError("model_mismatch", f"{name}: downloaded file does not match the official sha256")
     os.replace(tmp, dst)
@@ -288,12 +316,13 @@ class _Parser(argparse.ArgumentParser):
 
 
 def main(argv=None) -> int:
-    ap = _Parser(description="Depth Anything 3 Base → 16-bit depth PNG")
+    ap = _Parser(description="Depth Anything 3 → 16-bit depth PNG")
     ap.add_argument("--in", dest="inp")
     ap.add_argument("--out")
     ap.add_argument("--res", type=int, default=1008, help="longest side the network works at (px)")
     ap.add_argument("--max-pixels", type=int, default=40_000_000)
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
+    ap.add_argument("--model", default="auto", choices=["auto", *MODELS])
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--download", action="store_true")
     try:
@@ -302,8 +331,10 @@ def main(argv=None) -> int:
             print(json.dumps(probe()), flush=True)
             return 0
         if args.download:
-            print(json.dumps({"ok": True, "weights": download()}), flush=True)
+            name = next(iter(MODELS)) if args.model == "auto" else args.model
+            print(json.dumps({"ok": True, "model": name, "weights": download(name)}), flush=True)
             return 0
+        model = pick_model(args.model)
         if not args.inp or not args.out:
             raise DepthError("bad_args", "--in and --out are required")
         if not 252 <= args.res <= 2016:
@@ -321,7 +352,7 @@ def main(argv=None) -> int:
             raise DepthError("bad_args", "CUDA is not available")
         dev = torch.device("cuda" if args.device != "cpu" and torch.cuda.is_available() else "cpu")
         progress(0.1, "starting")
-        depth, (nw, nh), info = estimate(im, args.res, dev)
+        depth, (nw, nh), info = estimate(im, args.res, dev, model)
         progress(0.92, "exporting")
         png16(depth, out)
         print(json.dumps({
@@ -331,9 +362,9 @@ def main(argv=None) -> int:
             "out_size": [nw, nh],
             "seconds": round(time.perf_counter() - T_START, 2),
             "device": dev.type,
-            "model": "DA3-BASE",
+            "model": MODELS[model]["label"],
             **info,
-            "licence": LICENCE,
+            "licence": MODELS[model]["licence"],
         }), flush=True)
         return 0
     except DepthError as exc:

@@ -1218,3 +1218,693 @@ a.tool-card.tc:hover .tc-media img {
     grid-template-columns: 1fr;
   }
 }
+
+/* Surface texture: pattern picker with relief swatches, "keep smooth" rows. */
+.tsx-patterns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.tsx-pat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 10.5px var(--font);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.tsx-pat canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.tsx-pat span {
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.tsx-pat:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+.tsx-pat[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.tsx-image {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tsx-flat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  gap: 10px;
+  align-items: center;
+}
+.tsx-flat .input-unit {
+  min-height: 32px;
+}
+#progress .link-btn {
+  font-size: 12.5px;
+}
+
+/* Text or logo on a model: label list, logo drop, hint over the 3D view (stage first on phones). */
+.se-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.se-labels {
+  display: grid;
+  gap: 4px;
+}
+.se-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: 13px var(--font);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.se-label[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.se-label b {
+  font: 500 12px var(--mono);
+  color: var(--accent);
+}
+.se-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.se-label em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tool-panel .se-logo {
+  padding: 14px 12px;
+}
+.se-remove {
+  justify-self: start;
+  align-self: flex-start;
+}
+.se-stage-hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+.se-stage-hint.done {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.se-layout .tool-stage .empty {
+  cursor: pointer;
+}
+/* The 3D view stays in sight while the settings scroll (clip, unlike hidden, keeps sticky working). */
+main:has(> .se-layout) {
+  overflow: clip;
+}
+@media (min-width: 861px) {
+  .se-layout .tool-stage {
+    position: sticky;
+    top: 72px;
+  }
+}
+@media (max-width: 860px) {
+  .se-layout .tool-stage {
+    order: -1;
+    height: 52vh;
+  }
+  .se-stage-hint {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+}
+
+/* Lithophane maker: six shapes (two rows on phones), colour options, light box photos. */
+@media (max-width: 520px) {
+  .seg-wrap .seg {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 14px;
+  }
+}
+.color-opts {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.color-opts #color-box {
+  display: grid;
+  gap: 10px;
+}
+.color-opts .grid2 {
+  align-items: end;
+}
+.color-opts .palette {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-weight: 400;
+}
+.color-opts .palette .swatch i {
+  border: 1px solid var(--muted);
+}
+.tool-panel #box-opts,
+.tool-panel #box-photos-wrap {
+  display: grid;
+  gap: 12px;
+}
+.litho-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.litho-photos figure {
+  position: relative;
+  margin: 0;
+}
+.litho-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+.litho-photos figcaption {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font: 600 11px var(--font);
+  text-align: center;
+}
+.litho-photos .x {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.litho-photos .add {
+  aspect-ratio: 1;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 12px var(--font);
+  cursor: pointer;
+}
+
+/* Gridfinity: photo inserts (photo with draggable corners, top view of the sheet) and the plate's tile layout. */
+.gf-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.gf-photo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.gf-fig {
+  margin: 0;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.gf-fig canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: #eceae4;
+}
+#photo-canvas {
+  cursor: grab;
+  touch-action: none;
+}
+#sheet-canvas {
+  cursor: pointer;
+}
+.gf-fig figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.gf-photo .notice {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.gf-tiles svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  font-family: var(--font);
+}
+.gf-outlines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 230px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.gf-outlines-head {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.gf-outline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tool-panel .gf-center {
+  align-self: end;
+  margin-bottom: 10px;
+}
+@media (max-width: 600px) {
+  .gf-photo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* QR code plates: the code as printed, next to its facts */
+.qr-preview {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.qr-preview canvas {
+  width: 120px;
+  height: 120px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+.qr-preview .hint {
+  margin: 0 0 4px;
+}
+#qr-info {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the option groups keep the panel's spacing */
+#qr-opts,
+#sign-opts,
+#line-opts,
+#qr-opts [data-kind] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* G-code viewer: stage with the layer bar under it, legend chips */
+.gc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.gc-bar {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gc-bar[hidden] {
+  display: none !important;
+}
+.gc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gc-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.gc-out {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gc-row #scrub {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.gc-step,
+.gc-play {
+  min-width: 36px;
+  justify-content: center;
+}
+.gc-dual {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+}
+.gc-dual::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 12px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--surface-2) calc(var(--a, 0) * 100%), var(--accent) calc(var(--a, 0) * 100%), var(--accent) calc(var(--b, 1) * 100%), var(--surface-2) calc(var(--b, 1) * 100%));
+}
+.gc-dual input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.gc-dual input::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+.gc-dual input::-moz-range-track {
+  background: transparent;
+}
+.gc-dual input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--accent);
+  cursor: pointer;
+}
+.gc-dual input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--accent);
+  cursor: pointer;
+}
+.gc-dual input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+}
+.gc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+.gc-legend:empty {
+  display: none;
+}
+.gc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gc-chip i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+.gc-chip em {
+  font-style: normal;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.gc-ramp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.gc-ramp span {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 5px;
+}
+.gc-ramp small:last-child {
+  text-align: right;
+}
+@media (max-width: 520px) {
+  .gc-out#move-out {
+    display: none;
+  }
+}
+
+/* OpenSCAD customizer. */
+.os-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.os-samples .chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.os-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.os-head:has(> [hidden] + [hidden]) {
+  display: none;
+}
+.os-params {
+  display: grid;
+  gap: 8px;
+}
+.os-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.os-group > summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  font: 600 13px var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.os-group[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+.os-fields {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 12px;
+}
+.os-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.os-label code {
+  font: 400 11px var(--mono);
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 45%;
+}
+.tool-panel .os-check {
+  align-items: center;
+}
+.os-check .os-label {
+  flex: 1;
+  font-size: 14px;
+}
+.os-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 8px;
+  align-items: center;
+}
+.os-range input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.os-vec {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 6px;
+}
+.os-presets {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.os-preset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.os-presets .link-btn {
+  justify-self: start;
+}
+#render.stale {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.i3d-bar.os-busy span {
+  width: 30% !important;
+  animation: os-slide 1.2s ease-in-out infinite;
+}
+@keyframes os-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+.os-console > summary,
+.os-code > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.os-console pre {
+  margin: 8px 0 0;
+  max-height: 240px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font: 11.5px/1.5 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.os-console .err {
+  color: var(--err);
+}
+.os-console .warn {
+  color: var(--warn);
+}
+.os-console .echo {
+  color: var(--accent);
+}
+.os-code textarea {
+  width: 100%;
+  min-height: 280px;
+  margin-top: 8px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: 12px/1.5 var(--mono);
+  tab-size: 2;
+  resize: vertical;
+}
+.os-licence a {
+  color: var(--accent);
+}
+/* Long labels (German, French) wrap instead of widening the panel. */
+.os-layout .tool-panel {
+  min-width: 0;
+}
+.os-layout .tool-panel .btn {
+  white-space: normal;
+}
+/* The form is long: the preview stays in view while scrolling it (main's overflow: hidden would stop sticky; clip
+   still clips without making a scroll container). */
+main:has(> .os-layout) {
+  overflow: clip;
+}
+@media (min-width: 861px) {
+  .os-layout .tool-stage {
+    position: sticky;
+    top: 72px;
+  }
+}
+@media (max-width: 860px) {
+  /* Phones: the preview first, then the form under it. */
+  .os-layout .tool-stage {
+    order: -1;
+    height: 46vh;
+    min-height: 280px;
+  }
+}

@@ -1,4 +1,4 @@
-// HD depth for the photo relief: Depth Anything 3 Base on our GPU (gpu/depth3.py, Apache 2.0) through the shared GPU
+// HD depth for the photo relief: Depth Anything 3 Mono Large on our GPU (gpu/depth3.py, Apache 2.0) through the shared GPU
 // queue. The page uploads its photo (resized, without EXIF), gets a 16-bit depth PNG back and builds the relief from
 // it with its own code. Paid usage: sign-in, the first HD depth of each account free (RELIEF_HD_FIRST_FREE), then
 // RELIEF_HD_CREDITS credits; a failed job gives back its credits or the free try. A daily cap.
@@ -29,7 +29,7 @@ export const depthConfig = {
   /** Longest side the network works at (multiple of 14): 1008 px gives finer detail than the browser's 518. */
   res: Math.max(252, Math.min(2016, Math.round(n('RELIEF_HD_RES', 1008) / 14) * 14)),
   /** Free VRAM needed before the task starts: measured 3 Dec 2026, ~2.1 GB used at 1008 px (CUDA context included). */
-  minFreeMb: n('RELIEF_HD_MIN_FREE_MB', 2500),
+  minFreeMb: n('RELIEF_HD_MIN_FREE_MB', 4000),
   timeoutMs: n('RELIEF_HD_TIMEOUT_MIN', 5) * 60_000,
   /** "false" hides the option (for example while the GPU is needed elsewhere). */
   enabled: env.RELIEF_HD_ENABLED !== 'false',
@@ -37,10 +37,14 @@ export const depthConfig = {
 
 const MODELS_DIR = env.SPLITSTL_MODELS || 'E:\\SplitSTL\\models';
 
-/** The engine is there: Python, script and (for the real script) the DA3-Base weights. */
+/** The engine is there: Python, script and (for the real script) the weights of one of its models (gpu/depth3.py
+ * takes DA3 Mono Large, else DA3 Base). */
 export function depthAvailable(): boolean {
   if (!depthConfig.enabled || !existsSync(depthConfig.python) || !existsSync(depthConfig.script)) return false;
-  return !depthConfig.script.endsWith(join('gpu', 'depth3.py')) || existsSync(join(MODELS_DIR, 'da3-base', 'model.safetensors'));
+  return (
+    !depthConfig.script.endsWith(join('gpu', 'depth3.py')) ||
+    ['da3mono-large', 'da3-base'].some((m) => existsSync(join(MODELS_DIR, m, 'model.safetensors')))
+  );
 }
 
 /** Deletes the uploaded photo of a job (privacy: kept only while the depth is computed). */

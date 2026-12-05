@@ -987,3 +987,17 @@ export function buildStamp(wasm: ManifoldToplevel, layers: VectorLayer[], opts: 
     scope.free();
   }
 }
+
+/**
+ * Silhouette of a traced logo for the "text on a model" tool: every layer joined, cleaned like the other products
+ * (details under `minFeatureMm` removed), `widthMm` wide, centred, y up. Returns the rings (outer and holes).
+ */
+export function logoOutline(wasm: ManifoldToplevel, layers: VectorLayer[], widthMm: number, minFeatureMm = 0.4): { rings: Ring[]; width: number; height: number } {
+  const scope = new Scope();
+  try {
+    const prep = prepare(wasm, scope, layers, clamp(widthMm, 2, 2000), { minFeatureMm, minAreaMm2: minFeatureMm * minFeatureMm });
+    return { rings: prep.all.toPolygons() as Ring[], width: prep.width, height: prep.height };
+  } finally {
+    scope.free();
+  }
+}

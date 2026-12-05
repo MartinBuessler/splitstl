@@ -96,7 +96,7 @@ def lithophane() -> Image.Image:
 
 
 JOBS = {
-    **{n: lambda n=n: framed(load(f"{SRC}/{n}.png"), 0.1) for n in ("gridfinity", "logo", "parts", "quote", "viewer", "text", "tolerance", "gift", "relief")},
+    **{n: lambda n=n: framed(load(f"{SRC}/{n}.png"), 0.1) for n in ("gridfinity", "logo", "parts", "quote", "viewer", "text", "tolerance", "gift", "relief", "openscad")},
     "hollow": lambda: framed(load(f"{SRC}/hollow.png"), 0.08),
     "split": lambda: framed(load(f"{SRC}/split.png"), 0.06, 60),
     "natural": lambda: framed(load(f"{SRC}/natural.png"), 0.06, 60),
@@ -104,6 +104,9 @@ JOBS = {
     "image3d": lambda: pair("public/museum/recon-photo.webp", f"{SRC}/image3d-result.png"),
     "scan": lambda: pair("public/showcase/scan-buddha.webp", f"{SRC}/scan-result.png", 330),
     "text3d": lambda: framed(load(f"{SRC}/text3d-result.png"), 0.1),
+    "texture": lambda: framed(load(f"{SRC}/texture.png"), 0.08),
+    "qrcode": lambda: framed(load(f"{SRC}/qrcode.png"), 0.1),
+    "gcode": lambda: framed(load(f"{SRC}/gcode.png"), 0.08),
 }
 
 names = sys.argv[1:]

@@ -172,6 +172,14 @@
             </div>
           </div>
           <label class="check"><input type="checkbox" id="orient" checked /><span data-i18n="cut.orient">Orienter les pièces pour l'impression</span></label>
+          <div class="field tilt-field">
+            <div class="row between"><span data-i18n="cut.tilt">Inclinaison des coupes</span><button type="button" class="btn btn-sm btn-ghost" id="tilt-reset" data-i18n="cut.tilt.reset" hidden>Remettre à 0°</button></div>
+            <div class="cut-sliders tilt-sliders">
+              <label class="cut-slider"><span>X</span><input type="range" id="tilt-x" min="-45" max="45" step="0.5" value="0" aria-label="X" /><output id="tilt-x-out">0°</output></label>
+              <label class="cut-slider"><span>Y</span><input type="range" id="tilt-y" min="-45" max="45" step="0.5" value="0" aria-label="Y" /><output id="tilt-y-out">0°</output></label>
+            </div>
+            <p class="hint" data-i18n="cut.tilt.help">Incline tous les plans de coupe autour de X puis de Y, comme l’outil de coupe d’un slicer.</p>
+          </div>
           <details class="cut-details" id="cut-details">
             <summary data-i18n="cut.positions">Positions des coupes</summary>
             <div id="cut-sliders" class="cut-sliders"></div>
@@ -191,13 +199,23 @@
           <div class="seg" role="radiogroup" id="conn-type">
             <button type="button" role="radio" data-value="pins" aria-checked="true" data-i18n="conn.pins">Chevilles</button>
             <button type="button" role="radio" data-value="pegs" aria-checked="false" data-i18n="conn.pegs">Tenons</button>
+            <button type="button" role="radio" data-value="dovetail" aria-checked="false" data-i18n="conn.dovetail">Queue d’aronde</button>
             <button type="button" role="radio" data-value="magnets" aria-checked="false" data-i18n="conn.magnets">Aimants</button>
             <button type="button" role="radio" data-value="none" aria-checked="false" data-i18n="conn.none">Aucun</button>
           </div>
           <p class="hint" id="conn-help"></p>
+          <div class="shape-row" id="conn-shape-row">
+            <span class="label" data-i18n="conn.shape">Forme</span>
+            <div class="seg" role="radiogroup" id="conn-shape">
+              <button type="button" role="radio" data-value="round" aria-checked="true" data-i18n="conn.shape.round">Ronde</button>
+              <button type="button" role="radio" data-value="hex" aria-checked="false" data-i18n="conn.shape.hex">Hexagonale</button>
+              <button type="button" role="radio" data-value="d" aria-checked="false" data-i18n="conn.shape.d">En D</button>
+            </div>
+          </div>
+          <p class="hint" id="conn-shape-help" data-i18n="conn.shape.help" hidden></p>
           <div class="grid3" id="conn-fields">
-            <label class="field"><span id="conn-d-label" data-i18n="conn.diameter">Diamètre</span><div class="input-unit"><input id="conn-d" type="number" min="2" max="30" step="0.5" value="6" /><em>mm</em></div></label>
-            <label class="field"><span id="conn-depth-label" data-i18n="conn.depth">Profondeur</span><div class="input-unit"><input id="conn-depth" type="number" min="3" max="60" step="1" value="10" /><em>mm</em></div></label>
+            <label class="field" id="conn-d-field"><span id="conn-d-label" data-i18n="conn.diameter">Diamètre</span><div class="input-unit"><input id="conn-d" type="number" min="2" max="30" step="0.5" value="6" /><em>mm</em></div></label>
+            <label class="field" id="conn-depth-field"><span id="conn-depth-label" data-i18n="conn.depth">Profondeur</span><div class="input-unit"><input id="conn-depth" type="number" min="3" max="60" step="1" value="10" /><em>mm</em></div></label>
             <label class="field"><span data-i18n="conn.clearance">Jeu</span><div class="input-unit"><input id="conn-clear" type="number" min="0" max="1" step="0.05" value="0.15" /><em>mm</em></div></label>
           </div>
           <label class="check"><input type="checkbox" id="labels" checked /><span data-i18n="conn.labels">Graver le numéro des pièces</span></label>

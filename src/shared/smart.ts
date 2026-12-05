@@ -11,7 +11,7 @@ const SAMPLES = 160;
  * keeping the same number of parts and every part within the printer volume.
  */
 export function smartCuts(wasm: ManifoldToplevel, soup: Float32Array, params: SplitParams): [number[], number[], number[]] {
-  const { positions, size } = transformSoup(soup, params.rotation, params.scale, params.yaw ?? 0);
+  const { positions, size } = transformSoup(soup, params.rotation, params.scale, params.yaw ?? 0, params.tilt);
   const warnings: Warning[] = [];
   const model = buildManifold(wasm, positions, warnings);
   try {

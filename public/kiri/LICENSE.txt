@@ -1,5 +1,5 @@
 Files in this folder (kiri-work.js, kiri-pool.js, kiri-lib-*.js, kiri-conf.js) are a build of the FDM slicer of
-Kiri:Moto, GridSpace grid-apps 4.7.0 (https://github.com/GridSpace/grid-apps, commit d138275bbe9d4e4030d8cb8b2dcf66607da9295a),
+Kiri:Moto, GridSpace grid-apps 4.7.3 (https://github.com/GridSpace/grid-apps, commit ff7692241c48c3495da0bb8eb7455f906f3abb2d),
 bundled by SplitSTL with src/client/quote/kiri-build.mjs (unused modules replaced by stubs, three.js
 reduced to its core). They contain the following software, under the licences below.
 

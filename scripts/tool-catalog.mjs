@@ -26,14 +26,19 @@ export const TOOLS = {
   tolerance: { href: '/tools/tolerance-test.html', key: 'tf', tag: 'free', where: 'browser', img: 'tolerance', icon: 'M3 9h18v6H3zM7 12h.01M11 12h.01M15 12h.01M19 12h.01' },
   quote: { href: '/tools/print-quote.html', key: 'tq', tag: 'free', where: 'browser', img: 'quote', isNew: true, icon: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h3' },
   calculators: { href: '/tools/3d-print-calculators.html', key: 'tk', tag: 'free', where: 'browser', img: null, icon: 'M5 2h14v20H5zM8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01' },
+  texture: { href: '/tools/stl-surface-texture.html', key: 'tsx', tag: 'free', where: 'browser', img: 'texture', isNew: true, icon: 'M4 4h16v16H4zM4 12l8-8M4 20 20 4M12 20l8-8M12 4l8 8M4 4l16 16M4 12l8 8' },
+  surfacetext: { href: '/tools/add-text-to-stl.html', key: 'tse', tag: 'free', where: 'browser', img: 'surfacetext', isNew: true, icon: 'M4 14c3-5 13-5 16 0v6H4zM8 4h8M12 4v7' },
+  qrcode: { href: '/tools/3d-qr-code-generator.html', key: 'tqr', tag: 'free', where: 'browser', img: 'qrcode', isNew: true, icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2' },
+  gcode: { href: '/tools/gcode-viewer.html', key: 'tgc', tag: 'free', where: 'browser', img: 'gcode', isNew: true, icon: 'M3 20h18M5 16h14M7 12h10M9 8h6M11 4h2' },
+  openscad: { href: '/tools/openscad-customizer.html', key: 'tos', tag: 'free', where: 'browser', img: 'openscad', isNew: true, icon: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16' },
 };
 
 // Museum edition (11 Oct 2026): digitize → inspect and repair → reproduce → exhibit and share.
 export const CATEGORIES = [
   { id: 'digitize', tools: ['scan', 'image3d', 'relief', 'lithophane', 'text3d'] },
-  { id: 'conserve', tools: ['viewer', 'repair', 'converter', 'colorsplit', 'hollow'] },
-  { id: 'reproduce', tools: ['split', 'natural', 'tolerance', 'quote', 'calculators'] },
-  { id: 'exhibit', tools: ['parts', 'text', 'logo', 'gridfinity', 'gift'] },
+  { id: 'conserve', tools: ['viewer', 'repair', 'converter', 'colorsplit', 'hollow', 'texture'] },
+  { id: 'reproduce', tools: ['split', 'natural', 'tolerance', 'quote', 'calculators', 'gcode', 'openscad'] },
+  { id: 'exhibit', tools: ['parts', 'text', 'logo', 'gridfinity', 'gift', 'surfacetext', 'qrcode'] },
 ];
 
 export const TAG_KEY = { free: 'tools.free', freePro: 'tools.freePro', credits: 'tools.creditsTag', pro: 'tools.proTag' };

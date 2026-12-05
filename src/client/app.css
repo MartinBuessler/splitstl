@@ -928,3 +928,32 @@
   background: var(--accent);
   vertical-align: 1px;
 }
+
+/* Tilted cut planes, connector shapes and dovetails. */
+.tilt-field {
+  margin-top: 12px;
+}
+.tilt-field .row.between {
+  min-height: 28px;
+}
+.tilt-sliders {
+  margin: 0;
+  gap: 6px;
+}
+.shape-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.shape-row .label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+#conn-type button {
+  padding: 6px 2px;
+  font-size: 12.5px;
+  line-height: 1.15;
+  hyphens: manual;
+}

@@ -152,7 +152,7 @@
       <h3>4. Outils d'IA</h3>
       <p>
         Les outils « Image en 3D », « Figurine cadeau » et « Texte en 3D » utilisent des modèles d'intelligence artificielle exécutés sur notre serveur à Vienne : TRELLIS.2 (licence MIT) et Stable Diffusion XL
-        (licence CreativeML OpenRAIL++-M). Le relief photo utilise Depth Anything V2 Small (licence Apache 2.0), exécuté dans votre navigateur et servi par notre propre site ; son option payante « Profondeur HD » utilise Depth Anything 3 Base (licence Apache 2.0) sur notre serveur à Vienne. Les résultats sont produits automatiquement : ils peuvent varier d'une
+        (licence CreativeML OpenRAIL++-M). Le relief photo utilise Depth Anything V2 Small (licence Apache 2.0), exécuté dans votre navigateur et servi par notre propre site ; son option payante « Profondeur HD » utilise Depth Anything 3 Mono Large (licence Apache 2.0) sur notre serveur à Vienne. Les résultats sont produits automatiquement : ils peuvent varier d'une
         génération à l'autre et s'écarter de l'image ou de la description fournie. Si une génération échoue, les crédits utilisés vous sont rendus automatiquement ; pour une génération payée par carte, écrivez-nous et
         nous vous remboursons.
       </p>
@@ -272,6 +272,7 @@
         <li>la session de connexion Firebase (IndexedDB <code>firebaseLocalStorageDb</code>) ;</li>
         <li><code>splitstl.visit</code> (stockage de session, effacé à la fermeture de l’onglet) : pour qu’une visite ne soit comptée qu’une fois ;</li>
         <li><code>splitstl.photo</code> (stockage de session) : quand vous cliquez sur « Faire une figurine avec cette photo » dans le relief photo, une copie réduite de la photo pour la page suivante, effacée dès que cette page l’a ouverte ; rien n’est envoyé tant que vous ne lancez pas de génération ;</li>
+        <li><code>splitstl.openscad.presets</code> (stockage local) : les jeux de paramètres que vous enregistrez dans le configurateur OpenSCAD, sur votre appareil seulement, jusqu’à ce que vous les supprimiez ;</li>
         <li>relief photo : le modèle d’IA téléchargé reste dans le cache du navigateur pour ne pas être téléchargé à nouveau.</li>
       </ul>
       <p>
@@ -365,7 +366,7 @@
         <h3>4. AI tools</h3>
         <p>
           The “Image to 3D”, “Gift figurine” and “Text to 3D” tools use artificial intelligence models run on our server in Vienna: TRELLIS.2 (MIT licence) and Stable Diffusion XL (CreativeML OpenRAIL++-M licence).
-          The photo relief uses Depth Anything V2 Small (Apache 2.0 licence), run in your browser and served by our own website; its paid "HD depth" option uses Depth Anything 3 Base (Apache 2.0 licence) on our server in Vienna. Results are generated automatically: they can vary from one generation to the next and may differ from the image or
+          The photo relief uses Depth Anything V2 Small (Apache 2.0 licence), run in your browser and served by our own website; its paid "HD depth" option uses Depth Anything 3 Mono Large (Apache 2.0 licence) on our server in Vienna. Results are generated automatically: they can vary from one generation to the next and may differ from the image or
           description you provide. If a generation fails, the credits used are given back automatically; for a generation paid by card, email us and we will refund you.
         </p>
         <p>
@@ -477,6 +478,7 @@
           <li>the Firebase sign-in session (IndexedDB <code>firebaseLocalStorageDb</code>);</li>
           <li><code>splitstl.visit</code> (session storage, erased when the tab closes): so that a visit is counted only once;</li>
           <li><code>splitstl.photo</code> (session storage): when you click “Make a figurine from this photo” in the photo relief, a reduced copy of the photo for the next page, erased as soon as that page has opened it; nothing is sent until you start a generation;</li>
+          <li><code>splitstl.openscad.presets</code> (local storage): the parameter sets you save in the OpenSCAD customizer, on your device only, until you delete them;</li>
           <li>photo relief: the downloaded AI model stays in the browser cache so it is not downloaded again.</li>
         </ul>
         <p>You can erase them at any time in your browser settings. The Google sign-in window and the Stripe payment page are pages of Google and Stripe, which use their own cookies there under their own policies.</p>
@@ -569,7 +571,7 @@
         <h3>4. KI-Werkzeuge</h3>
         <p>
           Die Werkzeuge „Bild zu 3D“, „Geschenkfigur“ und „Text zu 3D“ verwenden Modelle der künstlichen Intelligenz, die auf unserem Server in Wien ausgeführt werden: TRELLIS.2 (MIT-Lizenz) und Stable Diffusion XL
-          (Lizenz CreativeML OpenRAIL++-M). Das Foto-Relief verwendet Depth Anything V2 Small (Lizenz Apache 2.0), das in Ihrem Browser ausgeführt und von unserer eigenen Website geladen wird; die kostenpflichtige Option „HD-Tiefe“ verwendet Depth Anything 3 Base (Lizenz Apache 2.0) auf unserem Server in Wien. Die Ergebnisse werden automatisch erzeugt: Sie können von
+          (Lizenz CreativeML OpenRAIL++-M). Das Foto-Relief verwendet Depth Anything V2 Small (Lizenz Apache 2.0), das in Ihrem Browser ausgeführt und von unserer eigenen Website geladen wird; die kostenpflichtige Option „HD-Tiefe“ verwendet Depth Anything 3 Mono Large (Lizenz Apache 2.0) auf unserem Server in Wien. Die Ergebnisse werden automatisch erzeugt: Sie können von
           Generierung zu Generierung variieren und vom bereitgestellten Bild oder von der Beschreibung abweichen. Schlägt eine Generierung fehl, werden die verwendeten Credits automatisch wieder gutgeschrieben; bei
           Zahlung per Karte schreiben Sie uns, und wir erstatten Ihnen den Betrag.
         </p>
@@ -699,6 +701,7 @@
           <li>die Firebase-Anmeldesitzung (IndexedDB <code>firebaseLocalStorageDb</code>);</li>
           <li><code>splitstl.visit</code> (Sitzungsspeicher, beim Schließen des Tabs gelöscht): damit ein Besuch nur einmal gezählt wird;</li>
           <li><code>splitstl.photo</code> (Sitzungsspeicher): wenn Sie im Foto-Relief auf „Eine Figur aus diesem Foto machen“ klicken, eine verkleinerte Kopie des Fotos für die nächste Seite, gelöscht, sobald diese Seite sie geöffnet hat; nichts wird gesendet, bevor Sie eine Generierung starten;</li>
+          <li><code>splitstl.openscad.presets</code> (lokaler Speicher): die Parametersätze, die Sie im OpenSCAD-Konfigurator speichern, nur auf Ihrem Gerät, bis Sie sie löschen;</li>
           <li>Foto-Relief: Das heruntergeladene KI-Modell bleibt im Browser-Cache, damit es nicht erneut heruntergeladen wird.</li>
         </ul>
         <p>
