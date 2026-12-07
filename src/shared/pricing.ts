@@ -49,6 +49,10 @@ export interface Pricing {
   reliefHdCredits?: number;
   /** Each account's first HD depth is free. Optional: the server adds it (RELIEF_HD_FIRST_FREE). */
   reliefHdFirstFree?: boolean;
+  /** Credits one AI tracing of the logo → 3D page costs (Unlimited SVG on our GPU). Optional: the server adds it (SVG_TRACE_CREDITS). */
+  svgTraceCredits?: number;
+  /** Each account's first AI tracing is free. Optional: the server adds it (SVG_TRACE_FIRST_FREE). */
+  svgTraceFirstFree?: boolean;
   /** Credit packs (credits never expire). */
   packs: { credits: number; cents: number }[];
 }
@@ -80,6 +84,7 @@ export const DEFAULT_PRICING: Pricing = {
   premiumPrice: 499,
   scanCredits: 3,
   reliefHdCredits: 1,
+  svgTraceCredits: 1,
   packs: [
     { credits: 10, cents: 999 },
     { credits: 30, cents: 2499 },
@@ -119,6 +124,7 @@ export function priceVars(p: Pricing, locale = 'fr-FR'): Record<string, string> 
     figurePrice: f(p.figurePrice ?? p.exportSmall),
     scanCredits: String(p.scanCredits),
     reliefHdCredits: String(p.reliefHdCredits ?? 1),
+    svgTraceCredits: String(p.svgTraceCredits ?? 1),
     figuresPerMonth: String(Math.floor(p.proCredits / Math.max(1, p.figureCredits.standard))),
     pack1Credits: String(pack1.credits),
     pack1Price: f(pack1.cents),

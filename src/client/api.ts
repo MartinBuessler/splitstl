@@ -19,6 +19,8 @@ export interface Health {
   scan?: { available: boolean };
   /** HD depth of the photo relief (Depth Anything 3 on the GPU, server/depth.ts). */
   reliefHd?: { available: boolean };
+  /** AI tracing of the logo → 3D page (Unlimited SVG on the GPU, server/svgtrace.ts). */
+  svgTrace?: { available: boolean };
   /** STEP conversions of the STL converter (OpenCascade on our PC): triangle limits without / with Pro. */
   step?: { available: boolean; freeTriangles: number; proTriangles: number; maxStepMB: number };
   maxTriangles: number;
@@ -68,6 +70,8 @@ export interface Me {
   freeScanAvailable?: boolean;
   /** The account's free first HD depth (photo relief) is still available. */
   freeHdAvailable?: boolean;
+  /** The account's free first AI tracing (logo → 3D) is still available. */
+  freeSvgAvailable?: boolean;
 }
 
 /** A server-side tool job (upscale, stylize, scan, rig, CAD, hollowing), run through the shared GPU/CPU queue. */

@@ -237,6 +237,13 @@ const PAGES = [
       <div id="opt-stamp" hidden><div class="grid2">${num('relief', 'lg.reliefH', 2, 'mm', 'min="0.4" max="10" step="0.2"')}${num('stamp-base', 'lg.base', 4, 'mm', 'min="1" max="20" step="0.5"')}</div><label class="check"><input type="checkbox" id="handle" checked /><span data-i18n="lg.handle"></span></label></div>
       ${FORMAT([['stl', 'STL'], ['3mf', '3MF'], ['svg', 'SVG']])}
       <button class="btn btn-primary btn-block" id="download" type="button" disabled data-i18n="tools.download"></button>
+      <div class="hd-box upsell" id="ai-box" hidden><h2 data-i18n="lg.ai.title"></h2><p class="hint" data-i18n="lg.ai.text"></p>
+        <div class="field" id="compare" hidden><span data-i18n="lg.ai.compare"></span>${seg('trace-src', [['ai', 'lg.src.ai'], ['browser', 'lg.src.browser']])}</div>
+        <label class="field"><span data-i18n="lg.ai.kind"></span><select id="ai-kind"><option value="drawing" data-i18n="lg.ai.kindDrawing"></option><option value="photo" data-i18n="lg.ai.kindPhoto"></option></select></label>
+        ${PAY}
+        <button class="btn btn-block" id="ai-go" type="button" data-i18n="lg.ai.run"></button>
+        <div id="progress" hidden><div class="i3d-bar"><span id="bar"></span></div><p class="hint" id="progress-text"></p></div>
+        <p class="hint" data-i18n="lg.ai.privacy"></p></div>
       <p class="hint" data-i18n="lg.tip"></p></div>
       ${STAGE}</section>`,
   },

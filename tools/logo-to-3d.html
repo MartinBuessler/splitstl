@@ -97,6 +97,15 @@
       <div id="opt-stamp" hidden><div class="grid2"><label class="field"><span data-i18n="lg.reliefH"></span><div class="input-unit"><input id="relief" type="number" value="2" min="0.4" max="10" step="0.2" /><em>mm</em></div></label><label class="field"><span data-i18n="lg.base"></span><div class="input-unit"><input id="stamp-base" type="number" value="4" min="1" max="20" step="0.5" /><em>mm</em></div></label></div><label class="check"><input type="checkbox" id="handle" checked /><span data-i18n="lg.handle"></span></label></div>
       <label class="field"><span data-i18n="tools.format">Format</span><select id="format"><option value="stl">STL</option><option value="3mf">3MF</option><option value="svg">SVG</option></select></label>
       <button class="btn btn-primary btn-block" id="download" type="button" disabled data-i18n="tools.download"></button>
+      <div class="hd-box upsell" id="ai-box" hidden><h2 data-i18n="lg.ai.title"></h2><p class="hint" data-i18n="lg.ai.text"></p>
+        <div class="field" id="compare" hidden><span data-i18n="lg.ai.compare"></span><div class="seg" role="radiogroup" id="trace-src"><button type="button" role="radio" data-value="ai" aria-checked="true" data-i18n="lg.src.ai"></button><button type="button" role="radio" data-value="browser" aria-checked="false" data-i18n="lg.src.browser"></button></div></div>
+        <label class="field"><span data-i18n="lg.ai.kind"></span><select id="ai-kind"><option value="drawing" data-i18n="lg.ai.kindDrawing"></option><option value="photo" data-i18n="lg.ai.kindPhoto"></option></select></label>
+        <p class="price-line" id="price-line"></p>
+      <div class="credits-box" id="credits-box" hidden><div class="row"><button type="button" class="btn btn-sm" data-credits="10"></button><button type="button" class="btn btn-sm" data-credits="30"></button></div><button type="button" class="link-btn" id="go-pro" data-i18n="ti.goPro"></button></div>
+      <label class="check small" id="waiver-row" hidden><input type="checkbox" id="waiver" /><span data-i18n="export.waiver"></span></label>
+        <button class="btn btn-block" id="ai-go" type="button" data-i18n="lg.ai.run"></button>
+        <div id="progress" hidden><div class="i3d-bar"><span id="bar"></span></div><p class="hint" id="progress-text"></p></div>
+        <p class="hint" data-i18n="lg.ai.privacy"></p></div>
       <p class="hint" data-i18n="lg.tip"></p></div>
       <div class="tool-stage" id="stage"><div class="empty" id="empty" data-i18n="tools.empty"></div><div class="stage-badge" id="badge" hidden></div></div></section>
       <section class="pro-band">

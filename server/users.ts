@@ -24,6 +24,8 @@ export interface UserRecord {
   freeScanUsedAt?: number;
   /** First HD depth of the photo relief (free once per account); cleared again when that job fails. */
   freeHdUsedAt?: number;
+  /** First AI tracing of the logo → 3D page (free once per account); cleared again when that job fails. */
+  freeSvgUsedAt?: number;
   passes: Pass[];
   /** Exports unlocked by a pass (for the fair-use limit). */
   passExports: { at: number; jobId: string }[];

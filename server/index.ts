@@ -22,6 +22,7 @@ import { alertOwner, checkStripeKey, startHeartbeat, stripeFailed } from './aler
 import { attachUser } from './auth';
 import { loadPlugins, pluginRouter, pluginWebhook } from './plugins';
 import { depthAvailable, depthConfig, dropDepthPhoto, mountDepth } from './depth';
+import { dropSvgTraceImage, mountSvgTrace, svgTraceAvailable, svgTraceConfig } from './svgtrace';
 import { BadRequest, validateParams } from './validate';
 import { Stats } from './stats';
 import { deleteStepInput, sniffUpload, stepAvailable, stepConfig, stepDeflection, stepEstimateSec } from './step';
@@ -93,6 +94,8 @@ const pricingNow = () => ({
   ...config.pricing,
   reliefHdCredits: depthConfig.credits,
   reliefHdFirstFree: depthConfig.firstFree,
+  svgTraceCredits: svgTraceConfig.credits,
+  svgTraceFirstFree: svgTraceConfig.firstFree,
   launchRemaining: launch.remaining(),
 });
 const app = express();
@@ -117,6 +120,14 @@ const toolJobs = new ToolJobStore(
       job.paidVia = undefined;
       log(`[depth ${job.id}] free HD depth given back`);
     }
+    // A failed first AI tracing doesn't use up the free try.
+    if (job.tool === 'svgtrace' && job.paidVia === 'first_free' && job.uid) {
+      const u = users.get(job.uid);
+      u.freeSvgUsedAt = undefined;
+      users.save(u);
+      job.paidVia = undefined;
+      log(`[svgtrace ${job.id}] free AI tracing given back`);
+    }
     if (job.tool === 'scan') {
       // A failed first scan doesn't use up the free one; the photos are not kept.
       if (job.paidVia === 'first_free' && job.uid) {
@@ -131,6 +142,8 @@ const toolJobs = new ToolJobStore(
     }
     // HD relief depth: the uploaded photo never outlives its job.
     if (job.tool === 'depth') dropDepthPhoto(join(config.dataDir, 'tools', job.id));
+    // AI tracing (logo → 3D): the same for the uploaded image.
+    if (job.tool === 'svgtrace') dropSvgTraceImage(join(config.dataDir, 'tools', job.id));
     // STEP converter: the uploaded file is never kept (same folder as ToolJobStore.folder).
     if (job.tool === 'step') deleteStepInput(join(config.dataDir, 'tools', job.id));
   },
@@ -405,6 +418,7 @@ app.get('/api/health', async (_req, res) => {
     image3d: { available: image3dUp, state: image3dState === 'down' ? 'paused' : image3dState, queue: image3d.pending(), held: image3d.heldCount() },
     scan: { available: scanAvailable() },
     reliefHd: { available: depthAvailable() },
+    svgTrace: { available: svgTraceAvailable() },
     step: { available: stepAvailable(), freeTriangles: stepConfig.freeTriangles, proTriangles: stepConfig.proTriangles, maxStepMB: stepConfig.maxStepMb },
     gpuQueue: { running: gpuQueue.snapshot().running.map((t) => t.kind), waiting: gpuQueue.snapshot().waiting.length, etaSec: gpuQueue.eta() },
     maxUploadMB: Math.round(config.maxUploadBytes / 1048576),
@@ -904,6 +918,7 @@ app.get('/api/me', async (req, res) => {
     freeExportAvailable: p.freeFirstExport && !u.freeExportUsedAt,
     freeScanAvailable: !u.freeScanUsedAt,
     freeHdAvailable: depthConfig.firstFree && !u.freeHdUsedAt,
+    freeSvgAvailable: svgTraceConfig.firstFree && !u.freeSvgUsedAt,
   });
 });
 
@@ -1320,6 +1335,8 @@ app.post('/api/tools/upscale/jobs', express.raw({ type: () => true, limit: '25mb
 
 // HD depth for the photo relief (Depth Anything 3 Mono Large on the GPU, paid with credits): server/depth.ts
 mountDepth(app, { log, fail, who: image3dUser, users, toolJobs, imageExt, refreshSub, includedCredits });
+// AI tracing for the logo → 3D page (Unlimited SVG on the GPU, paid with credits): server/svgtrace.ts
+mountSvgTrace(app, { log, fail, who: image3dUser, users, toolJobs, imageExt, headerParams, refreshSub, includedCredits });
 
 const TOOL_JOB_ID = /^[\w-]{16}$/;
 /** The job when this request may see it: jobs of an account are private, anonymous ones are known by their id. */
