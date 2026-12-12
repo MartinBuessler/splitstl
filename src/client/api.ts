@@ -138,8 +138,15 @@ async function authHeaders(): Promise<Record<string, string>> {
   return token ? { ...HEADERS, Authorization: `Bearer ${token}` } : { ...HEADERS };
 }
 
-/** The API may live on another host (the PC running the backend); config.json tells where. */
-export async function initApi() {
+/** Where the API lives ('' = same origin), once initApi() has run. */
+export const apiBase = () => base;
+
+let ready: Promise<void> | null = null;
+/** The API may live on another host (the PC running the backend); config.json tells where. Runs once per page. */
+export function initApi(): Promise<void> {
+  return (ready ??= loadConfig());
+}
+async function loadConfig() {
   const envBase = import.meta.env.VITE_API_BASE as string | undefined;
   if (envBase) base = envBase;
   try {

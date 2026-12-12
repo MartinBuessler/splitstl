@@ -8,6 +8,7 @@ import {
   areasOf, despeckle, distinctColors, hex, mergeColors, modelSize, paint, parseHex, place, prepare, previewSoup, quantize, sample, write3mf,
   type ColorModel, type Painting, type Placed, type Quantized, type Samples,
 } from '../../shared/colorsplit';
+import { cdnFetch } from '../cdn';
 
 const viewer = new MiniViewer($('stage'));
 const fileInput = $('file') as HTMLInputElement;
@@ -296,7 +297,7 @@ zone.addEventListener('drop', (e) => {
 });
 $('sample').addEventListener('click', async () => {
   try {
-    const r = await fetch('/samples/amphora.glb');
+    const r = await cdnFetch('/samples/amphora.glb');
     if (!r.ok) throw new Error(String(r.status));
     open([new File([await r.blob()], 'amphora.glb', { type: 'model/gltf-binary' })]);
   } catch {

@@ -13,6 +13,8 @@ export interface RenderJob {
   args: string[];
   /** Text scanned for font names when the model calls text(), or null when it doesn't. */
   fontText: string | null;
+  /** '' or the backend's /cdn prefix: the engine and fonts come from there first (src/client/cdn.ts). */
+  base: string;
 }
 export type WorkerMsg =
   | { id: number; type: 'load'; loaded: number; total: number }
@@ -40,11 +42,25 @@ interface OpenScadInstance {
 let compiled: Promise<WebAssembly.Module> | null = null;
 let factory: Promise<Factory> | null = null;
 const fonts = new Map<string, Promise<Uint8Array>>();
+let base = '';
+
+/** A site file from the backend when it answers, else from the site itself. */
+async function get(path: string): Promise<Response> {
+  if (base) {
+    try {
+      const r = await fetch(base + path);
+      if (r.ok) return r;
+    } catch {
+      /* backend gone */
+    }
+  }
+  return fetch(path);
+}
 
 /** Downloads (with progress) and compiles the wasm once per worker; the browser's cache serves later page views. */
 function wasmModule(id: number): Promise<WebAssembly.Module> {
   compiled ??= (async () => {
-    const r = await fetch(OPENSCAD_BASE + 'openscad.wasm');
+    const r = await get(OPENSCAD_BASE + 'openscad.wasm');
     if (!r.ok || !r.body) throw new Error('engine_http_' + r.status);
     const reader = r.body.getReader();
     const chunks: Uint8Array[] = [];
@@ -75,7 +91,7 @@ function wasmModule(id: number): Promise<WebAssembly.Module> {
 function font(url: string): Promise<Uint8Array> {
   let f = fonts.get(url);
   if (!f) {
-    f = fetch(url).then(async (r) => {
+    f = get(url).then(async (r) => {
       if (!r.ok) throw new Error('font_http_' + r.status);
       return new Uint8Array(await r.arrayBuffer());
     });
@@ -96,8 +112,10 @@ function mkdirs(FS: OpenScadInstance['FS'], path: string) {
 
 async function render(job: RenderJob) {
   const { id } = job;
+  base = job.base || '';
   const mod = await wasmModule(id);
-  factory ??= import(/* @vite-ignore */ `${OPENSCAD_BASE}openscad.js`).then((m) => m.default as Factory);
+  factory ??= (base ? import(/* @vite-ignore */ `${base}${OPENSCAD_BASE}openscad.js`).catch(() => import(/* @vite-ignore */ `${OPENSCAD_BASE}openscad.js`)) : import(/* @vite-ignore */ `${OPENSCAD_BASE}openscad.js`)).then((m) => m.default as Factory);
+  factory.catch(() => (factory = null));
   const OpenSCAD = await factory;
   let fontData: [string, Uint8Array][] = [];
   if (job.fontText !== null) {

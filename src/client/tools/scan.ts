@@ -13,6 +13,7 @@ import { getLang, locale } from '../i18n';
 import { formatPrice } from '../../shared/pricing';
 import { parseSTL } from '../../shared/stl';
 import { gunzip } from '../loaders';
+import { cdnFetch } from '../cdn';
 
 const MIN_PHOTOS = 20;
 const MAX_PHOTOS = 100;
@@ -320,7 +321,7 @@ async function loadHistory() {
 
 // ---------------------------------------------------------------- example
 async function exampleStl() {
-  const r = await fetch(EXAMPLE);
+  const r = await cdnFetch(EXAMPLE);
   return gunzip(await r.arrayBuffer());
 }
 async function showExample() {

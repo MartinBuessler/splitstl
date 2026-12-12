@@ -253,7 +253,7 @@ function siteUrl(): Plugin {
         .replaceAll('<!--BIZ-ICON-->', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6M3 21h18" /></svg>')
         .replace(/<!--TOOL-ICON:(\w+)-->/g, (_m, id: string) => toolIcon(id)),
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /legal.html\nDisallow: /admin.html\nDisallow: /app.html\n\nSitemap: ${SITE_URL}/sitemap.xml\n` });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\nDisallow: /legal.html\nDisallow: /admin.html\nDisallow: /app.html\n# Large files (models, engines, GIF downloads, example meshes): page assets only, not for crawling.\nDisallow: /models/\nDisallow: /openscad/\nDisallow: /kiri/\nDisallow: /samples/\nDisallow: /*.gif$\nDisallow: /*.stl.gz$\nDisallow: /*.wasm$\n\nSitemap: ${SITE_URL}/sitemap.xml\n` });
       // Every page exists in fr (root), en (/en/) and de (/de/): each <url> lists its language variants (hreflang).
       const langs: Lang[] = ['fr', 'en', 'de'];
       const href = (base: string, l: Lang) => `${SITE_URL}/${prefix(l)}${base}`;

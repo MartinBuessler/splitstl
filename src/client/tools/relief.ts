@@ -11,6 +11,7 @@
 // be set and come from the same build, or the runtime goes to the CDN or hangs.
 import ortMjsUrl from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs?url';
 import ortWasmUrl from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url';
+import { cdnBase } from '../cdn';
 import { api, ApiError, type Health, type Me, type ToolJobView } from '../api';
 import { buyCredits, isSignedIn, loadMe, onAuthChange, openProDialog, requireSignIn } from '../account';
 import { locale } from '../i18n';
@@ -46,30 +47,58 @@ const MODEL = 'depth-anything-v2-small-4472b73';
 type DepthPipe = (input: unknown) => Promise<{ predicted_depth: { dims: number[]; data: Float32Array } }>;
 let pipe: Promise<DepthPipe> | null = null;
 
+/** Our own copy only: never huggingface.co, never a third-party CDN. `base` = '' (the site) or our backend's /cdn prefix. */
+async function buildPipe(base: string, onProgress: (f: number) => void): Promise<DepthPipe> {
+  const tf = await import('@huggingface/transformers');
+  tf.env.allowRemoteModels = false;
+  tf.env.allowLocalModels = true;
+  // The model path stays /models/ (transformers.js only checks which files exist for paths, not URLs); downloads are
+  // sent to the backend and come back from the site if it fails. The browser cache keys stay on the site's paths.
+  tf.env.localModelPath = '/models/';
+  tf.env.fetch = base
+    ? async (input: string | URL, init?: RequestInit) => {
+        const u = new URL(String(input), location.href);
+        if (u.origin === location.origin && u.pathname.startsWith('/models/')) {
+          try {
+            const r = await fetch(base + u.pathname, init);
+            if (r.ok || r.status === 206) return r;
+          } catch {
+            /* backend gone */
+          }
+        }
+        return fetch(input, init);
+      }
+    : (input: string | URL, init?: RequestInit) => fetch(input, init);
+  const at = (u: string) => (base ? base + new URL(u, location.href).pathname : new URL(u, location.href).href);
+  const wasm = tf.env.backends.onnx.wasm;
+  if (wasm) wasm.wasmPaths = { mjs: at(ortMjsUrl), wasm: at(ortWasmUrl) };
+  const progress = (p: { status: string; progress?: number }) => {
+    if (p.status === 'progress' && typeof p.progress === 'number') onProgress(p.progress / 100);
+  };
+  if ('gpu' in navigator) {
+    try {
+      const p = (await tf.pipeline('depth-estimation', MODEL, { device: 'webgpu', dtype: 'fp16', progress_callback: progress })) as unknown as DepthPipe;
+      document.documentElement.dataset.depthDevice = 'webgpu'; // read by scripts/e2e-relief.mjs
+      return p;
+    } catch {
+      /* no usable WebGPU adapter: fall back to WebAssembly */
+    }
+  }
+  const p = (await tf.pipeline('depth-estimation', MODEL, { device: 'wasm', dtype: 'q8', progress_callback: progress })) as unknown as DepthPipe;
+  document.documentElement.dataset.depthDevice = 'wasm';
+  return p;
+}
+
 function loadModel(onProgress: (f: number) => void): Promise<DepthPipe> {
   pipe ??= (async () => {
-    const tf = await import('@huggingface/transformers');
-    // Our own copy only: never huggingface.co, never a CDN.
-    tf.env.allowRemoteModels = false;
-    tf.env.allowLocalModels = true;
-    tf.env.localModelPath = '/models/';
-    const wasm = tf.env.backends.onnx.wasm;
-    if (wasm) wasm.wasmPaths = { mjs: new URL(ortMjsUrl, location.href).href, wasm: new URL(ortWasmUrl, location.href).href };
-    const progress = (p: { status: string; progress?: number }) => {
-      if (p.status === 'progress' && typeof p.progress === 'number') onProgress(p.progress / 100);
-    };
-    if ('gpu' in navigator) {
-      try {
-        const p = (await tf.pipeline('depth-estimation', MODEL, { device: 'webgpu', dtype: 'fp16', progress_callback: progress })) as unknown as DepthPipe;
-        document.documentElement.dataset.depthDevice = 'webgpu'; // read by scripts/e2e-relief.mjs
-        return p;
-      } catch {
-        /* no usable WebGPU adapter: fall back to WebAssembly */
-      }
+    // The model and the runtime come from the backend PC when it answers (src/client/cdn.ts), else from the site.
+    const cdn = await cdnBase();
+    try {
+      return await buildPipe(cdn, onProgress);
+    } catch (e) {
+      if (!cdn) throw e;
+      return buildPipe('', onProgress);
     }
-    const p = (await tf.pipeline('depth-estimation', MODEL, { device: 'wasm', dtype: 'q8', progress_callback: progress })) as unknown as DepthPipe;
-    document.documentElement.dataset.depthDevice = 'wasm';
-    return p;
   })();
   pipe.catch(() => (pipe = null));
   return pipe;

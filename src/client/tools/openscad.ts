@@ -5,6 +5,7 @@
 import { $, download, fmt, initToolPage, notice, t, trackUse } from './common';
 import { MiniViewer } from './mini-viewer';
 import type { RenderJob, WorkerMsg } from './openscad-worker';
+import { cdnBase } from '../cdn';
 import { OPENSCAD_SOURCE, OPENSCAD_VERSION, SCAD_SAMPLES, type SampleId } from '../../shared/openscad';
 import {
   bakeValues,
@@ -332,6 +333,7 @@ async function runRender() {
     main: model.main,
     args: defs,
     fontText: sources.some(usesText) ? sources.map(stripComments).join('\n') + '\n' + defs.join(' ') : null,
+    base: await cdnBase(),
   };
   $('console').textContent = '';
   log(`openscad ${model.main} ${defs.filter((d) => d !== '-D').map((d) => `-D ${d}`).join(' ')}`.trim());

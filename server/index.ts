@@ -25,6 +25,7 @@ import { depthAvailable, depthConfig, dropDepthPhoto, mountDepth } from './depth
 import { dropSvgTraceImage, mountSvgTrace, svgTraceAvailable, svgTraceConfig } from './svgtrace';
 import { BadRequest, validateParams } from './validate';
 import { Stats } from './stats';
+import { createCdn } from './cdn';
 import { deleteStepInput, sniffUpload, stepAvailable, stepConfig, stepDeflection, stepEstimateSec } from './step';
 
 const VERSION = '1.0.0';
@@ -331,6 +332,9 @@ app.use((req, res, next) => {
   }
   next();
 });
+
+// Heavy files of the free tools and the home figures, from this PC instead of Firebase Hosting (server/cdn.ts).
+if (existsSync(config.staticDir)) app.use('/cdn', createCdn(config.staticDir, join(config.dataDir, 'cdn-cache'), (m) => log(m)));
 
 app.use(attachUser);
 // Monitoring: remember when each account was last active.

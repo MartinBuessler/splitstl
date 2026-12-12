@@ -14,6 +14,7 @@ import { parseSTL } from '../../shared/stl';
 import { writeModel } from '../../shared/writers';
 import { gunzip } from '../loaders';
 import { takePhoto } from './handoff';
+import { cdnFetch } from '../cdn';
 
 type Mode = 'figure' | 'gift' | 'text';
 const MODE = ((document.querySelector<HTMLElement>('[data-i3d]')?.dataset.i3d ?? 'figure') as Mode);
@@ -34,7 +35,7 @@ const SAMPLE =
 
 async function showExample() {
   try {
-    const r = await fetch(SAMPLE.url);
+    const r = await cdnFetch(SAMPLE.url);
     const soup = parseSTL(await gunzip(await r.arrayBuffer()));
     if (MODE === 'gift') {
       exampleFigure = soup;
@@ -493,7 +494,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-credits]').forEach((b) =>
 $('go-pro').addEventListener('click', () => openProDialog(t('pro.why.image3d')));
 $('generate').addEventListener('click', () => generate());
 $opt('dl-sample')?.addEventListener('click', async () => {
-  const r = await fetch(SAMPLE.url);
+  const r = await cdnFetch(SAMPLE.url);
   download(await gunzip(await r.arrayBuffer()), SAMPLE.name, 'model/stl');
 });
 onAuthChange(() => refreshMe());

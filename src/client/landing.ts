@@ -1,5 +1,6 @@
 import { DEFAULT_PRICING, formatPrice, type Pricing } from '../shared/pricing';
 import { api, initApi, track } from './api';
+import { cdnUrl } from './cdn';
 import { initAccount, onAuthChange, openProDialog, setAccountPricing, showEntitlements } from './account';
 import { applyI18n, bindLangToggle, locale, onLangChange, setPricing, t } from './i18n';
 import { autoGrid, effectiveBed, PRINTERS } from '../shared/plan';
@@ -111,6 +112,22 @@ function updateFit() {
 /** Figure videos: play only on screen, and not at all for visitors who prefer reduced motion. */
 function initFigures() {
   const videos = [...document.querySelectorAll<HTMLVideoElement>('.m-fig video')];
+  // The files come from the backend PC when it answers, else from the site (src/client/cdn.ts); the poster shows meanwhile.
+  for (const v of videos) {
+    const source = v.querySelector<HTMLSourceElement>('source[data-src]');
+    if (!source) continue;
+    const local = source.dataset.src!;
+    void cdnUrl(local).then((url) => {
+      if (url !== new URL(local, location.href).href) {
+        source.addEventListener('error', () => {
+          source.src = local;
+          v.load();
+        }, { once: true });
+      }
+      source.src = url;
+      v.load();
+    });
+  }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     for (const v of videos) {
       v.removeAttribute('autoplay');
