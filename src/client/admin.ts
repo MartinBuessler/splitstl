@@ -176,6 +176,7 @@ function renderServer() {
 
 const TOOL_NAMES: Record<string, string> = {
   viewer: 'Visionneuse STL', converter: 'Convertisseur', lithophane: 'Lithophanie', text: 'Texte 3D', tolerance: 'Test de tolérance', calculators: 'Calculateurs',
+  'relief-download': 'Relief · téléchargement', 'relief-offer': 'Relief · offre HD affichée', 'relief-hd-click': 'Relief · clic HD', 'relief-fig-click': 'Relief · clic figurine',
 };
 function renderTools() {
   const list = data.tools ?? [];

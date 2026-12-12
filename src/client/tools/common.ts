@@ -91,6 +91,14 @@ export function trackUse(tool: string) {
   track('tool', tool);
 }
 
+const steps = new Set<string>();
+/** A step of a tool's flow (offer shown, button clicked), counted once per page view. */
+export function trackStep(step: string) {
+  if (steps.has(step)) return;
+  steps.add(step);
+  track('tool', step);
+}
+
 /** Wires a file input and a drop zone. */
 export function onFile(input: HTMLInputElement, zone: HTMLElement, cb: (f: File) => void) {
   input.addEventListener('change', () => input.files?.[0] && cb(input.files[0]));

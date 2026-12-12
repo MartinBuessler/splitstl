@@ -15,7 +15,7 @@ import { cdnBase } from '../cdn';
 import { api, ApiError, type Health, type Me, type ToolJobView } from '../api';
 import { buyCredits, isSignedIn, loadMe, onAuthChange, openProDialog, requireSignIn } from '../account';
 import { locale } from '../i18n';
-import { $, baseName, currentPricing, download, fmt, initToolPage, notice, num, onFile, onHealth, t, trackUse } from './common';
+import { $, baseName, currentPricing, download, fmt, initToolPage, notice, num, onFile, onHealth, t, trackStep, trackUse } from './common';
 import { jobLine, runJob } from './jobs';
 import { initUpscale } from './upscale-option';
 import { stashPhoto } from './handoff';
@@ -322,6 +322,7 @@ $('download').addEventListener('click', () => {
   if (!bodies.length) return;
   const format = ($('format') as HTMLSelectElement).value as 'stl' | '3mf';
   trackUse('relief');
+  trackStep('relief-download');
   const named = bodies.map((b, i) => ({ name: bodies.length > 1 ? (i === 0 ? 'base' : 'relief') : 'relief', soup: b.soup }));
   download(writeModel(format, named, name), `${name}_relief.${format}`, format === 'stl' ? 'model/stl' : 'model/3mf');
 });
@@ -360,6 +361,7 @@ function renderHd() {
   const box = $('hd-box');
   box.hidden = !photo || !depth || !health || health.reliefHd?.available !== true;
   if (box.hidden) return;
+  trackStep('relief-offer');
   const left = me?.credits?.total ?? 0;
   $('price-line').textContent = !selling()
     ? t('tr.hd.priceFree')
@@ -457,7 +459,10 @@ async function runHd() {
   }
 }
 
-$('hd-go').addEventListener('click', () => void runHd());
+$('hd-go').addEventListener('click', () => {
+  trackStep('relief-hd-click');
+  void runHd();
+});
 // Standard ↔ HD: the same settings on either depth, to see what the GPU adds.
 document.querySelectorAll<HTMLButtonElement>('#depth-src button').forEach((b) =>
   b.addEventListener('click', () => {
@@ -474,6 +479,7 @@ document.querySelectorAll<HTMLButtonElement>('#depth-src button').forEach((b) =>
 $('to-figure').addEventListener('click', async (e) => {
   if (!photo) return;
   e.preventDefault();
+  trackStep('relief-fig-click');
   const href = ($('to-figure') as HTMLAnchorElement).href;
   await stashPhoto(photo, name);
   location.assign(href);

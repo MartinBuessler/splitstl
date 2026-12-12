@@ -475,7 +475,9 @@ app.get('/api/jobs/:id', (req, res) => {
   res.json({ ...store.publicView(job), queuePosition: pool.position(job.id) });
 });
 
-const TOOLS = new Set(['viewer', 'converter', 'lithophane', 'text', 'tolerance', 'calculators', 'image3d', 'gift', 'text3d', 'relief', 'natural', 'gridfinity', 'upscale', 'quote', 'logo', 'parts', 'hollow', 'scan', 'colorsplit', 'texture', 'surfacetext', 'qrcode', 'gcode', 'openscad']);
+const TOOLS = new Set(['viewer', 'converter', 'lithophane', 'text', 'tolerance', 'calculators', 'image3d', 'gift', 'text3d', 'relief', 'natural', 'gridfinity', 'upscale', 'quote', 'logo', 'parts', 'hollow', 'scan', 'colorsplit', 'texture', 'surfacetext', 'qrcode', 'gcode', 'openscad',
+  // Steps of the photo relief's paid offers (anonymous daily counts, like the tool uses): offer shown, clicks.
+  'relief-download', 'relief-offer', 'relief-hd-click', 'relief-fig-click']);
 
 /** Anonymous usage counters sent by the site (one visit per browser session, one per preview). */
 const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|python|curl|wget|axios|node-fetch|playwright|puppeteer/i;
@@ -1656,7 +1658,13 @@ setInterval(() => image3d.cleanup(), 36e5).unref();
 toolJobs.cleanup();
 setInterval(() => toolJobs.cleanup(), 36e5).unref();
 
-app.listen(config.port, () => {
+app.listen(config.port, (err?: Error) => {
+  // Express 5 calls back with the error when the port can't be taken: exit, so the launcher starts us again in 3 s
+  // (staying alive without listening left the API down for good).
+  if (err) {
+    log(`cannot listen on port ${config.port}: ${err.message}`);
+    process.exit(1);
+  }
   log(`SplitSTL API v${VERSION} on http://localhost:${config.port} — payments: ${config.paymentMode}, workers: ${config.workers}`);
   probeGpu().then((g) => log(g.available ? `[gpu] repair ready on ${g.device ?? 'CPU'}${g.cuda ? ' (CUDA)' : ''}` : '[gpu] repair unavailable'));
   // The owner gets an e-mail when the Stripe key stops working (checked now, then every 6 h) and, through the heartbeat, when the API stops.

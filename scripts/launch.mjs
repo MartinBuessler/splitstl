@@ -4,7 +4,10 @@
 //  3. writes dist/config.json with that URL and redeploys Firebase Hosting when it changed,
 //  4. watches the tunnel and reopens it if it stops answering.
 // Usage: node scripts/launch.mjs   (build first with: npm run build)
-import { spawn } from 'node:child_process';
+// One launcher at a time (a lock port), so the scheduled task can try every 5 minutes and only starts one when none
+// runs (scripts/install-autostart.ps1). stop-backend.cmd leaves data/launcher.stopped: no start until start-backend.cmd.
+import { execFileSync, spawn } from 'node:child_process';
+import { createServer } from 'node:net';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { dirname, join } from 'node:path';
@@ -29,6 +32,42 @@ function log(scope, msg) {
   appendFileSync(join(logDir, 'launcher.log'), line + '\n');
 }
 
+// ---------- one launcher at a time ----------
+const LOCK_PORT = Number(process.env.LAUNCHER_LOCK_PORT || 8786);
+const STOPPED = join(root, 'data', 'launcher.stopped');
+if (existsSync(STOPPED) && !process.argv.includes('--force')) {
+  console.log('SplitSTL backend stopped on purpose (data/launcher.stopped): run start-backend.cmd to start it.');
+  process.exit(0);
+}
+const lock = createServer();
+const locked = await new Promise((ok) => {
+  lock.once('error', () => ok(false));
+  lock.listen(LOCK_PORT, '127.0.0.1', () => ok(true));
+});
+if (!locked) {
+  console.log(`another SplitSTL launcher is running (lock port ${LOCK_PORT} in use)`);
+  process.exit(0);
+}
+
+/** Pid of the process listening on a local port (Windows), or 0. */
+function listener(port) {
+  try {
+    const out = execFileSync('netstat', ['-ano', '-p', 'TCP'], { encoding: 'utf8', windowsHide: true });
+    const m = out.split(/\r?\n/).map((l) => l.trim().split(/\s+/)).find((c) => c[1]?.endsWith(':' + port) && c[3] === 'LISTENING');
+    return m ? Number(m[4]) : 0;
+  } catch {
+    return 0;
+  }
+}
+/** Command line of a process (Windows), '' when unknown. */
+function commandLine(pid) {
+  try {
+    return execFileSync('powershell', ['-NoProfile', '-Command', `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`], { encoding: 'utf8', windowsHide: true }).trim();
+  } catch {
+    return '';
+  }
+}
+
 function pipe(child, file) {
   const write = (d) => appendFileSync(join(logDir, file), d);
   child.stdout?.on('data', write);
@@ -41,6 +80,23 @@ function startServer() {
   if (!existsSync('dist-server/server/index.mjs')) {
     log('server', 'dist-server missing: run "npm run build" first');
     process.exit(1);
+  }
+  // An API left behind by a launcher that died still holds the port: ours (dist-server), so stop it and start afresh.
+  const holder = listener(PORT);
+  if (holder) {
+    const cmd = commandLine(holder);
+    if (/dist-server.server.index\.mjs/.test(cmd)) {
+      log('server', `stopping an orphan API (pid ${holder}) on port ${PORT}`);
+      try {
+        process.kill(holder);
+      } catch {
+        /* gone */
+      }
+    } else {
+      log('server', `port ${PORT} is held by another program (pid ${holder}: ${cmd.slice(0, 120)}); retrying in 30 s`);
+      setTimeout(startServer, 30_000);
+      return;
+    }
   }
   // Re-read .env on every (re)start so edits apply after a simple API restart.
   const fileEnv = existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')) : {};
@@ -107,6 +163,10 @@ function run(cmd, args) {
   });
 }
 
+// The Firebase CLI: from PATH, else npm's global folder (a task started at boot may run without the logon PATH).
+const npmFirebase = join(process.env.APPDATA || '', 'npm', 'firebase.cmd');
+const FIREBASE = process.env.FIREBASE_BIN || (process.platform === 'win32' && existsSync(npmFirebase) ? `"${npmFirebase}"` : 'firebase');
+
 let deploying = Promise.resolve();
 async function publish(url) {
   // Wait until the new hostname answers before pointing the website at it.
@@ -119,7 +179,7 @@ async function publish(url) {
       return;
     }
     log('deploy', `deploying Firebase Hosting (${PROJECT}) with apiBase=${url}`);
-    await run('firebase', ['deploy', '--only', 'hosting', '--project', PROJECT, '--non-interactive']);
+    await run(FIREBASE, ['deploy', '--only', 'hosting', '--project', PROJECT, '--non-interactive']);
     writeFileSync(join(root, 'data', 'deployed-api.txt'), url);
     log('deploy', `done: https://${PROJECT}.web.app now uses ${url}`);
   });
@@ -188,6 +248,9 @@ function shutdown() {
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
+process.on('SIGHUP', shutdown); // console window closed
+process.on('uncaughtException', (e) => log('launcher', `error: ${e?.stack || e}`));
+process.on('unhandledRejection', (e) => log('launcher', `error: ${e?.stack || e}`));
 
 log('launcher', `SplitSTL backend launcher in ${root}`);
 startServer();
